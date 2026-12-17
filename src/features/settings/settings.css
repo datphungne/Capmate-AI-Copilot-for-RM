@@ -1,0 +1,18 @@
+/* Light-mode token mirror so the light theme preview stays light while the app is in dark mode.
+   Values copy the :root block of src/styles/theme.css; `.dark` already scopes the dark set. */
+.preview-light {
+  color-scheme: light;
+  --bg-canvas: #f4f2ec;
+  --bg-surface: #fbfaf7;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #ebe8df;
+  --border-subtle: #e4e0d5;
+  --border-strong: #857f6e;
+  --text-primary: #16201d;
+  --text-secondary: #4a5651;
+  --text-muted: #5f6a65;
+  --accent: #0e6a5c;
+  --accent-fg: #ffffff;
+  --accent-soft: #dbeee8;
+  --accent-soft-fg: #0a4d42;
+}

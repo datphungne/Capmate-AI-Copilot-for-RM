@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useCallback } from 'react'
-import { CheckCircle2, CircleDashed, CircleSlash } from 'lucide-react'
+import { CheckCircle2, CircleDashed, CircleSlash, Eye } from 'lucide-react'
 import { useLocation } from 'react-router'
 import { Badge, Skeleton } from '@/components/ui'
 import { FactChip } from '@/components/shared'
@@ -8,10 +8,10 @@ import type { ScopeStatus } from '@/store/consentStore'
 import type { Fact } from '@/engine/types'
 import { cn } from '@/lib/utils'
 
-/** Builds a `/portal/...` target that keeps the selected business (`?biz=`). */
+/** Builds a `/app/portal/...` target that keeps the selected business (`?biz=`). */
 export function usePortalTo(): (path: string) => { pathname: string; search: string } {
   const { search } = useLocation()
-  return useCallback((path: string) => ({ pathname: `/portal${path}`, search }), [search])
+  return useCallback((path: string) => ({ pathname: `/app/portal${path}`, search }), [search])
 }
 
 export const STATUS_LABEL: Readonly<Record<ScopeStatus, string>> = {
@@ -85,5 +85,17 @@ export function PortalSkeleton() {
       </div>
       <Skeleton className="h-64 w-full" />
     </div>
+  )
+}
+
+/** Shown to staff who preview the customer portal: controls are disabled and the reason is stated. */
+export function ReadOnlyBanner({ action, role }: { action: string; role?: string | undefined }) {
+  return (
+    <p role="note" className="flex items-start gap-2 rounded-lg border border-border-strong bg-surface-sunken p-3 text-sm text-fg-muted">
+      <Eye aria-hidden className="mt-0.5 size-4 shrink-0" />
+      <span>
+        {role ?? 'Vai trò này'} chỉ xem trước cổng khách hàng. Chỉ chủ doanh nghiệp mới được {action}; các nút liên quan đang tắt.
+      </span>
+    </p>
   )
 }

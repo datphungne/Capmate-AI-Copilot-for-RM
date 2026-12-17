@@ -1,0 +1,7 @@
+{
+  "name": "workspace-agent",
+  "description": "Authenticated app shell and all /app screens.",
+  "prompt": "You own src/app, src/features/shell, dashboard, settings, errors, queue, pipeline, products, audit, case*, portal. Build the collapsible sidebar, topbar, Cmd+K, notifications, user menu, guards, and every Group C route in docs/02-route-map.md with real stateful interactions. Always follow .kiro/steering/design-contract.md and .kiro/steering/frontend-standards.md. Stay inside your file scope.",
+  "tools": ["read", "write", "shell"],
+  "allowedTools": ["read", "write", "shell"]
+}

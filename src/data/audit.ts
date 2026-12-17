@@ -1,5 +1,5 @@
 /**
- * WORM (write-once, read-many) audit log. Entries are append-only, hash-chained and PII-masked (H6, NFR-06).
+ * WORM (write-once, read-many) audit log. Entries are append-only, hash-chained and PII-masked.
  * Business identifiers appear only as tokens (BIZ_xxxx) and case ids; no names, tax IDs, accounts or phones.
  */
 
@@ -25,6 +25,10 @@ export type AuditAction =
   | 'RELEASED'
   | 'RETURNED'
   | 'WHAT_IF_RUN'
+  | 'CASE_CREATED'
+  | 'CASE_DELETED'
+  | 'CASE_ASSIGNED'
+  | 'NOTE_ADDED'
 
 export type AuditActorKind = 'system' | 'agent' | 'rm' | 'customer' | 'credit'
 
@@ -135,7 +139,7 @@ const SEED: readonly AuditDraft[] = [
   d('10:30:21', 'customer:BIZ_9D40', 'customer', 'CONSENT_GRANTED', 'SME1091', 'BIZ_9D40', 'Đồng ý 3 phạm vi (consent-v1)', 'tr-0201'),
   d('10:31:05', ORCH, 'agent', 'QUESTIONS_SENT', 'SME1091', 'BIZ_9D40', 'Gửi 3 câu hỏi làm rõ (xung đột công nợ 5,519 tỷ xác nhận và 25,159 tỷ đang mở); khoá bảo thủ nếu không trả lời', 'tr-0201'),
   d('10:31:06', ORCH, 'agent', 'STATE_CHANGE', 'SME1091', 'BIZ_9D40', 'INVESTIGATING → WAITING_FOR_CUSTOMER', 'tr-0201'),
-  d('11:02:14', 'customer:BIZ_A0D7', 'customer', 'CONSENT_REVOKED', 'SME0412', 'BIZ_A0D7', 'Thu hồi đồng ý phạm vi cic; dừng ngay công cụ đang chạy; vô hiệu hoá 1 bản nháp chưa duyệt (T08)', 'tr-0301'),
+  d('11:02:14', 'customer:BIZ_A0D7', 'customer', 'CONSENT_REVOKED', 'SME0412', 'BIZ_A0D7', 'Thu hồi đồng ý phạm vi cic; dừng ngay công cụ đang chạy; vô hiệu hoá 1 bản nháp chưa duyệt', 'tr-0301'),
   d('11:02:15', ORCH, 'agent', 'DRAFT_INVALIDATED', 'SME0412', 'BIZ_A0D7', 'Bản nháp chưa phát hành bị vô hiệu hoá do thu hồi đồng ý (fail-closed)', 'tr-0301', null),
   d('11:02:15', ORCH, 'agent', 'STATE_CHANGE', 'SME0412', 'BIZ_A0D7', 'EVALUATING → REVOKED', 'tr-0301', null),
   d('13:15:40', ORCH, 'agent', 'QUESTIONS_SENT', 'SME0009', 'BIZ_2C91', 'Gửi 3 câu hỏi làm rõ (hàng tồn kho 15,16 tỷ Tier C, 7,18 tỷ công nợ gắn cờ, 2 giấy tờ thiếu); mặc định CONDITIONAL nếu không trả lời', 'tr-0401'),

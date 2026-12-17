@@ -1,7 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { BlurFade } from '@/components/ui/magic'
 import { AlertTriangle, CheckCircle2, Clock, Download, FileText, HelpCircle, Landmark } from 'lucide-react'
-import { AdvisoryNotice } from '@/components/shared'
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, toast } from '@/components/ui'
 import { businessToken, CIRCULAR39_PACK, CIRCULAR39_WATERMARK, nonCreditLevers, type Circular39Item } from '@/data/cases'
 import { buildDraft } from '@/data/draft'
@@ -10,6 +9,8 @@ import { useCase } from '@/features/case/case-context'
 import { formatDate, formatPct, formatVnd } from '@/lib/format'
 import { useAuditStore, newTraceId } from '@/store/auditStore'
 import { isConsentActive, useConsentStore } from '@/store/consentStore'
+import { WhyDisabled } from '@/features/case/why-disabled'
+import { usePermissions } from '@/hooks/usePermissions'
 import { derivedFact, Figure, planFact, renderWithChips, SectionTitle } from './decision-shared'
 
 type ItemStatus = 'FETCHED' | 'PROVIDED' | 'PENDING' | 'UNVERIFIED'
@@ -74,6 +75,7 @@ export function RecommendTab() {
     ...(a.docs.missing.length > 0 ? [`Còn thiếu ${a.docs.missing.length} giấy tờ nên điểm bằng chứng E thấp.`] : []),
   ]
 
+  const { permissions, config } = usePermissions()
   const buildPack = () => ({
     caseId,
     businessToken: businessToken(caseId),
@@ -89,7 +91,7 @@ export function RecommendTab() {
 
   const exportPack = (kind: 'json' | 'txt') => {
     if (!consentOk) {
-      toast.error('Không thể xuất gói hồ sơ', 'Đồng ý dữ liệu đã bị thu hồi hoặc chưa hiệu lực (H1).')
+      toast.error('Không thể xuất gói hồ sơ', 'Đồng ý dữ liệu đã bị thu hồi hoặc chưa hiệu lực.')
       return
     }
     const pack = buildPack()
@@ -118,7 +120,6 @@ export function RecommendTab() {
 
   return (
     <div className="space-y-8 pt-6">
-      <AdvisoryNotice />
 
       <section aria-labelledby="draft-h" className="space-y-3">
         <SectionTitle hint={`${draft.factIds.length} fact_id được dẫn chiếu`}>
@@ -130,7 +131,7 @@ export function RecommendTab() {
       </section>
 
       <section aria-labelledby="nine-h" className="space-y-3">
-        <SectionTitle hint="UC-02..UC-06b · FR-07..FR-14">
+        <SectionTitle hint="Chẩn đoán, phương án, nguồn trả nợ, điều kiện và bước tiếp theo">
           <span id="nine-h">Tư vấn 9 phần</span>
         </SectionTitle>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -197,7 +198,7 @@ export function RecommendTab() {
                 <Figure fact={derivedFact(caseId, `${mainEval.productId}-REPAYDATE`, repay.date, 'date', `${mainEval.productId}: ngày thu dự kiến`, 'Ngày đến hạn của chứng từ nguồn trả nợ')}>{formatDate(repay.date)}</Figure>.
               </p>
             ) : (
-              <p>{mainEval?.sizing ? `${mainEval.sizing.sourceLabel}. Chưa có ngày thu cụ thể, RM cần xác nhận nguồn trả nợ có ngày (BR-CASH-02).` : 'Chưa xác định vì chưa có phương án tín dụng.'}</p>
+              <p>{mainEval?.sizing ? `${mainEval.sizing.sourceLabel}. Chưa có ngày thu cụ thể, RM cần xác nhận nguồn trả nợ có ngày.` : 'Chưa xác định vì chưa có phương án tín dụng.'}</p>
             )}
           </Part>
           <Part n={6} title="Phương án thay thế VPBank">
@@ -243,7 +244,7 @@ export function RecommendTab() {
             <ol className="list-inside list-decimal space-y-1">
               {locked ? levers.map((l) => <li key={l.id}>{l.title}: {l.description}</li>) : null}
               {!locked && a.docs.missing.length > 0 ? <li>Yêu cầu khách hàng bổ sung giấy tờ còn thiếu để nâng điểm E.</li> : null}
-              {!locked && creditPlans.length > 0 ? <li>RM rà soát bản nháp và hoàn tất cổng duyệt RM (H3/H4) trước khi gửi khách hàng.</li> : null}
+              {!locked && creditPlans.length > 0 ? <li>RM rà soát bản nháp và hoàn tất cổng duyệt RM trước khi gửi khách hàng.</li> : null}
               <li>Thẩm định tín dụng của VPBank quyết định độc lập sau khi nhận hồ sơ.</li>
             </ol>
           </Part>
@@ -267,23 +268,26 @@ export function RecommendTab() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
-                <PackList title="Bank fetches (Tier A)" items={p.bankFetches} side="bank" consentOk={consentOk} uploaded={a.deltas.uploadDocs} />
-                <PackList title="Customer supplies (Tier B/C)" items={p.customerSupplies} side="customer" consentOk={consentOk} uploaded={a.deltas.uploadDocs} />
+                <PackList title="Ngân hàng tự lấy (Tier A)" items={p.bankFetches} side="bank" consentOk={consentOk} uploaded={a.deltas.uploadDocs} />
+                <PackList title="Khách cung cấp (Tier B/C)" items={p.customerSupplies} side="customer" consentOk={consentOk} uploaded={a.deltas.uploadDocs} />
               </CardContent>
             </Card>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="accent" onClick={() => exportPack('json')} disabled={!consentOk}>
-            <Download aria-hidden="true" /> Export preliminary pack (JSON)
-          </Button>
-          <Button variant="outline" onClick={() => exportPack('txt')} disabled={!consentOk}>
-            <FileText aria-hidden="true" /> Xuất văn bản
-          </Button>
+          <WhyDisabled reason={permissions.canExportPack ? null : `${config?.shortLabel ?? 'Vai trò này'} không có quyền xuất gói hồ sơ sơ bộ.`}>
+            <Button variant="accent" onClick={() => exportPack('json')} disabled={!consentOk || !permissions.canExportPack}>
+              <Download aria-hidden="true" /> Xuất gói hồ sơ sơ bộ (JSON)
+            </Button>
+          </WhyDisabled>
+          <WhyDisabled reason={permissions.canExportPack ? null : `${config?.shortLabel ?? 'Vai trò này'} không có quyền xuất gói hồ sơ sơ bộ.`}>
+            <Button variant="outline" onClick={() => exportPack('txt')} disabled={!consentOk || !permissions.canExportPack}>
+              <FileText aria-hidden="true" /> Xuất văn bản
+            </Button>
+          </WhyDisabled>
           {!consentOk ? <span className="text-xs text-danger">Đồng ý dữ liệu đã thu hồi: không thể xuất gói hồ sơ.</span> : null}
         </div>
       </section>
-      <AdvisoryNotice compact />
     </div>
   )
 }

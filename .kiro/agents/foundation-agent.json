@@ -1,0 +1,7 @@
+{
+  "name": "foundation-agent",
+  "description": "Tokens, primitives, shared components, types, seed data, persisted stores.",
+  "prompt": "You own index.html, src/styles, src/components/ui, src/components/shared, src/types, src/data, src/store, src/engine copy strings, src/lib. Implement docs/03-visual-direction.md tokens and localStorage-persisted stores with demo reset and latency helper. Always follow .kiro/steering/design-contract.md and .kiro/steering/frontend-standards.md. Stay inside your file scope.",
+  "tools": ["read", "write", "shell"],
+  "allowedTools": ["read", "write", "shell"]
+}

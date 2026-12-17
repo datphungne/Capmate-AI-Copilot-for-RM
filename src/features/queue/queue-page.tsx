@@ -1,39 +1,41 @@
-import { useCallback, useMemo, useState } from 'react'
-import type { KeyboardEvent, ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { ArrowRight, ChevronLeft, ChevronRight, Play, Search, SearchX } from 'lucide-react'
-import { AdvisoryNotice, FactChip, PageHeader } from '@/components/shared'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
+import { Bookmark, ChevronLeft, ChevronRight, Download, KanbanSquare, ListFilter, Play, SearchX, Trash2, X } from 'lucide-react'
+import { ConfirmDialog, DataToolbar, PageHeader } from '@/components/shared'
 import {
-  Badge,
   Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   EmptyState,
   ErrorState,
   Input,
+  Label,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
   Skeleton,
-  Switch,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
   toast,
 } from '@/components/ui'
-import { BlurFade, NumberTicker } from '@/components/ui/magic'
-import { CASES, DEMO_CASE_IDS, type DemoCaseId } from '@/data/cases'
 import type { Portfolio } from '@/data/types'
-import { analyzeCase } from '@/engine/analyze'
-import type { Decision, PriorityCode, TriggerCode } from '@/engine/types'
+import type { TriggerCode } from '@/engine/types'
+import { WhyDisabled } from '@/features/case/why-disabled'
+import { addDaysIso, pipelineIndex, queueSourceNote } from '@/features/pipeline/pipeline-model'
+import { usePermissions } from '@/hooks/usePermissions'
 import { usePortfolio } from '@/hooks/usePortfolio'
-import { formatBillion, formatDate, formatVnd } from '@/lib/format'
-import { cardInteractive, cardVariants } from '@/components/ui/card'
+import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { newTraceId, useAuditStore } from '@/store/auditStore'
+import { useCaseStore } from '@/store/caseStore'
+import { usePrefsStore, type QueuePreset } from '@/store/prefsStore'
 import {
   INITIAL_FILTERS,
   TRIGGER_CODES,
@@ -48,532 +50,275 @@ import {
   type SegmentFilter,
   type SortKey,
 } from './queue-model'
+import { CaseCards, CaseTable, DemoRow, KpiStrip, QuickView, TRIGGER_HINT } from './queue-parts'
 
 const PAGE_SIZE = 25
-
-const DECISION_LABEL: Record<Decision, string> = {
-  NO_ACTION: 'Theo dõi',
-  BUFFER_ONLY: 'Chỉ bổ sung đệm',
-  BORROW: 'Có phương án vay',
-  NON_CREDIT: 'Đòn bẩy phi tín dụng',
-  COMBINED: 'Kết hợp nhiều sản phẩm',
-  DO_NOT_BORROW: 'Không đề xuất vay',
-  CONDITIONAL: 'Có điều kiện',
-  NO_FEASIBLE_PLAN: 'Chưa có phương án khả thi',
-  INSUFFICIENT_DATA: 'Thiếu dữ liệu',
-}
+const nf = new Intl.NumberFormat('vi-VN')
 
 const SORT_LABEL: Record<SortKey, string> = {
   priority: 'Mức ưu tiên',
-  slack: 'Số ngày còn lại (slack)',
+  slack: 'Số ngày còn lại',
   need: 'Nhu cầu vốn N',
   firstNeg: 'Tuần âm đầu tiên',
 }
+const PRIORITY_LABEL: Record<PriorityFilter, string> = { all: 'Mọi mức ưu tiên', P1: 'P1', P2: 'P2', P3: 'P3', none: 'Chỉ theo dõi (N = 0)' }
+const SCOPE_LABEL: Record<ScopeFilter, string> = { all: 'Mọi phạm vi', m: 'Thị trường', v: 'VPBank' }
+const SEGMENT_LABEL: Record<SegmentFilter, string> = { all: 'HKD và SME', hkd: 'Hộ kinh doanh', sme: 'Doanh nghiệp SME' }
 
-const TRIGGER_HINT: Record<TriggerCode, string> = {
-  T01: 'Thiếu hụt thực tế',
-  T02: 'Dưới đệm an toàn',
-  T03: 'Khoản phải trả đến hạn',
-  T04: 'Sự kiện đơn hàng',
-  T05: 'Khoá P08',
-  T06: 'Xung đột công nợ',
-  T07: 'Sự kiện khác',
-  T08: 'Thu hồi đồng ý',
+/* ---------------- presets <-> filters ---------------- */
+
+function toPresetFilters(f: QueueFilters): QueuePreset['filters'] {
+  return { priority: f.priority, scope: f.scope, segment: f.segment, triggers: [...f.triggers], nonCreditOnly: f.nonCreditOnly, sort: f.sort }
 }
 
-function PriorityBadge({ priority }: { priority: PriorityCode | null }) {
-  if (priority === null) return <Badge variant="neutral">Theo dõi</Badge>
-  const variant = priority === 'P1' ? 'p1' : priority === 'P2' ? 'p2' : 'p3'
-  return <Badge variant={variant}>{priority}</Badge>
-}
-
-function ScopeBadge({ scope }: { scope: 'm' | 'v' }) {
-  return <Badge variant={scope === 'v' ? 'secondary' : 'outline'}>{scope === 'v' ? 'VPBank' : 'Thị trường'}</Badge>
-}
-
-const slackText = (d: number | null): string => (d === null ? '—' : `${d} ngày`)
-const weekText = (w: number | null): string => (w === null ? '—' : `Tuần ${w}`)
-
-function stopRowNav(e: { stopPropagation: () => void }) {
-  e.stopPropagation()
-}
-
-/* ---------------- KPI strip ---------------- */
-
-interface KpiProps {
-  label: string
-  children: ReactNode
-  hint?: string
-  tone?: string
-  index: number
-}
-
-function Kpi({ label, children, hint, tone, index }: KpiProps) {
-  return (
-    <BlurFade delay={Math.min(index, 7) * 0.04} className={cn(cardVariants({ variant: 'raised' }), 'flex h-full flex-col gap-1 p-4')}>
-      <dt className="text-xs font-medium text-fg-muted">{label}</dt>
-      <dd className={cn('font-figure text-2xl font-semibold tabular-nums text-fg', tone)}>{children}</dd>
-      {hint ? <dd className="text-2xs text-fg-muted">{hint}</dd> : null}
-    </BlurFade>
-  )
-}
-
-function KpiStrip({ rows }: { rows: readonly QueueRow[] }) {
-  const stats = useMemo(() => {
-    const count = { P1: 0, P2: 0, P3: 0 }
-    let nonCredit = 0
-    let need = 0
-    for (const r of rows) {
-      if (r.priority) count[r.priority] += 1
-      if (r.nonCredit) nonCredit += 1
-      need += r.need
-    }
-    return { count, nonCredit, need }
-  }, [rows])
-
-  return (
-    <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Chỉ số quét 06:00">
-      <Kpi label="Tổng hồ sơ" index={0}>
-        <NumberTicker value={rows.length} />
-      </Kpi>
-      <Kpi label="Ưu tiên P1" tone="text-p1" hint="Khoản phải trả ≤ 7 ngày" index={1}>
-        <NumberTicker value={stats.count.P1} />
-      </Kpi>
-      <Kpi label="Ưu tiên P2" tone="text-p2" index={2}>
-        <NumberTicker value={stats.count.P2} />
-      </Kpi>
-      <Kpi label="Ưu tiên P3" tone="text-p3" index={3}>
-        <NumberTicker value={stats.count.P3} />
-      </Kpi>
-      <Kpi label="NON_CREDIT_ONLY / LOW_PRIORITY" hint="CIC nhóm 3-5 hoặc nợ quá hạn" index={4}>
-        <NumberTicker value={stats.nonCredit} />
-      </Kpi>
-      <Kpi label="Tổng nhu cầu vốn N" hint={formatVnd(stats.need, { compact: true })} index={5}>
-        {formatBillion(stats.need)}
-      </Kpi>
-    </dl>
-  )
-}
-
-/* ---------------- Demo cases ---------------- */
-
-interface DemoSummary {
-  id: DemoCaseId
-  token: string
-  scope: 'm' | 'v'
-  criticalDate: string | null
-  slackDays: number | null
-  need: number
-  decision: Decision
-  row: QueueRow | undefined
-}
-
-function DemoRow({ data, rows }: { data: Portfolio; rows: readonly QueueRow[] }) {
-  const demos = useMemo<DemoSummary[]>(() => {
-    const out: DemoSummary[] = []
-    for (const id of DEMO_CASE_IDS) {
-      const sme = data.smes.find((s) => s.id === id)
-      if (!sme) continue
-      const a = analyzeCase(sme, { products: data.prods })
-      out.push({
-        id,
-        token: CASES[id].token,
-        scope: sme.sc,
-        criticalDate: a.forecast.criticalDate,
-        slackDays: a.forecast.slackDays,
-        need: a.forecast.N,
-        decision: a.decision,
-        row: rows.find((r) => r.id === id),
-      })
-    }
-    return out
-  }, [data, rows])
-
-  return (
-    <section aria-labelledby="demo-heading" className="space-y-3">
-      <h2 id="demo-heading" className="text-lg font-semibold">
-        Hồ sơ demo
-      </h2>
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {demos.map((d, i) => (
-          <li key={d.id}>
-            <BlurFade delay={Math.min(i, 7) * 0.04} className="h-full">
-              <Link
-                to={`/cases/${d.id}`}
-                className={cn(cardInteractive, "group flex h-full flex-col gap-3 rounded-xl border border-border bg-surface-raised p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring")}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-sm font-semibold">{d.id}</span>
-                  <span className="flex items-center gap-1.5">
-                    <PriorityBadge priority={d.row?.priority ?? null} />
-                    <ScopeBadge scope={d.scope} />
-                  </span>
-                </div>
-                <p className="font-mono text-2xs text-fg-muted">{d.token}</p>
-                <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
-                  <div>
-                    <dt className="text-2xs text-fg-muted">Ngày tới hạn</dt>
-                    <dd className="font-figure tabular-nums">{d.criticalDate ? formatDate(d.criticalDate) : '—'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-2xs text-fg-muted">Slack</dt>
-                    <dd className="font-figure tabular-nums">
-                      {slackText(d.slackDays)}{' '}
-                      {d.row?.slackFact ? <FactChip fact={d.row.slackFact} /> : null}
-                    </dd>
-                  </div>
-                  <div className="col-span-2">
-                    <dt className="text-2xs text-fg-muted">Nhu cầu vốn N</dt>
-                    <dd className="font-figure tabular-nums">
-                      {formatBillion(d.need, 2)} {d.row ? <FactChip fact={d.row.needFact} /> : null}
-                    </dd>
-                  </div>
-                </dl>
-                <div className="mt-auto flex items-center justify-between gap-2 border-t border-border-subtle pt-3 text-sm">
-                  <span className="font-medium">{DECISION_LABEL[d.decision]}</span>
-                  <ArrowRight aria-hidden className="size-4 text-fg-muted transition-transform group-hover:translate-x-0.5" />
-                </div>
-              </Link>
-            </BlurFade>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-/* ---------------- Filters ---------------- */
-
-interface FilterBarProps {
-  filters: QueueFilters
-  onChange: (patch: Partial<QueueFilters>) => void
-  onReset: () => void
-}
-
-function FilterBar({ filters, onChange, onReset }: FilterBarProps) {
-  const toggleTrigger = (code: TriggerCode) => {
-    const next = filters.triggers.includes(code) ? filters.triggers.filter((c) => c !== code) : [...filters.triggers, code]
-    onChange({ triggers: next })
+function fromPreset(p: QueuePreset): QueueFilters {
+  const f = p.filters
+  const pick = <T extends string>(v: unknown, allowed: readonly T[], fallback: T): T => (typeof v === 'string' && (allowed as readonly string[]).includes(v) ? (v as T) : fallback)
+  const triggers = Array.isArray(f.triggers) ? TRIGGER_CODES.filter((c) => (f.triggers as readonly string[]).includes(c)) : []
+  return {
+    search: p.query,
+    priority: pick<PriorityFilter>(f.priority, ['all', 'P1', 'P2', 'P3', 'none'], 'all'),
+    scope: pick<ScopeFilter>(f.scope, ['all', 'm', 'v'], 'all'),
+    segment: pick<SegmentFilter>(f.segment, ['all', 'hkd', 'sme'], 'all'),
+    triggers,
+    nonCreditOnly: f.nonCreditOnly === true,
+    sort: pick<SortKey>(f.sort, ['priority', 'slack', 'need', 'firstNeg'], 'priority'),
   }
+}
 
+function csvCell(v: string): string {
+  return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
+}
+
+function exportCsv(rows: readonly QueueRow[]) {
+  const head = ['ma_ho_so', 'token', 'nganh', 'uu_tien', 'pham_vi', 'trigger', 'con_lai_ngay', 'nhu_cau_N_vnd', 'tuan_am_dau', 'ngay_toi_han']
+  const lines = rows.map((r) =>
+    [r.id, r.token, r.industry, r.priority ?? 'Theo dõi', r.scope === 'v' ? 'VPBank' : 'Thị trường', r.triggers.join('|'), r.slackDays === null ? '' : String(r.slackDays), String(Math.round(r.need)), r.firstNegWeek === null ? '' : String(r.firstNegWeek), r.criticalDate ?? '']
+      .map(csvCell)
+      .join(','),
+  )
+  const url = URL.createObjectURL(new Blob([`\uFEFF${[head.join(','), ...lines].join('\n')}`], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `capmate-hang-doi-${rows.length}-ho-so.csv`
+  a.click()
+  URL.revokeObjectURL(url)
+  toast.success('Đã xuất CSV', `${nf.format(rows.length)} hồ sơ (token đã che).`)
+}
+
+/* ---------------- toolbar pieces ---------------- */
+
+function TriggerPicker({ value, onChange }: { value: readonly TriggerCode[]; onChange: (v: TriggerCode[]) => void }) {
+  const toggle = (c: TriggerCode) => onChange(value.includes(c) ? value.filter((x) => x !== c) : [...value, c])
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-surface-raised p-4" role="search">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
-        <label className="relative block md:col-span-2">
-          <span className="sr-only">Tìm theo mã hồ sơ, token hoặc ngành</span>
-          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-muted" />
-          <Input
-            value={filters.search}
-            onChange={(e) => onChange({ search: e.target.value })}
-            placeholder="Mã hồ sơ, BIZ_xxxx hoặc ngành"
-            className="pl-9"
-          />
-        </label>
-        <Select value={filters.priority} onValueChange={(v) => onChange({ priority: v as PriorityFilter })}>
-          <SelectTrigger aria-label="Lọc theo mức ưu tiên">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Mọi mức ưu tiên</SelectItem>
-            <SelectItem value="P1">P1</SelectItem>
-            <SelectItem value="P2">P2</SelectItem>
-            <SelectItem value="P3">P3</SelectItem>
-            <SelectItem value="none">Chỉ theo dõi (N = 0)</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={filters.scope} onValueChange={(v) => onChange({ scope: v as ScopeFilter })}>
-          <SelectTrigger aria-label="Lọc theo phạm vi sản phẩm">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Mọi phạm vi</SelectItem>
-            <SelectItem value="m">Thị trường</SelectItem>
-            <SelectItem value="v">VPBank</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={filters.segment} onValueChange={(v) => onChange({ segment: v as SegmentFilter })}>
-          <SelectTrigger aria-label="Lọc theo nhóm khách hàng">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">HKD và SME</SelectItem>
-            <SelectItem value="hkd">Hộ kinh doanh (HKD)</SelectItem>
-            <SelectItem value="sme">Doanh nghiệp SME</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={filters.sort} onValueChange={(v) => onChange({ sort: v as SortKey })}>
-          <SelectTrigger aria-label="Sắp xếp">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {(Object.keys(SORT_LABEL) as SortKey[]).map((k) => (
-              <SelectItem key={k} value={k}>
-                Sắp xếp: {SORT_LABEL[k]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <div role="group" aria-label="Lọc theo mã trigger" className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs font-medium text-fg-muted">Trigger</span>
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="sm" aria-label="Lọc theo trigger">
+          <ListFilter aria-hidden /> Trigger{value.length > 0 ? ` (${value.length})` : ''}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-72 space-y-2 p-3">
+        <p className="text-xs font-medium text-fg-muted">Chọn một hoặc nhiều trigger</p>
+        <div role="group" aria-label="Trigger" className="grid grid-cols-2 gap-1.5">
           {TRIGGER_CODES.map((code) => {
-            const on = filters.triggers.includes(code)
+            const on = value.includes(code)
             return (
               <button
                 key={code}
                 type="button"
                 aria-pressed={on}
-                title={TRIGGER_HINT[code]}
-                onClick={() => toggleTrigger(code)}
+                onClick={() => toggle(code)}
                 className={cn(
-                  'rounded-sm border px-2 py-1 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                  on ? 'border-secondary bg-secondary text-secondary-fg' : 'border-border-strong bg-surface-raised text-fg hover:bg-surface-sunken',
+                  'flex items-center gap-2 rounded-input border px-2 py-1.5 text-left text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  on ? 'border-accent bg-accent-soft text-accent-soft-fg' : 'border-border-strong bg-surface-raised text-fg hover:bg-surface-sunken',
                 )}
               >
-                {code}
+                <span className="font-mono font-semibold">{code}</span>
+                <span className="truncate">{TRIGGER_HINT[code]}</span>
               </button>
             )
           })}
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          <Switch checked={filters.nonCreditOnly} onCheckedChange={(v) => onChange({ nonCreditOnly: v })} />
-          Chỉ NON_CREDIT_ONLY
-        </label>
-        {!isDefaultFilters(filters) ? (
-          <Button variant="ghost" size="sm" onClick={onReset} className="ml-auto">
-            Xoá bộ lọc
-          </Button>
-        ) : null}
-      </div>
-    </div>
+      </PopoverContent>
+    </Popover>
   )
 }
 
-/* ---------------- List ---------------- */
-
-function TriggerChips({ codes }: { codes: readonly TriggerCode[] }) {
-  if (codes.length === 0) return <span className="text-fg-muted">—</span>
-  return (
-    <span className="flex flex-wrap gap-1">
-      {codes.map((c) => (
-        <span key={c} title={TRIGGER_HINT[c]} className="rounded-xs bg-surface-sunken px-1.5 py-0.5 font-mono text-2xs">
-          {c}
-        </span>
-      ))}
-    </span>
-  )
+interface PresetMenuProps {
+  presets: readonly QueuePreset[]
+  canSave: boolean
+  onApply: (p: QueuePreset) => void
+  onSave: () => void
+  onDelete: (p: QueuePreset) => void
 }
 
-function CaseTable({ rows, onOpen }: { rows: readonly QueueRow[]; onOpen: (id: string) => void }) {
-  const onKey = (e: KeyboardEvent<HTMLTableRowElement>, id: string) => {
-    if (e.target !== e.currentTarget) return
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      onOpen(id)
-    }
-  }
+function PresetMenu({ presets, canSave, onApply, onSave, onDelete }: PresetMenuProps) {
   return (
-    <div className="hidden overflow-x-auto rounded-xl border border-border bg-surface-raised md:block">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">Hồ sơ</TableHead>
-            <TableHead scope="col">Ngành</TableHead>
-            <TableHead scope="col">Ưu tiên</TableHead>
-            <TableHead scope="col">Phạm vi</TableHead>
-            <TableHead scope="col">Trigger</TableHead>
-            <TableHead scope="col" className="text-right">Slack</TableHead>
-            <TableHead scope="col" className="text-right">N</TableHead>
-            <TableHead scope="col">Tuần âm đầu</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((r) => (
-            <TableRow
-              key={r.id}
-              tabIndex={0}
-              onClick={() => onOpen(r.id)}
-              onKeyDown={(e) => onKey(e, r.id)}
-              aria-label={`Mở hồ sơ ${r.id}`}
-              className="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-            >
-              <TableCell>
-                <span className="font-mono font-medium">{r.id}</span>
-                <span className="block font-mono text-2xs text-fg-muted">{r.token}</span>
-              </TableCell>
-              <TableCell>
-                <span className="block max-w-48 truncate" title={r.industry}>
-                  {r.industry}
-                </span>
-                {r.hkd ? <span className="text-2xs text-fg-muted">HKD</span> : null}
-              </TableCell>
-              <TableCell>
-                <span className="flex flex-wrap items-center gap-1">
-                  <PriorityBadge priority={r.priority} />
-                  {r.nonCredit ? <Badge variant="warning">NON_CREDIT_ONLY</Badge> : null}
-                </span>
-              </TableCell>
-              <TableCell>
-                <ScopeBadge scope={r.scope} />
-              </TableCell>
-              <TableCell>
-                <TriggerChips codes={r.triggers} />
-              </TableCell>
-              <TableCell numeric>
-                {slackText(r.slackDays)}
-                {r.slackFact ? (
-                  <span className="ml-1" onClick={stopRowNav} onKeyDown={stopRowNav}>
-                    <FactChip fact={r.slackFact} />
-                  </span>
-                ) : null}
-              </TableCell>
-              <TableCell numeric>
-                {formatVnd(r.need, { compact: true })}
-                <span className="ml-1" onClick={stopRowNav} onKeyDown={stopRowNav}>
-                  <FactChip fact={r.needFact} />
-                </span>
-              </TableCell>
-              <TableCell className="font-figure tabular-nums">{weekText(r.firstNegWeek)}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  )
-}
-
-function CaseCards({ rows, onOpen }: { rows: readonly QueueRow[]; onOpen: (id: string) => void }) {
-  return (
-    <ul className="space-y-3 md:hidden">
-      {rows.map((r) => (
-        <li key={r.id}>
-          <div
-            role="link"
-            tabIndex={0}
-            aria-label={`Mở hồ sơ ${r.id}`}
-            onClick={() => onOpen(r.id)}
-            onKeyDown={(e) => {
-              if (e.target !== e.currentTarget) return
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                onOpen(r.id)
-              }
-            }}
-            className="space-y-2 rounded-xl border border-border bg-surface-raised p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono font-semibold">{r.id}</span>
-              <span className="flex items-center gap-1.5">
-                <PriorityBadge priority={r.priority} />
-                <ScopeBadge scope={r.scope} />
-              </span>
-            </div>
-            <p className="text-xs text-fg-muted">
-              <span className="font-mono">{r.token}</span> · {r.industry}
-              {r.hkd ? ' · HKD' : ''}
-            </p>
-            <dl className="grid grid-cols-3 gap-2 text-sm">
-              <div>
-                <dt className="text-2xs text-fg-muted">Slack</dt>
-                <dd className="font-figure tabular-nums">{slackText(r.slackDays)}</dd>
-              </div>
-              <div>
-                <dt className="text-2xs text-fg-muted">N</dt>
-                <dd className="font-figure tabular-nums">{formatVnd(r.need, { compact: true })}</dd>
-              </div>
-              <div>
-                <dt className="text-2xs text-fg-muted">Tuần âm đầu</dt>
-                <dd className="font-figure tabular-nums">{weekText(r.firstNegWeek)}</dd>
-              </div>
-            </dl>
-            <div className="flex flex-wrap items-center gap-2">
-              <TriggerChips codes={r.triggers} />
-              {r.nonCredit ? <Badge variant="warning">NON_CREDIT_ONLY</Badge> : null}
-              <span className="ml-auto" onClick={stopRowNav} onKeyDown={stopRowNav}>
-                <FactChip fact={r.needFact} />
-              </span>
-            </div>
-          </div>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function Pagination({ page, pages, total, onPage }: { page: number; pages: number; total: number; onPage: (p: number) => void }) {
-  const from = total === 0 ? 0 : page * PAGE_SIZE + 1
-  const to = Math.min(total, (page + 1) * PAGE_SIZE)
-  return (
-    <nav aria-label="Phân trang" className="flex items-center justify-between gap-3 text-sm">
-      <p className="text-fg-muted tabular-nums" aria-live="polite">
-        {from}-{to} / {new Intl.NumberFormat('vi-VN').format(total)} hồ sơ
-      </p>
-      <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" disabled={page === 0} onClick={() => onPage(page - 1)} aria-label="Trang trước">
-          <ChevronLeft aria-hidden className="size-4" />
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="sm">
+          <Bookmark aria-hidden /> Bộ lọc đã lưu{presets.length > 0 ? ` (${presets.length})` : ''}
         </Button>
-        <span className="font-figure tabular-nums">
-          {page + 1} / {pages}
-        </span>
-        <Button variant="outline" size="sm" disabled={page >= pages - 1} onClick={() => onPage(page + 1)} aria-label="Trang sau">
-          <ChevronRight aria-hidden className="size-4" />
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 space-y-2 p-3">
+        {presets.length === 0 ? (
+          <p className="text-sm text-fg-muted">Chưa có bộ lọc nào. Chọn bộ lọc mong muốn rồi lưu lại để dùng nhanh lần sau.</p>
+        ) : (
+          <ul className="space-y-1" aria-label="Bộ lọc đã lưu">
+            {presets.map((p) => (
+              <li key={p.id} className="flex items-center gap-1">
+                <Button variant="ghost" size="sm" className="min-w-0 flex-1 justify-start" onClick={() => onApply(p)}>
+                  <span className="truncate">{p.name}</span>
+                </Button>
+                <Button variant="ghost" size="icon-sm" aria-label={`Xoá bộ lọc ${p.name}`} onClick={() => onDelete(p)}>
+                  <Trash2 aria-hidden />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Button variant="accent" size="sm" className="w-full" onClick={onSave} disabled={!canSave}>
+          Lưu bộ lọc hiện tại
         </Button>
-      </div>
-    </nav>
+        {!canSave ? <p className="text-2xs text-fg-muted">Hãy chọn ít nhất một bộ lọc hoặc từ khoá trước khi lưu.</p> : null}
+      </PopoverContent>
+    </Popover>
   )
 }
 
-/* ---------------- Page ---------------- */
+/* ---------------- page ---------------- */
 
 function QueueSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true" aria-label="Đang tải hàng đợi">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="h-24 rounded-xl" />
+          <Skeleton key={i} className="h-24 rounded-card" />
         ))}
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-44 rounded-xl" />
-        ))}
-      </div>
-      <Skeleton className="h-96 rounded-xl" />
+      <Skeleton className="h-12 rounded-card" />
+      <Skeleton className="h-96 rounded-card" />
     </div>
   )
 }
 
-interface ScanState {
-  source: Portfolio
-  result: ScanResult
-}
-
 function QueueLoaded({ data }: { data: Portfolio }) {
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
   const appendAudit = useAuditStore((s) => s.append)
+  const { permissions } = usePermissions()
+  const byCase = useCaseStore((s) => s.byCase)
+  const intakes = useCaseStore((s) => s.intakes)
+  const presets = usePrefsStore((s) => s.queuePresets)
+
   const initial = useMemo(() => runScan(data.smes), [data])
-  const [rescan, setRescan] = useState<ScanState | null>(null)
+  const [rescan, setRescan] = useState<{ source: Portfolio; result: ScanResult } | null>(null)
   const scan = rescan && rescan.source === data ? rescan.result : initial
   const [filters, setFilters] = useState<QueueFilters>(INITIAL_FILTERS)
   const [page, setPage] = useState(0)
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+  const [quick, setQuick] = useState<QueueRow | null>(null)
+  const [saveOpen, setSaveOpen] = useState(false)
+  const [presetName, setPresetName] = useState('')
+  const [presetToDelete, setPresetToDelete] = useState<QueuePreset | null>(null)
 
+  const inPipeline = useMemo(() => pipelineIndex(byCase, intakes), [byCase, intakes])
   const filtered = useMemo(() => applyFilters(scan.rows, filters), [scan, filters])
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(page, pages - 1)
   const visible = useMemo(() => filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE), [filtered, safePage])
 
-  const patchFilters = useCallback((patch: Partial<QueueFilters>) => {
-    setFilters((f) => ({ ...f, ...patch }))
+  const activeCount =
+    (filters.priority !== 'all' ? 1 : 0) + (filters.scope !== 'all' ? 1 : 0) + (filters.segment !== 'all' ? 1 : 0) + (filters.triggers.length > 0 ? 1 : 0) + (filters.nonCreditOnly ? 1 : 0)
+
+  const patch = useCallback((p: Partial<QueueFilters>) => {
+    setFilters((f) => ({ ...f, ...p }))
     setPage(0)
   }, [])
-  const resetFilters = useCallback(() => {
+  const reset = useCallback(() => {
     setFilters(INITIAL_FILTERS)
     setPage(0)
   }, [])
-  const open = useCallback((id: string) => navigate(`/cases/${id}`), [navigate])
 
-  const rerun = () => {
+  /* selection */
+  const toggleOne = (id: string) =>
+    setSelected((s) => {
+      const next = new Set(s)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+  const togglePage = (checked: boolean) =>
+    setSelected((s) => {
+      const next = new Set(s)
+      for (const r of visible) {
+        if (checked) next.add(r.id)
+        else next.delete(r.id)
+      }
+      return next
+    })
+  const selectedRows = useMemo(() => scan.rows.filter((r) => selected.has(r.id)), [scan, selected])
+
+  /* pipeline */
+  const addReason = permissions.canManageCases ? null : 'Vai trò của bạn chỉ xem hàng đợi, không có quyền đưa hồ sơ vào pipeline.'
+  const addToPipeline = (rows: readonly QueueRow[]) => {
+    if (!permissions.canManageCases) return
+    let added = 0
+    let existing = 0
+    let noNeed = 0
+    for (const r of rows) {
+      if (inPipeline.has(r.id)) {
+        existing += 1
+        continue
+      }
+      if (r.need <= 0) {
+        noNeed += 1
+        continue
+      }
+      const res = useCaseStore.getState().createIntake({
+        businessToken: r.token,
+        scope: r.scope,
+        segment: r.hkd ? 'hkd' : 'sme',
+        industry: r.industry,
+        needEstimateVnd: Math.round(r.need),
+        dueDate: r.criticalDate ?? addDaysIso(r.slackDays ?? 14),
+        note: queueSourceNote(r.id),
+      })
+      if (res.ok) added += 1
+    }
+    const extra = [existing > 0 ? `${existing} hồ sơ đã có trong pipeline` : '', noNeed > 0 ? `${noNeed} hồ sơ có N = 0 nên bỏ qua` : ''].filter(Boolean).join('; ')
+    if (added > 0) {
+      toast.success(`Đã đưa ${added} hồ sơ vào pipeline`, extra || 'Mở Pipeline để phân công và theo dõi.')
+      setSelected(new Set())
+    } else {
+      toast.warning('Không có hồ sơ nào được thêm', extra || 'Hãy chọn ít nhất một hồ sơ.')
+    }
+  }
+
+  const openCase = (id: string) => navigate(`/app/cases/${id}`, { state: { from: '/app/queue' } })
+
+  /* presets */
+  const applyPreset = (p: QueuePreset) => {
+    setFilters(fromPreset(p))
+    setPage(0)
+    toast.info('Đã áp dụng bộ lọc', p.name)
+  }
+  const savePreset = () => {
+    const name = presetName.trim()
+    if (name.length < 2) return
+    usePrefsStore.getState().addPreset(name, filters.search, toPresetFilters(filters))
+    setSaveOpen(false)
+    setPresetName('')
+    toast.success('Đã lưu bộ lọc', name)
+  }
+  const confirmDeletePreset = () => {
+    if (!presetToDelete) return
+    usePrefsStore.getState().removePreset(presetToDelete.id)
+    toast.success('Đã xoá bộ lọc', presetToDelete.name)
+    setPresetToDelete(null)
+  }
+
+  /* rescan */
+  const rerun = useCallback(() => {
     const result = runScan(data.smes)
     setRescan({ source: data, result })
     const p = { P1: 0, P2: 0, P3: 0 }
@@ -582,58 +327,260 @@ function QueueLoaded({ data }: { data: Portfolio }) {
       if (r.priority) p[r.priority] += 1
       if (r.nonCredit) nonCredit += 1
     }
-    const nf = new Intl.NumberFormat('vi-VN')
     appendAudit({
       actor: 'rm:RM_0412',
       actorKind: 'rm',
       action: 'TRIAGE_SCAN',
       caseId: null,
       businessToken: null,
-      detail: `RM chạy lại quét ${nf.format(result.rows.length)} hồ sơ trong ${result.ms} ms; P1 ${p.P1}, P2 ${p.P2}, P3 ${p.P3}; ${nonCredit} hồ sơ NON_CREDIT_ONLY / LOW_PRIORITY`,
+      detail: `RM chạy lại quét ${nf.format(result.rows.length)} hồ sơ trong ${result.ms} ms; P1 ${p.P1}, P2 ${p.P2}, P3 ${p.P3}; ${nonCredit} hồ sơ chỉ phi tín dụng`,
       traceId: newTraceId(),
       consentVersion: null,
     })
-    toast.success('Đã chạy lại quét 06:00', `${nf.format(result.rows.length)} hồ sơ trong ${result.ms} ms. Đã ghi TRIAGE_SCAN vào nhật ký WORM.`)
-  }
+    toast.success('Đã chạy lại quét 06:00', `${nf.format(result.rows.length)} hồ sơ trong ${result.ms} ms. Đã ghi vào nhật ký.`)
+  }, [data, appendAudit])
+
+  const rescanHandled = useRef(false)
+  const wantsRescan = params.get('rescan') === '1'
+  useEffect(() => {
+    if (!wantsRescan || rescanHandled.current) return
+    rescanHandled.current = true
+    rerun()
+    setParams(
+      (p) => {
+        const next = new URLSearchParams(p)
+        next.delete('rescan')
+        return next
+      },
+      { replace: true },
+    )
+  }, [wantsRescan, rerun, setParams])
+
+  const chips: { key: string; label: string; clear: () => void }[] = []
+  if (filters.priority !== 'all') chips.push({ key: 'priority', label: `Ưu tiên: ${PRIORITY_LABEL[filters.priority]}`, clear: () => patch({ priority: 'all' }) })
+  if (filters.scope !== 'all') chips.push({ key: 'scope', label: `Phạm vi: ${SCOPE_LABEL[filters.scope]}`, clear: () => patch({ scope: 'all' }) })
+  if (filters.segment !== 'all') chips.push({ key: 'segment', label: `Nhóm: ${SEGMENT_LABEL[filters.segment]}`, clear: () => patch({ segment: 'all' }) })
+  if (filters.triggers.length > 0) chips.push({ key: 'triggers', label: `Trigger: ${filters.triggers.join(', ')}`, clear: () => patch({ triggers: [] }) })
+  if (filters.nonCreditOnly) chips.push({ key: 'nc', label: 'Chỉ phi tín dụng', clear: () => patch({ nonCreditOnly: false }) })
+
+  const from = filtered.length === 0 ? 0 : safePage * PAGE_SIZE + 1
+  const to = Math.min(filtered.length, (safePage + 1) * PAGE_SIZE)
+  const selection = { selected, onToggle: toggleOne, onTogglePage: togglePage, inPipeline }
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Hàng đợi RM · US-01"
-        title="Hàng đợi 06:00 ICT"
-        description={`Kết quả quét ${new Intl.NumberFormat('vi-VN').format(scan.rows.length)} hồ sơ SME theo snapshot ${formatDate(data.asof)}. Quét trong ${scan.ms} ms, chấm điểm tất định, không dùng LLM.`}
+        eyebrow="Hàng đợi RM"
+        title="Hàng đợi 06:00"
+        description={`Quét ${nf.format(scan.rows.length)} hồ sơ theo snapshot ${formatDate(data.asof)} trong ${scan.ms} ms. Chấm điểm tất định, không dùng LLM.`}
         actions={
-          <Button variant="accent" onClick={rerun}>
-            <Play aria-hidden className="size-4" />
-            Chạy lại quét 06:00
-          </Button>
+          <WhyDisabled reason={permissions.canTriage ? null : 'Vai trò của bạn không có quyền chạy lại quét.'}>
+            <Button variant="accent" onClick={rerun} disabled={!permissions.canTriage}>
+              <Play aria-hidden /> Chạy lại quét 06:00
+            </Button>
+          </WhyDisabled>
         }
       />
-      <AdvisoryNotice compact />
       <KpiStrip rows={scan.rows} />
       <DemoRow data={data} rows={scan.rows} />
 
       <section aria-labelledby="list-heading" className="space-y-3">
-        <h2 id="list-heading" className="text-lg font-semibold">
+        <h2 id="list-heading" className="text-lg font-semibold tracking-tight">
           Danh sách hồ sơ
         </h2>
-        <FilterBar filters={filters} onChange={patchFilters} onReset={resetFilters} />
+        <DataToolbar
+          searchValue={filters.search}
+          onSearchChange={(v) => patch({ search: v })}
+          searchPlaceholder="Mã hồ sơ, BIZ_xxxx hoặc ngành"
+          searchLabel="Tìm theo mã hồ sơ, token hoặc ngành"
+          activeFilterCount={activeCount}
+          onClearFilters={reset}
+          resultSummary={`${nf.format(filtered.length)} / ${nf.format(scan.rows.length)} hồ sơ${isDefaultFilters(filters) ? '' : ' (đang lọc)'}${selected.size > 0 ? `, đã chọn ${nf.format(selected.size)}` : ''}`}
+          filters={
+            <>
+              <Select value={filters.priority} onValueChange={(v) => patch({ priority: v as PriorityFilter })}>
+                <SelectTrigger aria-label="Lọc theo mức ưu tiên" className="w-40">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(PRIORITY_LABEL) as PriorityFilter[]).map((k) => (
+                    <SelectItem key={k} value={k}>
+                      {PRIORITY_LABEL[k]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={filters.scope} onValueChange={(v) => patch({ scope: v as ScopeFilter })}>
+                <SelectTrigger aria-label="Lọc theo phạm vi sản phẩm" className="w-36">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(SCOPE_LABEL) as ScopeFilter[]).map((k) => (
+                    <SelectItem key={k} value={k}>
+                      {SCOPE_LABEL[k]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={filters.segment} onValueChange={(v) => patch({ segment: v as SegmentFilter })}>
+                <SelectTrigger aria-label="Lọc theo nhóm khách hàng" className="w-44">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(SEGMENT_LABEL) as SegmentFilter[]).map((k) => (
+                    <SelectItem key={k} value={k}>
+                      {SEGMENT_LABEL[k]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <TriggerPicker value={filters.triggers} onChange={(v) => patch({ triggers: v })} />
+              <Button variant={filters.nonCreditOnly ? 'primary' : 'outline'} size="sm" aria-pressed={filters.nonCreditOnly} onClick={() => patch({ nonCreditOnly: !filters.nonCreditOnly })}>
+                Chỉ phi tín dụng
+              </Button>
+              <Select value={filters.sort} onValueChange={(v) => patch({ sort: v as SortKey })}>
+                <SelectTrigger aria-label="Sắp xếp" className="w-52">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(SORT_LABEL) as SortKey[]).map((k) => (
+                    <SelectItem key={k} value={k}>
+                      Sắp xếp: {SORT_LABEL[k]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </>
+          }
+          actions={
+            <>
+              <PresetMenu presets={presets} canSave={!isDefaultFilters(filters)} onApply={applyPreset} onSave={() => setSaveOpen(true)} onDelete={setPresetToDelete} />
+              <Button variant="outline" size="sm" disabled={filtered.length === 0} onClick={() => exportCsv(filtered)}>
+                <Download aria-hidden /> Xuất CSV ({nf.format(filtered.length)})
+              </Button>
+            </>
+          }
+        />
+
+        {chips.length > 0 ? (
+          <ul className="flex flex-wrap gap-2" aria-label="Bộ lọc đang áp dụng">
+            {chips.map((c) => (
+              <li key={c.key}>
+                <button
+                  type="button"
+                  onClick={c.clear}
+                  aria-label={`Bỏ bộ lọc ${c.label}`}
+                  className="inline-flex items-center gap-1 rounded-badge bg-accent-soft px-2 py-1 text-xs font-medium text-accent-soft-fg transition-colors hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {c.label} <X aria-hidden className="size-3" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {selected.size > 0 ? (
+          <div role="region" aria-label="Thao tác hàng loạt" className="flex flex-wrap items-center gap-2 rounded-card border border-accent bg-accent-soft p-3">
+            <span className="text-sm font-semibold text-accent-soft-fg tabular-nums">Đã chọn {nf.format(selected.size)} hồ sơ</span>
+            <span className="ml-auto flex flex-wrap items-center gap-2">
+              <WhyDisabled reason={addReason}>
+                <Button size="sm" variant="accent" disabled={!permissions.canManageCases} onClick={() => addToPipeline(selectedRows)}>
+                  <KanbanSquare aria-hidden /> Đưa vào pipeline
+                </Button>
+              </WhyDisabled>
+              <Button size="sm" variant="outline" onClick={() => exportCsv(selectedRows)}>
+                <Download aria-hidden /> Xuất CSV
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+                Bỏ chọn
+              </Button>
+            </span>
+          </div>
+        ) : null}
+
         {filtered.length === 0 ? (
           <EmptyState
             icon={SearchX}
             title="Không có hồ sơ phù hợp"
             description="Không hồ sơ nào khớp với bộ lọc hiện tại. Xoá bộ lọc để xem toàn bộ hàng đợi."
             actionLabel="Xoá bộ lọc"
-            onAction={resetFilters}
+            onAction={reset}
           />
         ) : (
           <>
-            <CaseTable rows={visible} onOpen={open} />
-            <CaseCards rows={visible} onOpen={open} />
-            <Pagination page={safePage} pages={pages} total={filtered.length} onPage={setPage} />
+            <CaseTable rows={visible} onOpen={setQuick} selection={selection} />
+            <CaseCards rows={visible} onOpen={setQuick} selection={selection} />
+            <nav aria-label="Phân trang" className="flex items-center justify-between gap-3 text-sm">
+              <p className="text-fg-muted tabular-nums" aria-live="polite">
+                {from}-{to} / {nf.format(filtered.length)} hồ sơ
+              </p>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" disabled={safePage === 0} onClick={() => setPage(safePage - 1)} aria-label="Trang trước">
+                  <ChevronLeft aria-hidden />
+                </Button>
+                <span className="font-mono tabular-nums">
+                  {safePage + 1} / {pages}
+                </span>
+                <Button variant="outline" size="sm" disabled={safePage >= pages - 1} onClick={() => setPage(safePage + 1)} aria-label="Trang sau">
+                  <ChevronRight aria-hidden />
+                </Button>
+              </div>
+            </nav>
           </>
         )}
       </section>
+
+      <QuickView
+        row={quick}
+        data={data}
+        pipelineCaseId={quick ? inPipeline.get(quick.id) : undefined}
+        canAdd={permissions.canManageCases}
+        addReason={addReason}
+        onClose={() => setQuick(null)}
+        onOpenCase={openCase}
+        onAdd={(r) => addToPipeline([r])}
+        onOpenPipeline={(id) => navigate(`/app/pipeline?case=${encodeURIComponent(id)}`)}
+      />
+
+      <Dialog open={saveOpen} onOpenChange={setSaveOpen}>
+        <DialogContent>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              savePreset()
+            }}
+            className="space-y-4"
+          >
+            <DialogHeader>
+              <DialogTitle>Lưu bộ lọc hiện tại</DialogTitle>
+              <DialogDescription>Đặt tên để áp dụng lại bằng một lần bấm.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-1.5">
+              <Label htmlFor="preset-name">Tên bộ lọc</Label>
+              <Input id="preset-name" value={presetName} onChange={(e) => setPresetName(e.target.value)} placeholder="Ví dụ: P1 thị trường" maxLength={60} autoFocus />
+              {presetName.trim().length > 0 && presetName.trim().length < 2 ? <p role="alert" className="text-xs text-danger">Tên cần ít nhất 2 ký tự.</p> : null}
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setSaveOpen(false)}>
+                Huỷ
+              </Button>
+              <Button type="submit" variant="accent" disabled={presetName.trim().length < 2}>
+                Lưu bộ lọc
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={presetToDelete !== null}
+        onOpenChange={(o) => !o && setPresetToDelete(null)}
+        title="Xoá bộ lọc đã lưu?"
+        description={presetToDelete ? `Bộ lọc “${presetToDelete.name}” sẽ bị xoá khỏi máy này.` : undefined}
+        confirmLabel="Xoá bộ lọc"
+        destructive
+        onConfirm={confirmDeletePreset}
+      />
     </div>
   )
 }
@@ -643,7 +590,7 @@ export function QueuePage() {
   if (state.status === 'loading') {
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow="Hàng đợi RM · US-01" title="Hàng đợi 06:00 ICT" description="Đang tải snapshot 1.350 hồ sơ." />
+        <PageHeader eyebrow="Hàng đợi RM" title="Hàng đợi 06:00" description="Đang tải snapshot 1.350 hồ sơ." />
         <QueueSkeleton />
       </div>
     )
@@ -651,7 +598,7 @@ export function QueuePage() {
   if (state.status === 'error') {
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow="Hàng đợi RM · US-01" title="Hàng đợi 06:00 ICT" />
+        <PageHeader eyebrow="Hàng đợi RM" title="Hàng đợi 06:00" />
         <ErrorState title="Không thể tải hàng đợi" description={state.message} onRetry={state.retry} />
       </div>
     )

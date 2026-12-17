@@ -12,7 +12,7 @@ export function TooltipContent({ className, sideOffset = 6, ...props }: Componen
       <TooltipPrimitive.Content
         sideOffset={sideOffset}
         className={cn(
-          'z-50 max-w-xs rounded-md bg-secondary px-3 py-1.5 text-xs text-secondary-fg shadow-md data-[state=delayed-open]:animate-fade-in data-[state=instant-open]:animate-fade-in data-[state=closed]:animate-fade-out',
+          'z-50 max-w-xs rounded-badge bg-secondary px-3 py-1.5 text-xs text-secondary-fg shadow-md data-[state=delayed-open]:animate-fade-in data-[state=instant-open]:animate-fade-in data-[state=closed]:animate-fade-out',
           className,
         )}
         {...props}

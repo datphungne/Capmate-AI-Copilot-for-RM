@@ -21,7 +21,7 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className={cn('flex flex-col items-center justify-center gap-3 rounded-xl border border-danger bg-danger-soft px-6 py-12 text-center', className)}
+      className={cn('flex flex-col items-center justify-center gap-3 rounded-card border border-danger bg-danger-soft px-6 py-12 text-center', className)}
       {...props}
     >
       <AlertTriangle className="size-8 text-danger" aria-hidden="true" />

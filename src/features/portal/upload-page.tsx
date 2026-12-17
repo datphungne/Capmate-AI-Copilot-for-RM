@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent, KeyboardEvent } from 'react'
 import { CheckCircle2, FileText, FileUp, ShieldAlert, X } from 'lucide-react'
 import { AdvisoryNotice, FactChip } from '@/components/shared'
+import { usePermissions } from '@/hooks/usePermissions'
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Label, Progress, Skeleton, Textarea, toast } from '@/components/ui'
 import { fieldClasses } from '@/components/ui/input'
 import { OCR_DH_SME0001_01 } from '@/data/cases'
@@ -11,7 +12,7 @@ import { newTraceId, useAuditStore } from '@/store/auditStore'
 import { useConsentStore } from '@/store/consentStore'
 import type { PortalProfile } from './portal-data'
 import { localFact } from './portal-data'
-import { FieldError } from './portal-ui'
+import { FieldError, ReadOnlyBanner } from './portal-ui'
 
 const MAX_BYTES = 10 * 1024 * 1024
 const ACCEPT_TYPES: readonly string[] = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']
@@ -181,7 +182,9 @@ export function UploadPage({ profile }: { profile: PortalProfile }) {
     }
   }, [])
 
-  const busy = state.kind === 'uploading' || state.kind === 'extracting'
+  const { permissions, config } = usePermissions()
+  const noUpload = !permissions.canUploadDocuments
+  const busy = state.kind === 'uploading' || state.kind === 'extracting' || noUpload
   const ocrFacts = useMemo(() => OCR_DH_SME0001_01.fields, [])
 
   function pick(f: File | undefined) {
@@ -276,6 +279,7 @@ export function UploadPage({ profile }: { profile: PortalProfile }) {
 
   return (
     <div className="space-y-6">
+      {noUpload ? <ReadOnlyBanner action="tải tài liệu" role={config?.shortLabel} /> : null}
       <Card>
         <CardHeader>
           <CardTitle className="text-xl">Tải tài liệu bổ sung</CardTitle>

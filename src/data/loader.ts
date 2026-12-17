@@ -42,8 +42,8 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-async function fetchPortfolio(): Promise<Portfolio> {
-  const url = `${import.meta.env.BASE_URL}data/portfolio.json`
+async function fetchPortfolio(file = 'portfolio.json'): Promise<Portfolio> {
+  const url = `${import.meta.env.BASE_URL}data/${file}`
   const res = await fetch(url)
   if (!res.ok) throw new PortfolioLoadError(`Không tải được dữ liệu danh mục (HTTP ${res.status})`, false)
   const raw = (await res.json()) as RawPortfolio
@@ -72,4 +72,21 @@ export function loadPortfolio(): Promise<Portfolio> {
 
 export function findSme(portfolio: Portfolio, id: string): Sme | undefined {
   return portfolio.smes.find((s) => s.id === id)
+}
+
+let demoCache: Promise<Portfolio> | null = null
+
+/**
+ * Load only the four demo SMEs and the product catalogue (about 25 KB, built by
+ * scripts/build-demo-snapshot.mjs). Used by the landing preview so it can run the real
+ * engine without downloading the full snapshot. Cached after success.
+ */
+export function loadDemoSnapshot(): Promise<Portfolio> {
+  if (demoCache) return demoCache
+  const p = fetchPortfolio('demo-cases.json')
+  demoCache = p
+  p.catch(() => {
+    if (demoCache === p) demoCache = null
+  })
+  return p
 }

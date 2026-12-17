@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 import { useCase } from '@/features/case/case-context'
 import { isConsentActive, useConsentStore } from '@/store/consentStore'
 
-/** Case context plus curated facts registered in both stores (idempotent) and the consent gate (H1). */
+/** Case context plus curated facts registered in both stores (idempotent) and the consent gate. */
 export function useAnalysisView() {
   const ctx = useCase()
   useMemo(() => {
@@ -79,7 +79,7 @@ export const DECISION_LABEL: Readonly<Record<Decision, string>> = {
   INSUFFICIENT_DATA: 'Thiếu dữ liệu',
 }
 
-/** Shown instead of any number when consent is revoked (H1, T08: fail closed). */
+/** Shown instead of any number when consent is revoked (trigger T08, fail closed). */
 export function ConsentHalted({ caseId }: { caseId: string }) {
   return (
     <Card role="alert" className="flex flex-col items-start gap-3 border-danger p-6">
@@ -88,7 +88,7 @@ export function ConsentHalted({ caseId }: { caseId: string }) {
       </span>
       <h2 className="text-xl font-semibold">Phân tích đã dừng do đồng ý dữ liệu bị thu hồi</h2>
       <p className="max-w-2xl text-sm text-fg-muted">
-        Hồ sơ {caseId} có ít nhất một phạm vi đồng ý (sao kê, hoá đơn điện tử, CIC) ở trạng thái đã thu hồi. Theo quy tắc H1 và trigger T08, công cụ ngừng truy vấn dữ liệu, không hiển thị
+        Hồ sơ {caseId} có ít nhất một phạm vi đồng ý (sao kê, hoá đơn điện tử, CIC) ở trạng thái đã thu hồi. Theo quy tắc đồng ý dữ liệu và trigger T08, công cụ ngừng truy vấn dữ liệu, không hiển thị
         số liệu dự báo hay What-If, và bản nháp chưa phát hành bị vô hiệu. Khi khách hàng cấp lại đủ 3 phạm vi, hệ thống chạy lại phân tích từ snapshot mới.
       </p>
     </Card>

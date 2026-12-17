@@ -12,7 +12,7 @@ const options: { value: ThemePreference; label: string; Icon: typeof Sun }[] = [
 export function ThemeToggle({ className }: { className?: string }) {
   const pref = useSyncExternalStore(subscribeTheme, getStoredTheme, () => 'system' as ThemePreference)
   return (
-    <div role="radiogroup" aria-label="Chế độ giao diện" className={cn('inline-flex rounded-lg bg-surface-sunken p-1', className)}>
+    <div role="radiogroup" aria-label="Chế độ giao diện" className={cn('inline-flex rounded-input bg-surface-sunken p-1', className)}>
       {options.map(({ value, label, Icon }) => (
         <button
           key={value}
@@ -23,7 +23,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           title={label}
           onClick={() => setTheme(value)}
           className={cn(
-            'inline-flex size-8 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:text-fg',
+            'inline-flex size-8 items-center justify-center rounded-badge text-fg-muted transition-colors duration-150 hover:text-fg',
             pref === value && 'bg-surface-raised text-fg shadow-sm',
           )}
         >

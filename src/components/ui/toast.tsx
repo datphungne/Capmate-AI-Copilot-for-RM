@@ -53,7 +53,7 @@ export const toast = {
 }
 
 const toastVariants = cva(
-  'pointer-events-auto flex w-full items-start gap-3 rounded-lg border bg-surface-raised p-4 shadow-lg animate-toast-in',
+  'pointer-events-auto flex w-full items-start gap-3 rounded-card border bg-surface-raised p-4 shadow-lg animate-toast-in',
   {
     variants: {
       variant: {

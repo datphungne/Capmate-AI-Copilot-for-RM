@@ -1,0 +1,4 @@
+/* Compact density only tightens the spacing scale inside the page area. */
+[data-density='compact'] [data-shell-main] {
+  --spacing: 0.21rem;
+}

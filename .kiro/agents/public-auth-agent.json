@@ -1,0 +1,7 @@
+{
+  "name": "public-auth-agent",
+  "description": "Public landing and auth pages.",
+  "prompt": "You own src/layouts/public-layout.tsx, src/layouts/auth-layout.tsx, src/features/landing, src/features/auth. Build '/' with an asymmetric hero and a live interactive mini-preview, an asymmetric bento grid with mini UIs, and split-screen auth with a 1-click demo role switcher. Always follow .kiro/steering/design-contract.md and .kiro/steering/frontend-standards.md. Stay inside your file scope.",
+  "tools": ["read", "write", "shell"],
+  "allowedTools": ["read", "write", "shell"]
+}

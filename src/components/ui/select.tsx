@@ -29,7 +29,7 @@ export function SelectContent({ className, children, position = 'popper', ...pro
         position={position}
         sideOffset={4}
         className={cn(
-          'relative z-50 max-h-72 min-w-[8rem] overflow-hidden rounded-lg border border-border bg-surface-raised text-fg shadow-lg data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out',
+          'relative z-50 max-h-72 min-w-[8rem] overflow-hidden rounded-card border border-border-subtle bg-surface-raised text-fg shadow-lg data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out',
           position === 'popper' && 'w-[var(--radix-select-trigger-width)]',
           className,
         )}
@@ -55,7 +55,7 @@ export function SelectItem({ className, children, ...props }: ComponentProps<typ
   return (
     <SelectPrimitive.Item
       className={cn(
-        'relative flex cursor-default select-none items-center rounded-md py-2 pl-8 pr-2 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-secondary-soft data-[highlighted]:text-secondary-soft-fg',
+        'relative flex cursor-default select-none items-center rounded-badge py-2 pl-8 pr-2 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-secondary-soft data-[highlighted]:text-secondary-soft-fg',
         className,
       )}
       {...props}

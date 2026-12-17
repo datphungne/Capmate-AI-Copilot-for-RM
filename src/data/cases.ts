@@ -319,7 +319,7 @@ export function registerCaseFacts(a: CaseAnalysis): CaseAnalysis {
     put('DOC-COLLECT', '08/03/2027', 'date', 'Ngày thu tiền hợp đồng DH-SME0001-01', 'Tier B', 'OCR trong vùng cách ly, RM xác nhận')
     put('DOC-DELIVERY', '26/02/2027', 'date', 'Ngày giao hàng hợp đồng DH-SME0001-01', 'Tier B')
     put('DOC-SIGNED', '20/11/2026', 'date', 'Ngày ký hợp đồng DH-SME0001-01', 'Tier B')
-    put('FILEBY', '09/12/2026', 'date', 'Hạn nộp hồ sơ P-BIDV-PO', 'Tier B', 'Hạn thanh toán 23/12/2026 trừ 14 ngày (BRD 4.2)')
+    put('FILEBY', '09/12/2026', 'date', 'Hạn nộp hồ sơ P-BIDV-PO', 'Tier B', 'Hạn thanh toán 23/12/2026 trừ 14 ngày')
   }
   if (id === 'SME1091') {
     put('CONF', SME1091_AR.confirmed, 'VND', 'Công nợ được bên mua xác nhận', 'Tier B', 'Khoá bảo thủ')

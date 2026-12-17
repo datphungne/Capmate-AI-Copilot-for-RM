@@ -25,6 +25,8 @@ import {
 import { buildDraft } from '@/data/draft'
 import { BLOCKED_PHRASES_EN, BLOCKED_PHRASES_VI, containsBlockedPhrase, findBlockedPhrases, sanitizeWording } from '@/engine/wording'
 import { useCase } from '@/features/case/case-context'
+import { WhyDisabled } from '@/features/case/why-disabled'
+import { usePermissions } from '@/hooks/usePermissions'
 import { useAuditStore } from '@/store/auditStore'
 import { CASE_STATE_LABELS, LIFECYCLE_ORDER, RISK_FLAGS, useCaseStore, type CaseState } from '@/store/caseStore'
 import { isConsentRevoked, SCOPE_LABELS, CONSENT_SCOPES, useConsentStore } from '@/store/consentStore'
@@ -72,7 +74,13 @@ export function ApprovalTab() {
   const [returnOpen, setReturnOpen] = useState(false)
   const [returnReason, setReturnReason] = useState('')
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const readOnly = record.state === 'RELEASED' || record.state === 'REVOKED' || record.state === 'CLOSED'
+  const { permissions, config } = usePermissions()
+  const stateLocked = record.state === 'RELEASED' || record.state === 'REVOKED' || record.state === 'CLOSED'
+  const readOnly = stateLocked || !permissions.canEditDraft
+  const roleName = config?.shortLabel ?? 'Vai trò này'
+  const editReason = permissions.canEditDraft ? null : `${roleName} chỉ xem bản nháp, không có quyền chỉnh sửa.`
+  const releaseReason = permissions.canRelease ? null : `${roleName} không có quyền ký duyệt và gửi khuyến nghị cho khách.`
+  const returnReason403 = permissions.canReturnCase ? null : `${roleName} không có quyền trả lại hồ sơ.`
 
   // seed the store with the AI draft once (not an RM edit)
   useEffect(() => {
@@ -99,9 +107,9 @@ export function ApprovalTab() {
 
   const check = useMemo(() => useCaseStore.getState().checkRelease(caseId), [record, consent, caseId]) // eslint-disable-line react-hooks/exhaustive-deps
   const reasons: string[] = [...(check.ok ? [] : check.reasons)]
-  if (containsBlockedPhrase(text) && !reasons.some((r) => r.includes('(H4)'))) reasons.push(`Bản nháp đang soạn chứa cụm từ bị chặn: ${blocked.join(', ')} (H4).`)
+  if (containsBlockedPhrase(text) && !reasons.some((r) => r.includes('(chặn từ ngữ)'))) reasons.push(`Bản nháp đang soạn chứa cụm từ bị chặn: ${blocked.join(', ')} (chặn từ ngữ).`)
   if (creditMention) reasons.push('Hồ sơ DO_NOT_BORROW: bản nháp không được nhắc tới sản phẩm tín dụng nào.')
-  const canRelease = reasons.length === 0 && text === (record.draftText ?? '') && !readOnly
+  const canRelease = reasons.length === 0 && text === (record.draftText ?? '') && !readOnly && permissions.canRelease
 
   const reachedIdx = Math.max(-1, ...record.history.map((h) => LIFECYCLE_ORDER.indexOf(h.state)))
   const curIdx = LIFECYCLE_ORDER.indexOf(record.state)
@@ -124,20 +132,18 @@ export function ApprovalTab() {
 
   return (
     <div className="space-y-8 pt-6">
-      <AdvisoryNotice />
-
       {revoked || record.state === 'REVOKED' ? (
         <div role="alert" className="flex items-start gap-3 rounded-lg border border-danger bg-danger-soft p-4 text-danger">
           <AlertOctagon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           <div className="text-sm">
-            <strong>Đã dừng: khách hàng thu hồi đồng ý (H1, T08).</strong> Công cụ ngừng chạy và bản nháp chưa phát hành đã bị vô hiệu. Không thể phát hành cho tới khi đồng ý được cấp lại.
+            <strong>Đã dừng: khách hàng thu hồi đồng ý.</strong> Công cụ ngừng chạy và bản nháp chưa phát hành đã bị vô hiệu. Không thể phát hành cho tới khi đồng ý được cấp lại.
           </div>
         </div>
       ) : null}
 
       <section aria-labelledby="life-h" className="space-y-3">
-        <SectionTitle hint="Vòng đời hồ sơ (BRD 7.2)">
-          <span id="life-h">Cổng duyệt RM (H3/H4/H6)</span>
+        <SectionTitle hint="Vòng đời hồ sơ">
+          <span id="life-h">Cổng duyệt RM</span>
         </SectionTitle>
         <Card variant="flat">
           <CardContent className="space-y-3 pt-5">
@@ -206,6 +212,7 @@ export function ApprovalTab() {
               {blocked.length > 0 ? (
                 <>
                   <Badge variant="danger">Cụm từ bị chặn: {blocked.join(', ')}</Badge>
+                  <WhyDisabled reason={editReason}>
                   <Button
                     size="sm"
                     variant="accent"
@@ -217,8 +224,9 @@ export function ApprovalTab() {
                       toast.info('Đã làm sạch từ ngữ', 'Cụm từ bị chặn được thay bằng cách diễn đạt tư vấn trung tính.')
                     }}
                   >
-                    <Sparkles aria-hidden="true" /> Sanitize
+                    <Sparkles aria-hidden="true" /> Làm sạch từ ngữ
                   </Button>
+                  </WhyDisabled>
                 </>
               ) : (
                 <Badge variant="success">
@@ -252,19 +260,21 @@ export function ApprovalTab() {
       </section>
 
       <section aria-labelledby="flags-h" className="space-y-3">
-        <SectionTitle hint="H3 · xác nhận từng cờ rủi ro">
+        <SectionTitle hint="Xác nhận từng cờ rủi ro trước khi gửi">
           <span id="flags-h">Cờ rủi ro bắt buộc</span>
         </SectionTitle>
         <Card variant="raised">
           <CardContent className="space-y-3 pt-5">
             {RISK_FLAGS.map((fl) => (
               <div key={fl.id} className="flex items-start gap-3">
-                <Checkbox
-                  id={fl.id}
-                  checked={!!record.ticks[fl.id]}
-                  disabled={readOnly}
-                  onCheckedChange={() => useCaseStore.getState().toggleTick(caseId, fl.id)}
-                />
+                <WhyDisabled reason={editReason}>
+                  <Checkbox
+                    id={fl.id}
+                    checked={!!record.ticks[fl.id]}
+                    disabled={readOnly}
+                    onCheckedChange={() => useCaseStore.getState().toggleTick(caseId, fl.id)}
+                  />
+                </WhyDisabled>
                 <Label htmlFor={fl.id} className="flex flex-col gap-0.5 font-normal">
                   <span className="font-semibold">{fl.label}</span>
                   <span className="text-xs text-fg-muted">{fl.detail}</span>
@@ -282,11 +292,11 @@ export function ApprovalTab() {
         <Card variant="flat" className={cn('relative', reasons.length === 0 ? 'border-success' : 'border-warning')}>
           {canRelease ? <BorderBeam size={140} duration={10} /> : null}
           <CardContent className="space-y-4 pt-5">
-            {reasons.length === 0 && !readOnly ? (
+            {reasons.length === 0 && !stateLocked ? (
               <p role="status" className="flex items-center gap-2 text-sm text-success">
                 <CheckCircle2 className="size-4" aria-hidden="true" /> Đã đủ điều kiện phát hành.
               </p>
-            ) : readOnly && record.state === 'RELEASED' ? (
+            ) : stateLocked && record.state === 'RELEASED' ? (
               <p role="status" className="flex items-center gap-2 text-sm text-success">
                 <CheckCircle2 className="size-4" aria-hidden="true" /> Đã phát hành tới khách hàng. Nội dung đã khoá.
               </p>
@@ -301,19 +311,23 @@ export function ApprovalTab() {
               </ul>
             )}
             <div className="flex flex-wrap gap-2">
-              <Button variant="accent" disabled={!canRelease} onClick={() => setReleaseOpen(true)}>
-                <Send aria-hidden="true" /> {locked ? 'Gửi tư vấn phi tín dụng cho khách hàng' : 'Release to client'}
-              </Button>
-              <Button variant="outline" disabled={readOnly || record.state === 'RETURNED'} onClick={() => setReturnOpen(true)}>
-                <CornerUpLeft aria-hidden="true" /> Trả lại để làm rõ
-              </Button>
+              <WhyDisabled reason={releaseReason}>
+                <Button variant="accent" disabled={!canRelease} onClick={() => setReleaseOpen(true)}>
+                  <Send aria-hidden="true" /> {locked ? 'Gửi tư vấn phi tín dụng cho khách hàng' : 'Ký duyệt và gửi khách hàng'}
+                </Button>
+              </WhyDisabled>
+              <WhyDisabled reason={returnReason403}>
+                <Button variant="outline" disabled={stateLocked || !permissions.canReturnCase || record.state === 'RETURNED'} onClick={() => setReturnOpen(true)}>
+                  <CornerUpLeft aria-hidden="true" /> Trả lại để làm rõ
+                </Button>
+              </WhyDisabled>
             </div>
           </CardContent>
         </Card>
       </section>
 
       <section aria-labelledby="worm-h" className="space-y-3">
-        <SectionTitle hint="Chỉ ghi thêm, không sửa, không xoá (H6)">
+        <SectionTitle hint="Chỉ ghi thêm, không sửa, không xoá">
           <span id="worm-h">Nhật ký WORM của hồ sơ</span>
         </SectionTitle>
         <Card variant="flat">

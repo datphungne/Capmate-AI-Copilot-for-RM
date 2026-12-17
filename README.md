@@ -8,12 +8,19 @@ Advisory output only - not a credit approval decision.
 React 19, Vite, TypeScript (strict), Tailwind CSS v4, Radix UI, motion, recharts, zustand, react-router.
 
 ## Screens
-- `/` 06:00 ICT urgency queue (P1/P2/P3, NON_CREDIT_ONLY) over 1,350 synthetic profiles
-- `/cases/:id` case workspace: 3D diagnosis, 26-week B(k) forecast, live What-If, Appendix A evaluation and adaptive ranking, 9-part recommendation with Circular 39 Tier A vs B/C pack, RM approval gate (H3/H4/H6)
-- `/audit` append-only WORM log with hash-chain check
-- `/portal` client portal: 3-scope consent, document upload with sandboxed OCR review, HKD simple view
+- Public: `/` landing with a live mini-preview running the real engine on the demo cases
+- Auth: `/login` (1-click demo roles), `/register`, `/forgot-password`
+- App (`/app`, sidebar + topbar, Ctrl/Cmd+K):
+  - dashboard
+  - `queue` (06:00 triage of 1,350 profiles)
+  - `pipeline` (kanban + new-case wizard)
+  - `cases/:id` (diagnosis, 26-week forecast, What-If, options, advice pack, RM sign-off)
+  - `products`
+  - `audit`
+  - `portal` (customer consent, upload, household view)
+  - `settings`
 
-Demo cases: SME0009, SME1091, SME0007 (DO_NOT_BORROW), SME0001.
+Demo password `Demo@2026`, or use "Vào ngay" on `/login`. State is kept in localStorage; Settings → Bảo mật can reset demo data.
 
 ## Run locally
 ```bash

@@ -1,19 +1,20 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { Download, FileSearch, Lock, Search, ShieldAlert, ShieldCheck } from 'lucide-react'
-import { PageHeader } from '@/components/shared'
+import { ChevronLeft, ChevronRight, Download, FileSearch, ListTree, Lock, ShieldAlert, ShieldCheck, Table2 } from 'lucide-react'
+import { DataToolbar, PageHeader } from '@/components/shared'
 import {
   Badge,
   Button,
   Card,
   EmptyState,
-  Input,
+  ErrorState,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
   Sheet,
+  Skeleton,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -24,9 +25,15 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
   toast,
 } from '@/components/ui'
 import { verifyChain, type AuditActorKind, type AuditEntry } from '@/data/audit'
+import { usePermissions } from '@/hooks/usePermissions'
+import { simulateLatency } from '@/lib/persist'
 import { useAuditStore } from '@/store/auditStore'
 import { cn } from '@/lib/utils'
 
@@ -87,7 +94,7 @@ function IntegrityBanner({ brokenSeq, total }: { brokenSeq: number | null; total
       <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
       <div className="text-sm">
         <p className="font-semibold">
-          {ok ? `Chuỗi băm toàn vẹn: ${total} bản ghi khớp prevHash → hash` : `Chuỗi băm bị đứt tại seq #${brokenSeq}`}
+          {ok ? `Chuỗi băm toàn vẹn: ${total} bản ghi liên kết đúng` : `Chuỗi băm bị đứt tại seq #${brokenSeq}`}
         </p>
         <p className="text-fg">
           {ok
@@ -119,7 +126,7 @@ function EditRateCard({ entries }: { entries: readonly AuditEntry[] }) {
         {edits} lần RM_EDIT trên {drafts} bản nháp DRAFT_GENERATED
       </p>
       <p className="text-2xs text-fg-muted">
-        Chỉ số giám sát chất lượng bản nháp của agent, giúp cải thiện mẫu câu và dữ liệu. Không dùng để đánh giá cá nhân RM; chỉnh sửa là một phần bình thường của quy trình rà soát.
+        Chỉ số giám sát chất lượng bản nháp, không dùng để đánh giá cá nhân RM.
       </p>
     </Card>
   )
@@ -144,7 +151,7 @@ function EntrySheet({ entry, onClose }: { entry: AuditEntry | null; onClose: () 
               <SheetTitle>
                 #{entry.seq} · <span className="font-mono">{entry.action}</span>
               </SheetTitle>
-              <SheetDescription>Bản ghi WORM: chỉ đọc, không thể sửa hoặc xoá. Định danh đã được che (PII mask).</SheetDescription>
+              <SheetDescription>Bản ghi chỉ đọc, không thể sửa hoặc xoá. Định danh đã được che.</SheetDescription>
             </SheetHeader>
             <dl className="space-y-3 overflow-y-auto pr-1">
               <DetailRow label="Thời điểm (ICT)" value={formatTs(entry.ts)} mono />
@@ -153,7 +160,7 @@ function EntrySheet({ entry, onClose }: { entry: AuditEntry | null; onClose: () 
               <DetailRow label="Nội dung" value={entry.detail} />
               <DetailRow label="trace_id" value={entry.traceId} mono />
               <DetailRow label="Phiên bản snapshot" value={entry.snapshotVersion} mono />
-              <DetailRow label="Phiên bản đồng ý (consent)" value={entry.consentVersion ?? 'Không áp dụng'} mono />
+              <DetailRow label="Phiên bản đồng ý" value={entry.consentVersion ?? 'Không áp dụng'} mono />
               <DetailRow label="prevHash" value={entry.prevHash} mono />
               <DetailRow label="hash" value={entry.hash} mono />
             </dl>
@@ -164,48 +171,170 @@ function EntrySheet({ entry, onClose }: { entry: AuditEntry | null; onClose: () 
   )
 }
 
-export function AuditPage() {
+const PAGE_SIZE = 25
+
+type ViewMode = 'table' | 'timeline'
+type LoadState = 'loading' | 'ready' | 'error'
+
+function AuditSkeleton() {
+  return (
+    <div className="space-y-4" aria-busy="true" aria-label="Đang tải nhật ký">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
+        <Skeleton className="h-20 rounded-card" />
+        <Skeleton className="h-20 rounded-card" />
+      </div>
+      <Skeleton className="h-12 rounded-card" />
+      <Skeleton className="h-80 rounded-card" />
+    </div>
+  )
+}
+
+function csvCell(v: string): string {
+  return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
+}
+
+function download(name: string, mime: string, body: string) {
+  const url = URL.createObjectURL(new Blob([body], { type: mime }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+function Timeline({ rows, onSelect }: { rows: readonly AuditEntry[]; onSelect: (e: AuditEntry) => void }) {
+  return (
+    <ol className="space-y-1 border-l border-border-strong pl-5" aria-label="Dòng thời gian nhật ký">
+      {rows.map((e) => (
+        <li key={e.seq} className="relative">
+          <span aria-hidden className="absolute -left-[1.62rem] top-4 size-2.5 rounded-full bg-accent" />
+          <button
+            type="button"
+            onClick={() => onSelect(e)}
+            className="flex w-full flex-col gap-1 rounded-input px-3 py-2 text-left transition-colors hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <span className="flex flex-wrap items-center gap-2">
+              <Badge variant={ACTOR_VARIANT[e.actorKind]}>{ACTOR_LABEL[e.actorKind]}</Badge>
+              <span className="font-mono text-xs font-semibold">{e.action}</span>
+              {e.caseId ? <span className="font-mono text-2xs text-fg-muted">{e.caseId} · {e.businessToken}</span> : null}
+              <span className="ml-auto font-mono text-2xs tabular-nums text-fg-muted">#{e.seq} · {formatTs(e.ts)}</span>
+            </span>
+            <span className="line-clamp-2 text-sm text-fg">{e.detail}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function AuditLoaded() {
   const entries = useAuditStore((s) => s.entries)
   const [filters, setFilters] = useState<Filters>(INITIAL)
   const [selected, setSelected] = useState<AuditEntry | null>(null)
+  const [view, setView] = useState<ViewMode>('table')
+  const [page, setPage] = useState(0)
 
   const brokenSeq = useMemo(() => verifyChain(entries), [entries])
   const caseIds = useMemo(() => [...new Set(entries.flatMap((e) => (e.caseId ? [e.caseId] : [])))].sort(), [entries])
   const actions = useMemo(() => [...new Set(entries.map((e) => e.action))].sort(), [entries])
   const rows = useMemo(() => entries.filter((e) => matches(e, filters)).reverse(), [entries, filters])
-  const isFiltered = filters.caseId !== 'all' || filters.actorKind !== 'all' || filters.action !== 'all' || filters.search !== ''
+  const nonSearchFilters = (filters.caseId !== 'all' ? 1 : 0) + (filters.actorKind !== 'all' ? 1 : 0) + (filters.action !== 'all' ? 1 : 0)
+  const isFiltered = nonSearchFilters > 0 || filters.search !== ''
 
-  const patch = (p: Partial<Filters>) => setFilters((f) => ({ ...f, ...p }))
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
+  const safePage = Math.min(page, pages - 1)
+  const visible = rows.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE)
+
+  const patch = (p: Partial<Filters>) => {
+    setFilters((f) => ({ ...f, ...p }))
+    setPage(0)
+  }
+  const reset = () => {
+    setFilters(INITIAL)
+    setPage(0)
+  }
 
   const exportJson = () => {
-    const blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `capmate-audit-${rows.length}-ban-ghi.json`
-    a.click()
-    URL.revokeObjectURL(url)
+    download(`capmate-audit-${rows.length}-ban-ghi.json`, 'application/json', JSON.stringify(rows, null, 2))
     toast.success('Đã xuất nhật ký', `${rows.length} bản ghi đang hiển thị (JSON, đã che PII).`)
+  }
+  const exportCsv = () => {
+    const head = ['seq', 'ts', 'actor', 'action', 'caseId', 'businessToken', 'detail', 'traceId', 'hash']
+    const lines = rows.map((e) => [String(e.seq), e.ts, e.actor, e.action, e.caseId ?? '', e.businessToken ?? '', e.detail, e.traceId, e.hash].map(csvCell).join(','))
+    download(`capmate-audit-${rows.length}-ban-ghi.csv`, 'text/csv;charset=utf-8', [head.join(','), ...lines].join('\n'))
+    toast.success('Đã xuất nhật ký', `${rows.length} bản ghi đang hiển thị (CSV, đã che PII).`)
   }
 
   const onRowKey = (e: KeyboardEvent<HTMLTableRowElement>, entry: AuditEntry) => {
+    if (e.target !== e.currentTarget) return
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       setSelected(entry)
     }
   }
 
+  const selects = (
+    <>
+      <Select value={filters.caseId} onValueChange={(v) => patch({ caseId: v })}>
+        <SelectTrigger aria-label="Lọc theo hồ sơ" className="w-40">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Mọi hồ sơ</SelectItem>
+          <SelectItem value={NO_CASE}>Không gắn hồ sơ</SelectItem>
+          {caseIds.map((id) => (
+            <SelectItem key={id} value={id}>
+              {id}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select value={filters.actorKind} onValueChange={(v) => patch({ actorKind: v as Filters['actorKind'] })}>
+        <SelectTrigger aria-label="Lọc theo loại tác nhân" className="w-40">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Mọi tác nhân</SelectItem>
+          {(Object.keys(ACTOR_LABEL) as AuditActorKind[]).map((k) => (
+            <SelectItem key={k} value={k}>
+              {ACTOR_LABEL[k]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select value={filters.action} onValueChange={(v) => patch({ action: v })}>
+        <SelectTrigger aria-label="Lọc theo hành động" className="w-48">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Mọi hành động</SelectItem>
+          {actions.map((a) => (
+            <SelectItem key={a} value={a}>
+              {a}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </>
+  )
+
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Kiểm toán · NFR-06"
-        title="Nhật ký WORM"
-        description="Nhật ký ghi một lần, đọc nhiều lần (write-once, read-many). Bản ghi chỉ được thêm vào cuối, nối với nhau bằng hash. Giao diện này không có thao tác sửa hay xoá."
+        eyebrow="Kiểm toán"
+        title="Nhật ký hoạt động"
+        description="Bản ghi chỉ được thêm vào cuối và nối với nhau bằng hash. Không có thao tác sửa hay xoá."
         actions={
-          <Button variant="outline" onClick={exportJson} disabled={rows.length === 0}>
-            <Download aria-hidden className="size-4" />
-            Xuất JSON ({rows.length})
-          </Button>
+          <>
+            <Button variant="outline" onClick={exportCsv} disabled={rows.length === 0}>
+              <Download aria-hidden className="size-4" />
+              Xuất CSV
+            </Button>
+            <Button variant="outline" onClick={exportJson} disabled={rows.length === 0}>
+              <Download aria-hidden className="size-4" />
+              Xuất JSON ({rows.length})
+            </Button>
+          </>
         }
       />
 
@@ -214,58 +343,28 @@ export function AuditPage() {
         <EditRateCard entries={entries} />
       </div>
 
-      <div className="grid gap-3 rounded-xl border border-border bg-surface-raised p-4 md:grid-cols-2 xl:grid-cols-5" role="search">
-        <label className="relative block xl:col-span-2">
-          <span className="sr-only">Tìm trong nhật ký</span>
-          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-muted" />
-          <Input
-            value={filters.search}
-            onChange={(e) => patch({ search: e.target.value })}
-            placeholder="Nội dung, trace_id, hash, BIZ_xxxx"
-            className="pl-9"
-          />
-        </label>
-        <Select value={filters.caseId} onValueChange={(v) => patch({ caseId: v })}>
-          <SelectTrigger aria-label="Lọc theo hồ sơ">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Mọi hồ sơ</SelectItem>
-            <SelectItem value={NO_CASE}>Không gắn hồ sơ</SelectItem>
-            {caseIds.map((id) => (
-              <SelectItem key={id} value={id}>
-                {id}
-              </SelectItem>
+      <DataToolbar
+        searchValue={filters.search}
+        onSearchChange={(v) => patch({ search: v })}
+        searchPlaceholder="Nội dung, trace_id, hash, BIZ_xxxx"
+        searchLabel="Tìm trong nhật ký"
+        filters={selects}
+        activeFilterCount={nonSearchFilters}
+        onClearFilters={reset}
+        resultSummary={`${new Intl.NumberFormat('vi-VN').format(rows.length)} / ${new Intl.NumberFormat('vi-VN').format(entries.length)} bản ghi${isFiltered ? ' (đang lọc)' : ''}. Mới nhất ở trên cùng.`}
+        actions={
+          <div role="group" aria-label="Kiểu hiển thị" className="flex rounded-input border border-border-strong p-0.5">
+            {([
+              ['table', 'Bảng', Table2],
+              ['timeline', 'Dòng thời gian', ListTree],
+            ] as const).map(([key, label, Icon]) => (
+              <Button key={key} size="sm" variant={view === key ? 'primary' : 'ghost'} aria-pressed={view === key} onClick={() => setView(key)}>
+                <Icon aria-hidden /> {label}
+              </Button>
             ))}
-          </SelectContent>
-        </Select>
-        <Select value={filters.actorKind} onValueChange={(v) => patch({ actorKind: v as Filters['actorKind'] })}>
-          <SelectTrigger aria-label="Lọc theo loại tác nhân">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Mọi tác nhân</SelectItem>
-            {(Object.keys(ACTOR_LABEL) as AuditActorKind[]).map((k) => (
-              <SelectItem key={k} value={k}>
-                {ACTOR_LABEL[k]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={filters.action} onValueChange={(v) => patch({ action: v })}>
-          <SelectTrigger aria-label="Lọc theo hành động">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Mọi hành động</SelectItem>
-            {actions.map((a) => (
-              <SelectItem key={a} value={a}>
-                {a}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+          </div>
+        }
+      />
 
       {rows.length === 0 ? (
         <EmptyState
@@ -273,10 +372,12 @@ export function AuditPage() {
           title="Không có bản ghi phù hợp"
           description="Không bản ghi nào khớp với bộ lọc hiện tại."
           actionLabel="Xoá bộ lọc"
-          onAction={() => setFilters(INITIAL)}
+          onAction={reset}
         />
+      ) : view === 'timeline' ? (
+        <Timeline rows={visible} onSelect={setSelected} />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-surface-raised">
+        <div className="overflow-x-auto rounded-card border border-border-subtle bg-surface-raised">
           <Table>
             <TableHeader>
               <TableRow>
@@ -290,7 +391,7 @@ export function AuditPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((e) => (
+              {visible.map((e) => (
                 <TableRow
                   key={e.seq}
                   tabIndex={0}
@@ -319,7 +420,14 @@ export function AuditPage() {
                     )}
                   </TableCell>
                   <TableCell>
-                    <span className="line-clamp-2 min-w-64 max-w-xl text-sm">{e.detail}</span>
+                    <TooltipProvider delayDuration={200}>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span className="line-clamp-2 min-w-64 max-w-xl text-sm">{e.detail}</span>
+                        </TooltipTrigger>
+                        <TooltipContent className="max-w-sm">{e.detail}</TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                   </TableCell>
                   <TableCell className="font-mono text-2xs text-fg-muted">{e.hash}</TableCell>
                 </TableRow>
@@ -329,12 +437,72 @@ export function AuditPage() {
         </div>
       )}
 
-      <p className="flex items-start gap-2 text-xs text-fg-muted">
-        <Lock aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-        {rows.length} / {entries.length} bản ghi{isFiltered ? ' (đang lọc)' : ''}. Mới nhất ở trên cùng. Mọi định danh doanh nghiệp chỉ hiển thị dưới dạng token đã che.
-      </p>
+      {rows.length > 0 ? (
+        <nav aria-label="Phân trang" className="flex items-center justify-between gap-3 text-sm">
+          <p className="flex items-center gap-2 text-xs text-fg-muted">
+            <Lock aria-hidden className="size-3.5 shrink-0" />
+            Định danh doanh nghiệp chỉ hiển thị dưới dạng token đã che.
+          </p>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" disabled={safePage === 0} onClick={() => setPage(safePage - 1)} aria-label="Trang trước">
+              <ChevronLeft aria-hidden />
+            </Button>
+            <span className="font-mono tabular-nums">
+              {safePage + 1} / {pages}
+            </span>
+            <Button variant="outline" size="sm" disabled={safePage >= pages - 1} onClick={() => setPage(safePage + 1)} aria-label="Trang sau">
+              <ChevronRight aria-hidden />
+            </Button>
+          </div>
+        </nav>
+      ) : null}
 
       <EntrySheet entry={selected} onClose={() => setSelected(null)} />
     </div>
   )
+}
+
+export function AuditPage() {
+  const { permissions } = usePermissions()
+  const [load, setLoad] = useState<LoadState>('loading')
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let alive = true
+    simulateLatency(300).then(
+      () => alive && setLoad('ready'),
+      () => alive && setLoad('error'),
+    )
+    return () => {
+      alive = false
+    }
+  }, [attempt])
+
+  if (!permissions.canSeeAudit)
+    return (
+      <EmptyState
+        icon={Lock}
+        title="Vai trò của bạn không xem được nhật ký"
+        description="Nhật ký kiểm toán chỉ mở cho chuyên viên QHKH và quản trị rủi ro."
+      />
+    )
+  if (load === 'loading')
+    return (
+      <div className="space-y-6">
+        <PageHeader eyebrow="Kiểm toán" title="Nhật ký hoạt động" />
+        <AuditSkeleton />
+      </div>
+    )
+  if (load === 'error')
+    return (
+      <ErrorState
+        title="Không tải được nhật ký"
+        description="Kiểm tra kết nối rồi thử lại."
+        onRetry={() => {
+          setLoad('loading')
+          setAttempt((n) => n + 1)
+        }}
+      />
+    )
+  return <AuditLoaded />
 }

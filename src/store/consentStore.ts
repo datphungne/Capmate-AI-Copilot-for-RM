@@ -1,5 +1,7 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 import { businessToken } from '../data/cases'
+import { jsonStorage, storageKey } from '../lib/persist'
 import { newTraceId, useAuditStore } from './auditStore'
 
 /** The three consent scopes of H1. */
@@ -83,7 +85,9 @@ function nowIct(): string {
   return `${new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 19)}+07:00`
 }
 
-export const useConsentStore = create<ConsentState>()((set, getState) => ({
+export const useConsentStore = create<ConsentState>()(
+  persist(
+    (set, getState) => ({
   byCase: SEED,
   revocations: [],
   get: (caseId) => getState().byCase[caseId] ?? emptyConsent(caseId),
@@ -125,10 +129,22 @@ export const useConsentStore = create<ConsentState>()((set, getState) => ({
       action: 'CONSENT_REVOKED',
       caseId,
       businessToken: businessToken(caseId),
-      detail: `Thu hồi đồng ý phạm vi ${targets.join(', ')}; dừng ngay công cụ đang chạy và vô hiệu hoá bản nháp chưa phát hành (T08)`,
+      detail: `Thu hồi đồng ý phạm vi ${targets.join(', ')}; dừng ngay công cụ đang chạy và vô hiệu hoá bản nháp chưa phát hành`,
       traceId: newTraceId(),
       consentVersion: `consent-v${rec.version}`,
     })
   },
   canQuery: (caseId) => isConsentActive(getState().byCase[caseId]),
-}))
+    }),
+    {
+      name: storageKey('consent'),
+      version: 1,
+      storage: jsonStorage(),
+      partialize: (s) => ({ byCase: s.byCase, revocations: s.revocations }),
+    },
+  ),
+)
+
+export function resetConsentStore(): void {
+  useConsentStore.setState({ byCase: SEED, revocations: [] })
+}

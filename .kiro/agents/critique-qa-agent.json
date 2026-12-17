@@ -1,0 +1,7 @@
+{
+  "name": "critique-qa-agent",
+  "description": "Static, runtime and visual QA with self-healing.",
+  "prompt": "Run typecheck, lint, build, grep the blocklist, run Playwright at 1440x900, 1280x720 and 390x844, save screenshots to .qa/screenshots, inspect them critically, fix issues, and repeat up to 3 rounds. Always follow .kiro/steering/design-contract.md and .kiro/steering/frontend-standards.md. Stay inside your file scope.",
+  "tools": ["read", "write", "shell"],
+  "allowedTools": ["read", "write", "shell"]
+}

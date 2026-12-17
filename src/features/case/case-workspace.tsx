@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { useMemo } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { AdvisoryNotice } from '@/components/shared'
 import { Badge, Button, EmptyState, ErrorState, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui'
 import { businessToken, isDemoCase, CASES } from '@/data/cases'
@@ -47,8 +47,19 @@ function WorkspaceSkeleton() {
   )
 }
 
+/** Where the back link goes: the list the user came from (passed in location.state), else the queue. */
+function useBackTarget(): { to: string; label: string } {
+  const { state } = useLocation() as { state: { from?: unknown } | null }
+  const from = typeof state?.from === 'string' ? state.from : null
+  if (from && from.startsWith('/app/pipeline')) return { to: from, label: 'Pipeline hồ sơ' }
+  if (from && from.startsWith('/app/queue')) return { to: from, label: 'Hàng đợi 06:00' }
+  return { to: '/app/queue', label: 'Hàng đợi 06:00' }
+}
+
 export function CaseWorkspace() {
   const { caseId = '' } = useParams()
+  const back = useBackTarget()
+  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const tabParam = params.get('tab')
   const tab: TabId = isTab(tabParam) ? tabParam : 'diagnosis'
@@ -74,7 +85,7 @@ export function CaseWorkspace() {
         title={`Không tìm thấy hồ sơ ${caseId}`}
         description="Mã hồ sơ không có trong snapshot 03/12/2026. Quay lại hàng đợi để chọn hồ sơ khác."
         actionLabel="Về hàng đợi"
-        onAction={() => window.history.back()}
+        onAction={() => navigate(back.to)}
       />
     )
 
@@ -92,21 +103,21 @@ export function CaseWorkspace() {
     <CaseContext.Provider value={ctx}>
       <div className="space-y-6">
         <Button asChild variant="link" className="px-0">
-          <Link to="/">
-            <ArrowLeft aria-hidden className="size-4" /> Hàng đợi 06:00
+          <Link to={back.to}>
+            <ArrowLeft aria-hidden className="size-4" /> {back.label}
           </Link>
         </Button>
         <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <Badge variant={sme.sc === 'v' ? 'secondary' : 'outline'}>
-                Mode: {sme.sc === 'v' ? 'VPBank RM' : 'Market Neutral'}
+                {sme.sc === 'v' ? 'Phạm vi VPBank' : 'Phạm vi thị trường'}
               </Badge>
               <Badge variant={analysis.triage.priority === 'P1' ? 'p1' : analysis.triage.priority === 'P2' ? 'p2' : 'p3'}>
                 {analysis.triage.priority}
               </Badge>
               <Badge variant="neutral">{CASE_STATE_LABELS[record.state]}</Badge>
-              {!consentActive && <Badge variant="danger">Consent đã thu hồi</Badge>}
+              {!consentActive && <Badge variant="danger">Đã thu hồi đồng ý</Badge>}
             </div>
             <h1 className="font-display text-4xl leading-tight md:text-5xl">
               {businessToken(caseId)} <span className="text-fg-muted">· {caseId}</span>

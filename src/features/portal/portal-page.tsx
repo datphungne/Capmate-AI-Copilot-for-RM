@@ -1,14 +1,17 @@
 import { useMemo } from 'react'
 import { FileUp, Home, ShieldCheck, Store } from 'lucide-react'
 import { NavLink, Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router'
-import { AdvisoryNotice, PageHeader } from '@/components/shared'
+import { PageHeader } from '@/components/shared'
 import { EmptyState, ErrorState } from '@/components/ui'
+import { DEMO_ACCOUNTS } from '@/data/roles'
+import { usePermissions } from '@/hooks/usePermissions'
+import { useAuthStore } from '@/store/authStore'
 import { usePortfolio } from '@/hooks/usePortfolio'
 import { cn } from '@/lib/utils'
 import { ConsentPage } from './consent-page'
 import { HkdPage } from './hkd-page'
 import { OverviewPage } from './overview-page'
-import { buildProfiles } from './portal-data'
+import { buildOwnProfile, buildProfiles } from './portal-data'
 import type { PortalProfile } from './portal-data'
 import { PortalSkeleton } from './portal-ui'
 import { UploadPage } from './upload-page'
@@ -50,15 +53,15 @@ function BusinessSwitcher({ profiles, current, onSelect }: { profiles: readonly 
   )
 }
 
-function PortalNav() {
+function PortalNav({ showHkd }: { showHkd: boolean }) {
   const { search } = useLocation()
   return (
     <nav aria-label="Các mục của cổng khách hàng" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <ul className="flex min-w-max gap-1 rounded-lg bg-surface-sunken p-1">
-        {NAV.map(({ to, label, Icon, end }) => (
+        {NAV.filter((n) => showHkd || n.to !== '/hkd').map(({ to, label, Icon, end }) => (
           <li key={label}>
             <NavLink
-              to={{ pathname: `/portal${to}`, search }}
+              to={{ pathname: `/app/portal${to}`, search }}
               end={end}
               className={({ isActive }) =>
                 cn(
@@ -81,9 +84,18 @@ export function PortalPage() {
   const portfolio = usePortfolio()
   const [params, setParams] = useSearchParams()
 
-  const profiles = useMemo(() => (portfolio.status === 'ready' ? buildProfiles(portfolio.data) : []), [portfolio])
+  const { permissions } = usePermissions()
+  const role = useAuthStore((s) => s.role)
+  const ownId = permissions.ownBusinessOnly && role ? (DEMO_ACCOUNTS[role].businessCaseId ?? null) : null
+
+  const profiles = useMemo(() => {
+    if (portfolio.status !== 'ready') return []
+    const all = buildProfiles(portfolio.data)
+    if (!ownId) return all
+    return all.some((p) => p.id === ownId) ? all.filter((p) => p.id === ownId) : buildOwnProfile(portfolio.data, ownId)
+  }, [portfolio, ownId])
   const hkd = profiles.find((p) => p.kind === 'hkd')
-  const wanted = params.get('biz') ?? DEFAULT_BIZ
+  const wanted = ownId ?? params.get('biz') ?? DEFAULT_BIZ
   const profile = profiles.find((p) => p.id === wanted) ?? profiles[0]
 
   function select(id: string) {
@@ -97,7 +109,7 @@ export function PortalPage() {
       <PageHeader
         eyebrow="Cổng khách hàng"
         title="Xin chào, đây là hồ sơ của bạn"
-        description="Xem dòng tiền, quản lý đồng ý và gửi tài liệu cho RM. Mọi gợi ý chỉ để tham khảo."
+        description={ownId ? `Hồ sơ ${profiles[0]?.token ?? ""}: xem dòng tiền, quản lý đồng ý và gửi tài liệu cho RM.` : "Xem trước cổng khách hàng: dòng tiền, đồng ý dữ liệu và tài liệu. Chọn một hồ sơ bên dưới."}
       />
 
       {portfolio.status === 'loading' ? <PortalSkeleton /> : null}
@@ -110,16 +122,15 @@ export function PortalPage() {
 
       {portfolio.status === 'ready' && profile ? (
         <>
-          <BusinessSwitcher profiles={profiles} current={profile.id} onSelect={select} />
-          <PortalNav />
+          {ownId ? null : <BusinessSwitcher profiles={profiles} current={profile.id} onSelect={select} />}
+          <PortalNav showHkd={!ownId || profile.kind === 'hkd'} />
           <Routes>
             <Route index element={<OverviewPage key={profile.id} profile={profile} />} />
             <Route path="consent" element={<ConsentPage key={profile.id} profile={profile} />} />
             <Route path="upload" element={<UploadPage key={profile.id} profile={profile} />} />
             <Route path="hkd" element={<HkdPage key={profile.id} profile={profile} hkdId={hkd?.id ?? null} onSelect={select} />} />
-            <Route path="*" element={<Navigate to={{ pathname: '/portal', search: params.toString() ? `?${params.toString()}` : '' }} replace />} />
+            <Route path="*" element={<Navigate to={{ pathname: '/app/portal', search: params.toString() ? `?${params.toString()}` : '' }} replace />} />
           </Routes>
-          <AdvisoryNotice />
         </>
       ) : null}
     </div>

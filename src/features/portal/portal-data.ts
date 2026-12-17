@@ -58,3 +58,10 @@ export function formatIctTimestamp(ts: string): string {
   const time = ts.slice(11, 16)
   return `${formatIso(date)} ${time}`
 }
+
+/** Single profile for a customer who may only see their own business. */
+export function buildOwnProfile(portfolio: Portfolio, id: string): readonly PortalProfile[] {
+  const sme = portfolio.smes.find((s) => s.id === id)
+  if (!sme) return []
+  return [{ id, token: businessToken(id), kind: sme.hkd === 1 ? 'hkd' : 'demo', caption: sme.hkd === 1 ? 'Hộ kinh doanh (HKD)' : sme.in, sme }]
+}

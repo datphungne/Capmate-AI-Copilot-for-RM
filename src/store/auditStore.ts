@@ -1,8 +1,10 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 import { type AuditDraft, type AuditEntry, appendEntry, seedAuditLog, verifyChain } from '../data/audit'
 import { ASOF } from '../engine/dates'
+import { jsonStorage, storageKey } from '../lib/persist'
 
-/** Append-only WORM log store. There is deliberately no update or delete action (H6). */
+/** Append-only log store. There is deliberately no update or delete action. */
 interface AuditState {
   entries: readonly AuditEntry[]
   /** append an entry stamped now (ICT) */
@@ -13,7 +15,12 @@ interface AuditState {
 
 let traceCounter = 9000
 
+/** Next trace id. Continues after the highest id already in the (persisted) log so reloads never reuse one. */
 export function newTraceId(): string {
+  for (const e of useAuditStore.getState().entries) {
+    const n = Number(e.traceId.replace(/^tr-/, ''))
+    if (Number.isFinite(n) && n > traceCounter) traceCounter = n
+  }
   traceCounter += 1
   return `tr-${traceCounter}`
 }
@@ -25,13 +32,28 @@ function nowIct(): string {
   return `${iso}+07:00`
 }
 
-export const useAuditStore = create<AuditState>()((set, get) => ({
-  entries: seedAuditLog(),
-  append: (draft) => {
-    const full: AuditDraft = { ...draft, ts: draft.ts ?? nowIct(), snapshotVersion: `snap-${ASOF}` }
-    const next = appendEntry(get().entries, full)
-    set({ entries: next })
-    return next[next.length - 1] as AuditEntry
-  },
-  verify: () => verifyChain(get().entries),
-}))
+export const useAuditStore = create<AuditState>()(
+  persist(
+    (set, get) => ({
+      entries: seedAuditLog(),
+      append: (draft) => {
+        const full: AuditDraft = { ...draft, ts: draft.ts ?? nowIct(), snapshotVersion: `snap-${ASOF}` }
+        const next = appendEntry(get().entries, full)
+        set({ entries: next })
+        return next[next.length - 1] as AuditEntry
+      },
+      verify: () => verifyChain(get().entries),
+    }),
+    {
+      name: storageKey('audit'),
+      version: 1,
+      storage: jsonStorage(),
+      partialize: (s) => ({ entries: s.entries }),
+    },
+  ),
+)
+
+export function resetAuditStore(): void {
+  traceCounter = 9000
+  useAuditStore.setState({ entries: seedAuditLog() })
+}

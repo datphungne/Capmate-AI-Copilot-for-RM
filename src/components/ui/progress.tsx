@@ -3,7 +3,7 @@ import { Progress as ProgressPrimitive } from 'radix-ui'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
-const indicatorVariants = cva('h-full w-full flex-1 transition-transform duration-300 ease-out', {
+const indicatorVariants = cva('h-full w-full flex-1 transition-transform duration-300 ease-out-expo', {
   variants: {
     tone: {
       secondary: 'bg-secondary',

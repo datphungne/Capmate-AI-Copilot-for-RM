@@ -11,7 +11,7 @@ export interface QueueRow {
   hkd: boolean
   priority: PriorityCode | null
   triggers: readonly TriggerCode[]
-  /** CIC 3-5 or overdue: routed to non-credit levers, low priority (BR-TRIG-01) */
+  /** CIC 3-5 or overdue: routed to non-credit levers, low priority */
   nonCredit: boolean
   need: number
   slackDays: number | null

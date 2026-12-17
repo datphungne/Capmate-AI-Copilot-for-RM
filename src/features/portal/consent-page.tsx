@@ -21,13 +21,14 @@ import {
   toast,
 } from '@/components/ui'
 import { AdvisoryNotice } from '@/components/shared'
+import { usePermissions } from '@/hooks/usePermissions'
 import { useAuditStore } from '@/store/auditStore'
 import { useCaseStore } from '@/store/caseStore'
 import { CONSENT_SCOPES, SCOPE_LABELS, emptyConsent, isConsentActive, isConsentRevoked, useConsentStore } from '@/store/consentStore'
 import type { ConsentScope } from '@/store/consentStore'
 import type { PortalProfile } from './portal-data'
 import { formatIctTimestamp } from './portal-data'
-import { ScopeStatusBadge } from './portal-ui'
+import { ReadOnlyBanner, ScopeStatusBadge } from './portal-ui'
 
 const SCOPE_EXPLAIN: Readonly<Record<ConsentScope, { reads: string; notRead: string }>> = {
   bank_statements: {
@@ -58,6 +59,8 @@ export function ConsentPage({ profile }: { profile: PortalProfile }) {
   const grant = useConsentStore((s) => s.grant)
   const revoke = useConsentStore((s) => s.revoke)
   const entries = useAuditStore((s) => s.entries)
+  const { permissions, config } = usePermissions()
+  const readOnly = !permissions.canManageConsent
   const [target, setTarget] = useState<RevokeTarget>(null)
   const [halt, setHalt] = useState<HaltResult | null>(null)
 
@@ -99,6 +102,7 @@ export function ConsentPage({ profile }: { profile: PortalProfile }) {
 
   return (
     <div className="space-y-6">
+      {readOnly ? <ReadOnlyBanner action="thay đổi đồng ý" role={config?.shortLabel} /> : null}
       {halt ? (
         <div role="alert" className="flex items-start gap-3 rounded-lg border border-danger bg-danger-soft p-4 text-base text-fg">
           <OctagonAlert className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden="true" />
@@ -152,6 +156,7 @@ export function ConsentPage({ profile }: { profile: PortalProfile }) {
                       aria-labelledby={labelId}
                       aria-describedby={descId}
                       checked={status === 'ACTIVE'}
+                      disabled={readOnly}
                       onCheckedChange={(v) => onToggle(scope, v)}
                     />
                   </div>
@@ -168,10 +173,10 @@ export function ConsentPage({ profile }: { profile: PortalProfile }) {
           </ul>
 
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Button size="lg" variant="accent" onClick={grantAll} disabled={active}>
+            <Button size="lg" variant="accent" onClick={grantAll} disabled={active || readOnly}>
               Cho phép cả 3 phạm vi
             </Button>
-            <Button size="lg" variant="danger" onClick={() => setTarget({ kind: 'all' })} disabled={!anyActive}>
+            <Button size="lg" variant="danger" onClick={() => setTarget({ kind: 'all' })} disabled={!anyActive || readOnly}>
               Thu hồi tất cả
             </Button>
           </div>
@@ -203,8 +208,8 @@ export function ConsentPage({ profile }: { profile: PortalProfile }) {
             <EmptyState
               title="Chưa có lịch sử đồng ý"
               description="Khi bạn cấp hoặc thu hồi đồng ý, từng thay đổi sẽ được ghi lại tại đây."
-              actionLabel="Cho phép cả 3 phạm vi"
-              onAction={grantAll}
+              actionLabel={readOnly ? undefined : 'Cho phép cả 3 phạm vi'}
+              onAction={readOnly ? undefined : grantAll}
             />
           ) : (
             <ol className="space-y-3">

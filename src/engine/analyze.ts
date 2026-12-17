@@ -188,7 +188,7 @@ function stage1(
   const dated = sizing.datedRepayment !== null || v.repaymentDated || (v.forecast.recoveryWeek !== null && v.forecast.recoveryWeek <= 20)
   if (!dated) {
     conditional = true
-    notes.push('Nguồn trả nợ chỉ dựa trên dòng tiền tuần 21 trở đi, chưa có chứng từ có ngày (BR-CASH-02)')
+    notes.push('Nguồn trả nợ chỉ dựa trên dòng tiền tuần 21 trở đi, chưa có chứng từ có ngày')
   }
   const relyOnStock =
     v.sme.col === 'hang_ton' &&

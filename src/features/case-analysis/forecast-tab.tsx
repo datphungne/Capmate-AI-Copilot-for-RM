@@ -3,7 +3,7 @@ import { BlurFade } from '@/components/ui/magic'
 import { useReducedMotion } from 'motion/react'
 import { Table2 } from 'lucide-react'
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { AdvisoryNotice, FactChip } from '@/components/shared'
+import { FactChip } from '@/components/shared'
 import { Badge, Button, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui'
 import { buildView } from '@/engine/analyze'
 import { fmtDate, weekLabel } from '@/engine/dates'
@@ -65,7 +65,6 @@ export function ForecastTab() {
 
   return (
     <div className="space-y-6 pt-4">
-      <AdvisoryNotice />
       <Card aria-labelledby="fc-chart" className="space-y-4 p-5">
         <SectionTitle
           id="fc-chart"

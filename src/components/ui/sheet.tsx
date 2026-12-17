@@ -17,7 +17,7 @@ export const sheetVariants = cva(
         right: 'inset-y-0 right-0 h-full w-[min(32rem,92vw)] border-l border-border-subtle data-[state=open]:animate-slide-in-right data-[state=closed]:animate-slide-out-right',
         left: 'inset-y-0 left-0 h-full w-[min(32rem,92vw)] border-r border-border-subtle data-[state=open]:animate-slide-in-left data-[state=closed]:animate-slide-out-left',
         top: 'inset-x-0 top-0 max-h-[85dvh] border-b border-border-subtle data-[state=open]:animate-slide-in-top data-[state=closed]:animate-slide-out-top',
-        bottom: 'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-xl border-t border-border-subtle data-[state=open]:animate-slide-in-bottom data-[state=closed]:animate-slide-out-bottom',
+        bottom: 'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-overlay border-t border-border-subtle data-[state=open]:animate-slide-in-bottom data-[state=closed]:animate-slide-out-bottom',
       },
     },
     defaultVariants: { side: 'right' },

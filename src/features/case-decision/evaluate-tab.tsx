@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { ArrowRightLeft, Filter, Lock, Timer } from 'lucide-react'
-import { AdvisoryNotice } from '@/components/shared'
 import {
   Badge,
   Button,
@@ -58,10 +57,8 @@ export function EvaluateTab() {
 
   return (
     <div className="space-y-8 pt-6">
-      <AdvisoryNotice />
-
       <section aria-labelledby="scope-h" className="space-y-3">
-        <SectionTitle hint="BR-SCOPE-01">
+        <SectionTitle hint="Market và VPBank không trộn sản phẩm">
           <span id="scope-h">Phạm vi tư vấn</span>
         </SectionTitle>
         <Card variant="flat">
@@ -171,7 +168,7 @@ export function EvaluateTab() {
                                       <span className="text-fg-muted">{k}</span>
                                       <span className="font-figure">{v.toFixed(2)}</span>
                                       <Chip
-                                        fact={derivedFact(caseId, `${r.productId}-${k}`, v, 'score', `${r.productId}: thành phần ${k}`, 'Thành phần Stage 2 trong [0,1], BRD 5.4')}
+                                        fact={derivedFact(caseId, `${r.productId}-${k}`, v, 'score', `${r.productId}: thành phần ${k}`, 'Thành phần Stage 2 trong [0,1]')}
                                       />
                                     </span>
                                   )
@@ -222,7 +219,7 @@ export function EvaluateTab() {
                 </div>
                 {urgent ? <CounterfactualTable base={analysis} urgent={urgent} /> : <p className="text-sm text-fg-muted">Bật công tắc để xem thứ hạng thay đổi khi hạn thanh toán gần hơn 10 ngày.</p>}
                 {urgent && caseId === 'SME0001' ? (
-                  <p className="text-xs text-fg-muted">Thứ tự tham chiếu theo BRD: {SME0001_URGENT_ORDER.join(' → ')}.</p>
+                  <p className="text-xs text-fg-muted">Thứ tự tham chiếu: {SME0001_URGENT_ORDER.join(' → ')}.</p>
                 ) : null}
               </CardContent>
             </Card>
@@ -321,7 +318,7 @@ function RegimeCard({ analysis }: { analysis: CaseAnalysis }) {
   const f = analysis.forecast
   return (
     <section aria-labelledby="reg-h" className="space-y-3">
-      <SectionTitle hint="BRD 5.4 · trọng số thích ứng">
+      <SectionTitle hint="Trọng số thích ứng theo tình huống">
         <span id="reg-h">Chế độ trọng số đang áp dụng</span>
       </SectionTitle>
       <Card variant="raised">

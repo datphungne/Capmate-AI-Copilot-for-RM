@@ -15,7 +15,8 @@ import { useCaseStore } from '@/store/caseStore'
 import { emptyConsent, useConsentStore } from '@/store/consentStore'
 import type { PortalProfile } from './portal-data'
 import { addMonthsIso, formatIso, localFact } from './portal-data'
-import { FieldError, usePortalTo } from './portal-ui'
+import { FieldError, ReadOnlyBanner, usePortalTo } from './portal-ui'
+import { usePermissions } from '@/hooks/usePermissions'
 import { useNavigate } from 'react-router'
 
 type PillarStatus = 'ok' | 'partial' | 'missing'
@@ -106,6 +107,8 @@ function QuestionForm({ profile, needsStatement }: { profile: PortalProfile; nee
   const [rev, setRev] = useState('')
   const [errors, setErrors] = useState<{ pos?: string; date?: string; rev?: string }>({})
   const [sent, setSent] = useState(false)
+  const { permissions, config } = usePermissions()
+  const readOnly = !permissions.canManageConsent
 
   function submit() {
     const next: { pos?: string; date?: string; rev?: string } = {}
@@ -139,6 +142,8 @@ function QuestionForm({ profile, needsStatement }: { profile: PortalProfile; nee
       }}
       className="space-y-5"
     >
+      {readOnly ? <ReadOnlyBanner action="gửi câu hỏi" role={config?.shortLabel} /> : null}
+      <fieldset disabled={readOnly} className="space-y-5 border-0 p-0">
       <div className="space-y-1">
         <Label htmlFor={QUESTION_IDS.pos} className="text-base">
           1. Hộ của bạn có bán hàng qua máy POS hoặc xuất hoá đơn điện tử không?
@@ -202,9 +207,10 @@ function QuestionForm({ profile, needsStatement }: { profile: PortalProfile; nee
         <FieldError id="hkd-q-rev-error" message={errors.rev} />
       </div>
 
-      <Button type="submit" size="lg" variant="accent" className="w-full sm:w-auto">
+      <Button type="submit" size="lg" variant="accent" className="w-full sm:w-auto" disabled={readOnly}>
         Gửi cho RM
       </Button>
+      </fieldset>
     </form>
   )
 }

@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import { Plus, RotateCcw, Timer, Trash2, Zap } from 'lucide-react'
 import { CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { AdvisoryNotice, FactChip } from '@/components/shared'
+import { FactChip } from '@/components/shared'
 import { Badge, Button, Card, Input, Slider, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, toast } from '@/components/ui'
 import { businessToken } from '@/data/cases'
 import { DEFAULT_DELTAS } from '@/engine/analyze'
@@ -393,7 +393,6 @@ export function WhatIfTab() {
 
   return (
     <div className="space-y-6 pt-4">
-      <AdvisoryNotice />
 
       <Card className="flex flex-wrap items-center justify-between gap-3 p-4" aria-live="polite">
         <div className="flex flex-wrap items-center gap-2">
@@ -410,7 +409,7 @@ export function WhatIfTab() {
           <RotateCcw aria-hidden /> Đặt lại baseline
         </Button>
       </Card>
-      <p className="text-xs text-fg-muted">Giá trị mô phỏng không bao giờ ghi đè baseline đã khoá (FR-15). Mọi con số bên dưới là kịch bản, không phải dự báo.</p>
+      <p className="text-xs text-fg-muted">Giá trị mô phỏng không bao giờ ghi đè baseline đã khoá. Mọi con số bên dưới là kịch bản, không phải dự báo.</p>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card aria-labelledby="wi-cash" className="space-y-5 p-5">

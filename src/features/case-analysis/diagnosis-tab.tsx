@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { AlertTriangle, ArrowRightLeft, Ban, CheckCircle2, Gauge, Layers, Lock, Send, Stethoscope } from 'lucide-react'
-import { AdvisoryNotice, FactChip } from '@/components/shared'
+import { FactChip } from '@/components/shared'
 import {
   Badge,
   Button,
@@ -20,6 +20,8 @@ import { factId } from '@/engine/facts'
 import type { Fact, FactSource } from '@/engine/types'
 import { pct, vndFull } from '@/engine/text'
 import { toVnd } from '@/engine/units'
+import { WhyDisabled } from '@/features/case/why-disabled'
+import { usePermissions } from '@/hooks/usePermissions'
 import { cn } from '@/lib/utils'
 import { newTraceId, useAuditStore } from '@/store/auditStore'
 import { CASE_STATE_LABELS, useCaseStore } from '@/store/caseStore'
@@ -98,6 +100,7 @@ function ClarifyingQuestionsCard({ caseId, questions }: { caseId: string; questi
   const state = useCaseStore((s) => s.get(caseId).state)
   const transition = useCaseStore((s) => s.transition)
   const append = useAuditStore((s) => s.append)
+  const { permissions, config } = usePermissions()
   const list = questions.slice(0, 3)
   const waiting = state === 'WAITING_FOR_CUSTOMER'
   const closed = state === 'RELEASED' || state === 'CLOSED' || state === 'REVOKED'
@@ -127,7 +130,7 @@ function ClarifyingQuestionsCard({ caseId, questions }: { caseId: string; questi
         id="dx-questions"
         aside={<Badge variant={waiting ? 'info' : 'neutral'}>{CASE_STATE_LABELS[state]}</Badge>}
       >
-        Tối đa 3 câu hỏi làm rõ (H2)
+        Tối đa 3 câu hỏi làm rõ
       </SectionTitle>
       <p className="text-sm text-fg-muted">Mỗi câu hỏi chỉ giữ lại khi trả lời có thể đổi quyết định, làm N thay đổi từ 10% hoặc đổi phương án số 1. Nếu khách không trả lời, hệ thống dùng giá trị bảo thủ ghi bên dưới.</p>
       <ol className="space-y-3">
@@ -151,10 +154,12 @@ function ClarifyingQuestionsCard({ caseId, questions }: { caseId: string; questi
         ))}
       </ol>
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={send} disabled={waiting || closed}>
-          <Send aria-hidden /> {waiting ? 'Đã gửi, đang chờ khách hàng' : 'Gửi câu hỏi cho khách hàng'}
-        </Button>
-        <span className="text-xs text-fg-muted">Gửi sẽ chuyển hồ sơ sang WAITING_FOR_CUSTOMER và ghi nhật ký kiểm toán QUESTIONS_SENT.</span>
+        <WhyDisabled reason={permissions.canManageCases ? null : `${config?.shortLabel ?? 'Vai trò này'} chỉ xem hồ sơ, không có quyền gửi câu hỏi cho khách.`}>
+          <Button onClick={send} disabled={waiting || closed || !permissions.canManageCases}>
+            <Send aria-hidden /> {waiting ? 'Đã gửi, đang chờ khách hàng' : 'Gửi câu hỏi cho khách hàng'}
+          </Button>
+        </WhyDisabled>
+        <span className="text-xs text-fg-muted">Gửi sẽ chuyển hồ sơ sang trạng thái "Chờ khách trả lời" và ghi vào nhật ký kiểm toán.</span>
       </div>
     </Card>
   )
@@ -297,7 +302,7 @@ function HygieneLocks({ caseId }: { caseId: string }) {
   ]
   return (
     <Card aria-labelledby="dx-locks" className="space-y-3 p-5">
-      <SectionTitle id="dx-locks">Khoá vệ sinh dữ liệu (FR-02)</SectionTitle>
+      <SectionTitle id="dx-locks">Khoá vệ sinh dữ liệu</SectionTitle>
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {locks.map((l) => (
           <li key={l.id} className="flex gap-3 rounded-lg border border-border-subtle bg-surface p-3">
@@ -400,7 +405,6 @@ export function DiagnosisTab() {
 
   return (
     <div className="space-y-6 pt-4">
-      <AdvisoryNotice />
 
       <section aria-label="Chẩn đoán 3D" className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Tilt>

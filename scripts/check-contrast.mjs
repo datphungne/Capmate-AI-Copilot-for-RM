@@ -1,4 +1,5 @@
-// Verifies WCAG AA contrast for token pairs in src/styles/theme.css.
+// Verifies WCAG AA contrast for the "Calm Financial" tokens in src/styles/theme.css.
+// Text pairs >= 4.5:1, borders / focus ring >= 3:1, in light and dark.
 import { readFileSync } from 'node:fs'
 
 const css = readFileSync(new URL('../src/styles/theme.css', import.meta.url), 'utf8')
@@ -21,28 +22,21 @@ const ratio = (a, b) => {
   return (x + 0.05) / (y + 0.05)
 }
 
-const sem = ['success', 'warning', 'danger', 'info', 'p1', 'p2', 'p3', 'tier-a', 'tier-b', 'tier-c']
-const pairs = [
-  ['fg', 'surface', 4.5],
-  ['fg', 'surface-raised', 4.5],
-  ['fg', 'surface-sunken', 4.5],
-  ['fg-muted', 'surface', 4.5],
-  ['fg-muted', 'surface-raised', 4.5],
-  ['fg-muted', 'surface-sunken', 4.5],
-  ['secondary-fg', 'secondary', 4.5],
-  ['secondary-soft-fg', 'secondary-soft', 4.5],
+const grounds = ['bg-canvas', 'bg-surface', 'bg-elevated', 'bg-sunken']
+const pairs = []
+for (const t of ['text-primary', 'text-secondary', 'text-muted']) for (const g of grounds) pairs.push([t, g, 4.5])
+for (const g of grounds) pairs.push(['accent', g, 4.5])
+pairs.push(
   ['accent-fg', 'accent', 4.5],
   ['accent-soft-fg', 'accent-soft', 4.5],
-  ['accent', 'surface', 4.5],
-  ['accent', 'surface-raised', 4.5],
-  ['fg', 'selection', 4.5],
-  ['border-strong', 'surface', 3],
-  ['border-strong', 'surface-raised', 3],
-  ['ring', 'surface', 3],
-  ['ring', 'surface-raised', 3],
-]
+  ['text-primary', 'accent-soft', 4.5],
+  ['text-primary', 'selection', 4.5],
+)
+for (const g of grounds) pairs.push(['border-strong', g, 3], ['ring', g, 3])
+
+const sem = ['success', 'warning', 'danger', 'info', 'p1', 'p2', 'p3', 'tier-a', 'tier-b', 'tier-c']
 for (const s of sem) {
-  pairs.push([s, 'surface', 4.5], [s, 'surface-raised', 4.5], [s, `${s}-soft`, 4.5])
+  pairs.push([s, 'bg-canvas', 4.5], [s, 'bg-elevated', 4.5], [s, `${s}-soft`, 4.5])
 }
 
 let fail = 0

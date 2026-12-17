@@ -36,14 +36,14 @@ interface FactChipProps {
   className?: string
 }
 
-/** Provenance chip bound to a fact_id (NFR-01). Opens a popover with value, source tier and formula. */
+/** Provenance chip bound to a fact_id Opens a popover with value, source tier and formula. */
 export function FactChip({ fact, id, children, className }: FactChipProps) {
   const fid = fact?.id ?? id ?? 'fact'
   return (
     <Popover.Root>
       <Popover.Trigger
         className={cn(
-          'inline-flex items-center gap-1 rounded-xs border border-border-subtle bg-surface-sunken px-1.5 py-0.5 align-middle font-mono text-2xs text-fg-muted transition-colors hover:border-border-strong hover:text-fg',
+          'inline-flex items-center gap-1 rounded-badge border border-border-subtle bg-surface-sunken px-1.5 py-0.5 align-middle font-mono text-2xs text-fg-muted transition-colors hover:border-border-strong hover:text-fg',
           className,
         )}
         aria-label={`Nguồn số liệu ${fid}`}
@@ -53,13 +53,13 @@ export function FactChip({ fact, id, children, className }: FactChipProps) {
       <Popover.Portal>
         <Popover.Content
           sideOffset={6}
-          className="z-50 w-72 rounded-lg border border-border bg-surface-raised p-3 text-sm text-fg shadow-lg data-[state=open]:animate-zoom-in"
+          className="z-50 w-72 rounded-card border border-border-subtle bg-surface-raised p-3 text-sm text-fg shadow-lg data-[state=open]:animate-zoom-in"
         >
           {fact ? (
             <dl className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <dt className="font-mono text-2xs text-fg-muted">{fact.id}</dt>
-                <dd className={cn('rounded-xs px-1.5 py-0.5 text-2xs font-semibold', TIER_CLASS[fact.source])}>{fact.source}</dd>
+                <dd className={cn('rounded-badge px-1.5 py-0.5 text-2xs font-semibold', TIER_CLASS[fact.source])}>{fact.source}</dd>
               </div>
               <dt className="sr-only">Nội dung</dt>
               <dd className="font-medium">{fact.label}</dd>
