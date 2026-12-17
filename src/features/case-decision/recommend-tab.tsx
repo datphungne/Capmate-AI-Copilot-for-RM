@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
+import { NoBorrowWarning } from '@/features/advice/no-borrow-warning'
 import { BlurFade } from '@/components/ui/magic'
 import { AlertTriangle, CheckCircle2, Clock, Download, FileText, HelpCircle, Landmark } from 'lucide-react'
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, toast } from '@/components/ui'
@@ -158,9 +159,13 @@ export function RecommendTab() {
           </Part>
           <Part n={3} title="Phương án đề xuất">
             {locked ? (
-              <p>
-                <Badge variant="warning">Không gợi ý vay</Badge> Lúc này vay thêm chưa giúp được khách. Xem những việc cùng khách cải thiện ở phần Bước tiếp theo.
-              </p>
+              <>
+                {a.decision === 'DO_NOT_BORROW' ? <NoBorrowWarning analysis={a} /> : (
+                  <p>
+                    <Badge variant="info">Tư vấn không cần vay</Badge> Khách chưa cần vay. Xem những việc cùng khách làm ở phần Bước tiếp theo.
+                  </p>
+                )}
+              </>
             ) : creditPlans.length > 0 ? (
               <>
                 {creditPlans.map((c) => (
@@ -223,7 +228,7 @@ export function RecommendTab() {
                 ))}
               </ul>
             ) : (
-              <p className="text-fg-muted">Không có rủi ro đáng chú ý ngoài các giả định chung của dự báo.</p>
+              <p className="text-fg-muted">Không có điểm cần lưu ý ngoài các giả định chung của dự báo.</p>
             )}
           </Part>
           <Part n={8} title="Hồ sơ cần có">
@@ -245,7 +250,7 @@ export function RecommendTab() {
               {locked ? levers.map((l) => <li key={l.id}>{l.title}: {l.description}</li>) : null}
               {!locked && a.docs.missing.length > 0 ? <li>Yêu cầu khách hàng bổ sung giấy tờ còn thiếu để nâng điểm E.</li> : null}
               {!locked && creditPlans.length > 0 ? <li>RM đọc lại bản nháp và chốt trước khi gửi khách.</li> : null}
-              <li>Thẩm định tín dụng của VPBank quyết định độc lập sau khi nhận hồ sơ.</li>
+              <li>Bộ phận tín dụng của VPBank xét duyệt độc lập sau khi nhận hồ sơ.</li>
             </ol>
           </Part>
         </div>

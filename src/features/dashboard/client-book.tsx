@@ -34,7 +34,7 @@ function DeadlinePill({ days }: { days: number | null }) {
 }
 
 function guardLabel(r: ScanRow): string | null {
-  if (r.doNotBorrow) return 'Chưa nên vay'
+  if (r.doNotBorrow) return 'Không nên vay'
   if (r.route === 'NON_CREDIT_ONLY') return 'Tư vấn không vay'
   if (r.hkd) return 'Hộ kinh doanh'
   return null

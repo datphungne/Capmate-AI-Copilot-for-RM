@@ -150,7 +150,7 @@ export function PendingList({ records, role, tokens }: { records: Readonly<Recor
   const tab = credit ? 'recommend' : 'approval'
   return (
     <Panel
-      title={credit ? 'Gói hồ sơ chờ thẩm định' : 'Tư vấn chờ gửi khách'}
+      title={credit ? 'Gói hồ sơ chờ xét duyệt' : 'Tư vấn chờ gửi khách'}
       description={credit ? 'Bản nháp đã qua RM, chờ bạn đọc và xuất gói sơ bộ' : 'Đọc lại bản nháp, chỉnh lời rồi gửi cho khách'}
     >
       {pending.length === 0 ? (

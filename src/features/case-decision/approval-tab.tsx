@@ -261,7 +261,7 @@ export function ApprovalTab() {
 
       <section aria-labelledby="flags-h" className="space-y-3">
         <SectionTitle hint="Đánh dấu từng điểm đã đọc trước khi gửi khách">
-          <span id="flags-h">Cờ rủi ro bắt buộc</span>
+          <span id="flags-h">Điểm cần lưu ý trước khi gửi</span>
         </SectionTitle>
         <Card variant="raised">
           <CardContent className="space-y-3 pt-5">

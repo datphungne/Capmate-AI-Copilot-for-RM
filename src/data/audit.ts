@@ -29,6 +29,7 @@ export type AuditAction =
   | 'CASE_DELETED'
   | 'CASE_ASSIGNED'
   | 'NOTE_ADDED'
+  | 'ADVICE_REQUESTED'
 
 export type AuditActorKind = 'system' | 'agent' | 'rm' | 'customer' | 'credit'
 
@@ -135,7 +136,7 @@ const SEED: readonly AuditDraft[] = [
   d('09:20:11', RM, 'rm', 'WHAT_IF_RUN', 'SME0001', 'BIZ_7F3A', 'Mô phỏng slack -10 ngày: P-TCB-OD 78,54 vượt P-VPB-REV 60,20; P-BIDV-PO 48,35 (trễ P06); nhãn mô phỏng', 'tr-0104'),
   d('09:41:06', RM, 'rm', 'WORDING_BLOCKED', 'SME0001', 'BIZ_7F3A', 'Chặn cụm từ bị cấm trong chỉnh sửa của RM; thay bằng lời nhắc tư vấn', 'tr-0105'),
   d('09:42:15', RM, 'rm', 'RM_EDIT', 'SME0001', 'BIZ_7F3A', 'RM chỉnh sửa phần tiêu đề; tỷ lệ chỉnh sửa 6% (chỉ số giám sát không trừng phạt)', 'tr-0105'),
-  d('09:42:40', ORCH, 'agent', 'STATE_CHANGE', 'SME0001', 'BIZ_7F3A', 'EVALUATING → PENDING_RM_REVIEW (chờ RM tick cờ rủi ro)', 'tr-0105'),
+  d('09:42:40', ORCH, 'agent', 'STATE_CHANGE', 'SME0001', 'BIZ_7F3A', 'EVALUATING → PENDING_RM_REVIEW (chờ RM xác nhận điểm lưu ý)', 'tr-0105'),
   d('10:30:21', 'customer:BIZ_9D40', 'customer', 'CONSENT_GRANTED', 'SME1091', 'BIZ_9D40', 'Đồng ý 3 phạm vi (consent-v1)', 'tr-0201'),
   d('10:31:05', ORCH, 'agent', 'QUESTIONS_SENT', 'SME1091', 'BIZ_9D40', 'Gửi 3 câu hỏi làm rõ (xung đột công nợ 5,519 tỷ xác nhận và 25,159 tỷ đang mở); khoá bảo thủ nếu không trả lời', 'tr-0201'),
   d('10:31:06', ORCH, 'agent', 'STATE_CHANGE', 'SME1091', 'BIZ_9D40', 'INVESTIGATING → WAITING_FOR_CUSTOMER', 'tr-0201'),

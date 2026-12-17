@@ -13,6 +13,7 @@ import { DashboardHero } from './dashboard-hero'
 import { KpiTile, aggFact } from './dashboard-kpis'
 import { useDashboardScan, type ScanRow } from './dashboard-model'
 import { PendingList, RecentActivity, UrgentList } from './dashboard-sections'
+import { SmeRequestsPanel } from './sme-requests-panel'
 import { buildPortfolioStats } from './dashboard-stats'
 import { LifecyclePanel, RouteMixPanel } from './portfolio-panels'
 import { RunwayMap } from './runway-map'
@@ -57,7 +58,7 @@ function RiskKpis({ asof }: { asof: string }) {
         label="Tỷ lệ RM chỉnh bản nháp"
         value={editRate === null ? '—' : editRate}
         unit={editRate === null ? undefined : '%'}
-        footnote={editRate === null ? 'Chưa có bản nháp nào' : `${audit.edited}/${audit.drafted} hồ sơ có bản nháp. Chỉ để giám sát, không chấm điểm RM.`}
+        footnote={editRate === null ? 'Chưa có bản nháp nào' : `${audit.edited}/${audit.drafted} hồ sơ có bản nháp. Chỉ để giám sát, không dùng để đánh giá RM.`}
         fact={aggFact('edit_rate', 'Tỷ lệ hồ sơ có RM chỉnh bản nháp', editRate ?? 0, 'hồ sơ có RM_EDIT / hồ sơ có DRAFT_GENERATED', '%')}
       />
       <KpiTile label="Cụm từ cấm bị chặn" value={audit.blocked} unit="lần" to="/app/audit" footnote="Bản nháp bị giữ lại trước khi gửi khách." fact={aggFact('blocked_wording', 'Số lần chặn cụm từ cấm', audit.blocked, 'đếm WORDING_BLOCKED trong nhật ký')} />
@@ -103,6 +104,7 @@ function Content({ rows, book, asof }: ContentProps) {
           <RunwayMap active={stats.active} />
         </div>
         <div className="min-w-0 space-y-4">
+          {!credit ? <SmeRequestsPanel book={book} /> : null}
           <PendingList records={records} role={role} tokens={tokens} />
           <RouteMixPanel stats={stats} />
           <LifecyclePanel records={records} />

@@ -11,6 +11,9 @@ import { useCaseStore } from '@/store/caseStore'
 import { CONSENT_SCOPES, emptyConsent, isConsentActive, useConsentStore } from '@/store/consentStore'
 import { ForecastChart } from './forecast-chart'
 import { PortalHero } from './portal-hero'
+import { AskRmCard } from './ask-rm-card'
+import { CapacityMapCard } from '@/features/capacity/capacity-map'
+import { buildCapacityMap } from '@/features/capacity/capacity-model'
 import type { PortalProfile } from './portal-data'
 import { PLAIN_SCOPE, formatDayMonth, formatRange, plainMoney } from './portal-data'
 import { DisclosureCard, Helper, KeyCard, QuietAdvisory, ScopeStatusBadge, usePortalTo } from './portal-ui'
@@ -318,7 +321,17 @@ export function OverviewPage({ profile }: { profile: PortalProfile }) {
         </Card>
       ) : null}
 
+      {consentOk ? (
+        <CapacityMapCard
+          audience="sme"
+          model={buildCapacityMap({ sme: profile.sme, need: analysis.forecast.N, ocrVerified: false, stockCertified: false })}
+          caution={analysis.p08.triggered ? 'Lúc này vay thêm chưa giúp được bạn: chi phí đang cao hơn lãi. RM sẽ cùng bạn tìm cách tăng lãi trước.' : null}
+        />
+      ) : null}
+
       <AdviceCard profile={profile} analysis={analysis} />
+
+      {!released ? <AskRmCard profile={profile} /> : null}
 
       {consentOk ? <TryScenario profile={profile} base={analysis} sim={sim} weeks={weeks} extra={extra} onWeeks={setWeeks} onExtra={setExtra} /> : null}
 

@@ -505,3 +505,9 @@
   background: rgb(255 255 255 / 0.05);
   backdrop-filter: blur(6px);
 }
+
+/* Capacity map: "not counted yet" layer. Hatching keeps it readable without colour (CVD, print). */
+@utility cap-hatch {
+  background-color: color-mix(in oklab, var(--warning) 22%, transparent);
+  background-image: repeating-linear-gradient(135deg, var(--warning) 0 2px, transparent 2px 7px);
+}

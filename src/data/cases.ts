@@ -378,7 +378,7 @@ export interface Circular39Pillar {
   customerSupplies: readonly Circular39Item[]
 }
 
-export const CIRCULAR39_WATERMARK = 'Bản nháp sơ bộ của RM - Thẩm định tín dụng giữ quyền quyết định độc lập'
+export const CIRCULAR39_WATERMARK = 'Bản nháp sơ bộ của RM - Bộ phận tín dụng xét duyệt độc lập'
 
 export const CIRCULAR39_PACK: readonly Circular39Pillar[] = [
   {
@@ -416,7 +416,7 @@ export const CIRCULAR39_PACK: readonly Circular39Pillar[] = [
     customerSupplies: [
       { label: 'Báo cáo tài chính', tier: 'B' },
       { label: 'Tờ khai thuế', tier: 'B' },
-      { label: 'Sao kê ngân hàng khác', tier: 'C', note: 'Chưa xác minh, nâng mức rủi ro' },
+      { label: 'Sao kê ngân hàng khác', tier: 'C', note: 'Chưa xác minh, chỉ để tham khảo' },
       { label: 'Số liệu thuế theo doanh thu thực tế sau 01/01/2026 (hộ kinh doanh)', tier: 'B' },
     ],
   },

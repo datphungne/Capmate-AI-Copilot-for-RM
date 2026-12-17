@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { NoBorrowWarning } from '@/features/advice/no-borrow-warning'
 import { useSearchParams } from 'react-router'
 import { ArrowRightLeft, Filter, Lock, Timer } from 'lucide-react'
 import {
@@ -478,15 +479,16 @@ function LockedPanel({ analysis }: { analysis: CaseAnalysis }) {
         <CardHeader>
           <CardTitle id="lock-h" className="flex items-center gap-2 text-danger">
             <Lock className="size-5" aria-hidden="true" />
-            {dnb ? 'Chưa nên vay lúc này' : 'Tư vấn không cần vay'}
+            {dnb ? 'Không nên vay' : 'Tư vấn không cần vay'}
           </CardTitle>
           <CardDescription>{analysis.decisionReason}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <p className="flex flex-wrap items-center gap-2">
-            <Badge variant="warning">Không gợi ý vay</Badge>
+            {dnb ? <Badge variant="danger">Không nên vay</Badge> : <Badge variant="info">Tư vấn không cần vay</Badge>}
             Không có bảng so sánh vì lúc này vay thêm chưa giúp được khách. Dưới đây là những việc RM có thể cùng khách làm.
           </p>
+          <NoBorrowWarning analysis={analysis} />
           {dnb ? (
             <p className="flex flex-wrap items-center gap-1 text-fg-muted">
               Lãi gộp so với chi phí vận hành{' '}

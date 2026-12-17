@@ -36,7 +36,7 @@ export function RouteMixPanel({ stats }: { stats: PortfolioStats }) {
   const rows: RouteRow[] = [
     { key: 'adv', label: 'Tư vấn thu xếp vốn', hint: 'So sánh phương án, cần RM chốt', count: advisory, color: 'var(--accent)', icon: HandCoins, to: '/app/queue?sort=slack' },
     { key: 'nc', label: 'Tư vấn không cần vay', hint: 'Đang có nợ cần xử lý, hỗ trợ dòng tiền trước', count: nonCredit, color: 'var(--info)', icon: LifeBuoy, to: '/app/queue?noncredit=1' },
-    { key: 'dnb', label: 'Chưa nên vay lúc này', hint: 'Chi phí cao hơn lãi, tư vấn cải thiện', count: doNotBorrow, color: 'var(--warning)', icon: Ban },
+    { key: 'dnb', label: 'Không nên vay', hint: 'Vay chỉ bù lỗ, tư vấn cải thiện lãi', count: doNotBorrow, color: 'var(--warning)', icon: Ban },
   ]
   const label = rows.map((r) => `${r.label} ${r.count}`).join(', ')
   return (

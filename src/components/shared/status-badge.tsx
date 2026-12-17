@@ -57,7 +57,7 @@ export const DECISION_META: Readonly<Record<Decision, Meta>> = {
   BORROW: { label: 'Có thể cân nhắc vay', tone: 'success', icon: HandCoins },
   NON_CREDIT: { label: 'Tư vấn không cần vay', tone: 'info', icon: Layers },
   COMBINED: { label: 'Kết hợp nhiều nguồn', tone: 'success', icon: Layers },
-  DO_NOT_BORROW: { label: 'Chưa nên vay lúc này', tone: 'warning', icon: Ban },
+  DO_NOT_BORROW: { label: 'Không nên vay', tone: 'danger', icon: Ban },
   CONDITIONAL: { label: 'Cần thêm giấy tờ', tone: 'warning', icon: TriangleAlert },
   NO_FEASIBLE_PLAN: { label: 'Chưa có phương án phù hợp', tone: 'danger', icon: XCircle },
   INSUFFICIENT_DATA: { label: 'Thiếu dữ liệu', tone: 'warning', icon: CircleHelp },

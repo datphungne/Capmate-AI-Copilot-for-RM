@@ -1,5 +1,6 @@
-import { useMemo, type ReactNode } from 'react'
-import { AlertTriangle, ArrowRightLeft, Ban, CheckCircle2, Gauge, Layers, Lock, Send, Stethoscope } from 'lucide-react'
+import { type ReactNode } from 'react'
+import { NoBorrowWarning } from '@/features/advice/no-borrow-warning'
+import { AlertTriangle, ArrowRightLeft, Ban, CheckCircle2, Gauge, Lock, Send, Stethoscope } from 'lucide-react'
 import { FactChip } from '@/components/shared'
 import {
   Badge,
@@ -18,8 +19,7 @@ import { CASES, businessToken, isDemoCase, type ClarifyingQuestion } from '@/dat
 import { fmtDate } from '@/engine/dates'
 import { factId } from '@/engine/facts'
 import type { Fact, FactSource } from '@/engine/types'
-import { pct, vndFull } from '@/engine/text'
-import { toVnd } from '@/engine/units'
+import { pct } from '@/engine/text'
 import { WhyDisabled } from '@/features/case/why-disabled'
 import { usePermissions } from '@/hooks/usePermissions'
 import { cn } from '@/lib/utils'
@@ -27,16 +27,12 @@ import { newTraceId, useAuditStore } from '@/store/auditStore'
 import { CASE_STATE_LABELS, useCaseStore } from '@/store/caseStore'
 import { DeadlineRing } from '@/components/viz/deadline-ring'
 import { MateSuggestionsCard } from '@/features/advice/mate-suggestions-card'
+import { CapacityMapCard } from '@/features/capacity/capacity-map'
+import { buildCapacityMap } from '@/features/capacity/capacity-model'
+import { DocMapCard } from '@/features/docs/doc-map-card'
+import { buildDocMap } from '@/features/docs/doc-map'
 import { MarginBars, NeedBridge, NeedVsOpex, ShortWeeks } from './diagnosis-visuals'
 import { ConsentHalted, DECISION_LABEL, Money, SectionTitle, localFact, useAnalysisView } from './shared'
-
-const COL_LABEL: Readonly<Record<string, string>> = {
-  bat_dong_san: 'Bất động sản',
-  may_moc: 'Máy móc thiết bị',
-  kho_nong_san: 'Kho nông sản',
-  dat_nong_nghiep: 'Đất nông nghiệp',
-  hang_ton: 'Hàng tồn kho',
-}
 
 const TIER_VARIANT: Record<FactSource, 'tier-a' | 'tier-b' | 'tier-c'> = {
   'Tier A': 'tier-a',
@@ -71,14 +67,6 @@ function DepthLabel({ icon, children }: { icon: ReactNode; children: ReactNode }
       {children}
     </div>
   )
-}
-
-interface CapRow {
-  key: string
-  label: string
-  note: string
-  fact: Fact
-  tier: FactSource
 }
 
 function ClarifyingQuestionsCard({ caseId, questions }: { caseId: string; questions: readonly ClarifyingQuestion[] }) {
@@ -206,80 +194,6 @@ function ArReconciliation({ caseId }: { caseId: string }) {
   )
 }
 
-function CapacityMap() {
-  const { analysis, caseId, sme } = useAnalysisView()
-  const d = analysis.deltas
-  const rows = useMemo<CapRow[]>(() => {
-    const r: CapRow[] = []
-    const add = (key: string, label: string, note: string, value: number, tier: FactSource, formula: string) => {
-      if (value > 0) r.push({ key, label, note, tier, fact: localFact(caseId, `CAP-${key}`, value, 'VND', label, tier, formula) })
-    }
-    add('LIMIT', 'Hạn mức trống hiện hữu', 'Chỉ phần chưa rút; phần đã rút nằm trong dư nợ', toVnd(sme.limf), 'Tier A', 'hạn mức - dư nợ đang dùng')
-    if (sme.col !== 'khong' && sme.col !== 'hang_ton')
-      add('COLL', `Tài sản bảo đảm: ${COL_LABEL[sme.col] ?? sme.col}`, 'Một lần duy nhất, không cộng cùng hàng tồn', toVnd(sme.colv), 'Tier A', 'giá trị thẩm định tài sản')
-    add('AR', 'Công nợ được bên mua xác nhận', 'Không cộng công nợ đang mở lên dòng tiền vào', toVnd(sme.conf), 'Tier B', 'confirmed_ar_vnd')
-    add('EXP', 'Chứng từ xuất khẩu hợp lệ', 'Nguồn riêng, không trùng công nợ trong nước', toVnd(sme.expv), 'Tier B', 'export_docs_value')
-    add('MKT', 'Doanh thu sàn TMĐT chờ về', 'Chờ đối soát với sàn', toVnd(sme.san), 'Tier B', 'marketplace_pending')
-    add(
-      'ORD',
-      'Chi phí thực hiện đơn hàng đã ký',
-      sme.so ? `Chỉ phần chi phí phải ứng trước, không tính giá trị hợp đồng gộp ${vndFull(toVnd(sme.so.v))}` : 'Chưa có đơn hàng đã ký',
-      toVnd(sme.ordc),
-      d.ocrVerified ? 'Tier B' : 'Tier C',
-      'order_execution_cost_vnd',
-    )
-    if (sme.col === 'hang_ton')
-      add('STOCK', 'Hàng tồn kho', d.stockCertified ? 'Danh sách đã được RM chứng nhận' : 'Chưa có danh sách được chứng nhận: chỉ cho What-If và CONDITIONAL', toVnd(sme.colv), d.stockCertified ? 'Tier B' : 'Tier C', 'inventory_value')
-    add('UNCONF', 'Công nợ chưa xác nhận', 'Loại khỏi năng lực chắc chắn đến khi được nâng Tier', toVnd(sme.uc.a), 'Tier C', 'unconfirmed_ar')
-    return r
-  }, [caseId, sme, d.ocrVerified, d.stockCertified])
-
-  const tiers: FactSource[] = ['Tier A', 'Tier B', 'Tier C']
-  const firmTotal = rows.filter((x) => x.tier !== 'Tier C').reduce((s, x) => s + Number(x.fact.value), 0)
-  const firmFact = localFact(caseId, 'CAP-FIRM', firmTotal, 'VND', 'Tổng bằng chứng xác minh Tier A + B', 'Tier A', 'Σ các dòng Tier A và Tier B, mỗi khoản một lần')
-  return (
-    <Card aria-labelledby="dx-cap" className="space-y-4 p-5">
-      <SectionTitle id="dx-cap" aside={<Badge variant="neutral"><Layers aria-hidden className="size-3" /> Không đếm trùng</Badge>}>
-        Bản đồ năng lực theo Trust Tier
-      </SectionTitle>
-      {rows.length === 0 ? (
-        <p className="text-sm text-fg-muted">Hồ sơ chưa có nguồn tài trợ được xác minh. Bổ sung hạn mức, công nợ xác nhận hoặc hợp đồng đã ký để mở rộng năng lực.</p>
-      ) : (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-          {tiers.map((t) => {
-            const list = rows.filter((x) => x.tier === t)
-            return (
-              <section key={t} aria-label={t} className="space-y-2 rounded-lg border border-border-subtle bg-surface p-3">
-                <div className="flex items-center justify-between">
-                  <Badge variant={TIER_VARIANT[t]}>{t}</Badge>
-                  <span className="text-2xs text-fg-muted">{t === 'Tier C' ? 'Chưa tính vào năng lực chắc chắn' : t === 'Tier B' ? 'Cần OCR + RM xác nhận' : 'Số liệu ngân hàng'}</span>
-                </div>
-                {list.length === 0 ? (
-                  <p className="text-xs text-fg-muted">Không có khoản nào ở tier này.</p>
-                ) : (
-                  <ul className="space-y-2">
-                    {list.map((x) => (
-                      <li key={x.key} className="space-y-0.5 text-sm">
-                        <p className="font-medium">{x.label}</p>
-                        <Money fact={x.fact} className={cn('text-sm', t === 'Tier C' && 'text-fg-muted')} />
-                        <p className="text-xs text-fg-muted">{x.note}</p>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            )
-          })}
-        </div>
-      )}
-      <p className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="font-medium">Tổng bằng chứng xác minh (Tier A + B):</span>
-        <Money fact={firmFact} />
-      </p>
-    </Card>
-  )
-}
-
 function HygieneLocks({ caseId }: { caseId: string }) {
   const locks = [
     { id: 'H-OWN', title: 'Rút vốn chủ sở hữu bị loại', body: 'Tiền chủ rút ra không tính là tiền vào từ kinh doanh, tránh làm đẹp số dư.' },
@@ -322,7 +236,7 @@ function P08Panel() {
         id="dx-p08"
         aside={
           p.triggered ? (
-            <Badge variant="danger"><Ban aria-hidden className="size-3" /> Chưa nên vay lúc này</Badge>
+            <Badge variant="danger"><Ban aria-hidden className="size-3" /> Không nên vay</Badge>
           ) : (
             <Badge variant="success"><CheckCircle2 aria-hidden className="size-3" /> Vay được nếu cần</Badge>
           )
@@ -348,10 +262,11 @@ function P08Panel() {
       </div>
       <p className="text-sm">
         {p.triggered
-          ? 'Cả hai câu đều chưa ổn, nên CapMate không gợi ý vay, kể cả khi khách có tài sản bảo đảm. Hãy dùng các gợi ý cải thiện lãi ở trên.'
+          ? 'Cả hai câu đều chưa ổn, nên CapMate nói rõ: không nên vay, kể cả khi khách có tài sản bảo đảm. Hãy dùng các gợi ý cải thiện lãi ở trên.'
           : 'CapMate chỉ ngừng gợi ý vay khi cả hai câu đều chưa ổn. Khách này vẫn có thể cân nhắc các phương án vay phù hợp.'}{' '}
         <FactChip fact={analysis.facts.get(factId(caseId, 'P08', 'LOCK'))} />
       </p>
+      <NoBorrowWarning analysis={analysis} />
       {p.structuralAudit ? (
         <p className="flex items-start gap-2 text-sm text-warning">
           <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
@@ -429,10 +344,15 @@ export function DiagnosisTab() {
         </Tilt>
       </section>
 
+      <CapacityMapCard
+        model={buildCapacityMap({ sme: analysis.sme, need: f.N, ocrVerified: analysis.deltas.ocrVerified, stockCertified: analysis.deltas.stockCertified })}
+        caution={analysis.p08.triggered ? 'Có nguồn nhưng không nên vay lúc này: chi phí đang cao hơn lãi gộp, vay thêm chỉ bù lỗ.' : null}
+      />
+
       <MateSuggestionsCard analysis={analysis} />
 
       <P08Panel />
-      <CapacityMap />
+      <DocMapCard map={buildDocMap(analysis.sme, consentActive, { ocrVerified: analysis.deltas.ocrVerified, stockCertified: analysis.deltas.stockCertified })} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <HygieneLocks caseId={caseId} />
         {demo?.arConflict ? <ArReconciliation caseId={caseId} /> : null}

@@ -73,7 +73,7 @@ export const DECISION_LABEL: Readonly<Record<Decision, string>> = {
   BORROW: 'Có phương án vay phù hợp',
   NON_CREDIT: 'Tư vấn không cần vay',
   COMBINED: 'Phương án kết hợp',
-  DO_NOT_BORROW: 'Chưa nên vay lúc này',
+  DO_NOT_BORROW: 'Không nên vay',
   CONDITIONAL: 'Cần thêm giấy tờ',
   NO_FEASIBLE_PLAN: 'Không có phương án khả thi',
   INSUFFICIENT_DATA: 'Thiếu dữ liệu',

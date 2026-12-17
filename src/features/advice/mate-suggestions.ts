@@ -7,7 +7,7 @@ import { formatVnd } from '@/lib/format'
  * Built only from the client's own figures (BRD principle 4: numbers from code); no rates or promises are invented.
  * BRD principle 1 (customer interest first): a no-loan answer is still a conversation, not a dead end.
  */
-export type SuggestionKind = 'grow' | 'protect' | 'collect' | 'operate' | 'improve'
+export type SuggestionKind = 'grow' | 'protect' | 'collect' | 'operate' | 'improve' | 'supplier' | 'owner'
 
 export interface MateSuggestion {
   id: string
@@ -26,6 +26,8 @@ export const KIND_LABEL: Readonly<Record<SuggestionKind, string>> = {
   collect: 'Thu tiền',
   operate: 'Vận hành',
   improve: 'Cải thiện lãi',
+  supplier: 'Nhà cung cấp',
+  owner: 'Vốn chủ',
 }
 
 const money = (n: number) => formatVnd(n, { compact: true })
@@ -82,24 +84,26 @@ export function mateSuggestions(a: MateInput, limit = 4): readonly MateSuggestio
     })
   }
 
-  if (sme.einv === 1 && out.length < limit) {
+  const apSoon = sme.ap.filter((x) => x.st === 'chua_den_han')
+  const apTotal = toVnd(apSoon.reduce((t, x) => t + x.a, 0))
+  if (f.N > 0 && apSoon.length > 0 && apTotal > 0) {
+    const first = [...apSoon].sort((x, y) => x.d.localeCompare(y.d))[0]
     out.push({
-      id: 'einvoice-reconcile',
-      kind: 'operate',
-      title: 'Đối soát tự động với hoá đơn điện tử',
-      why: 'Khách đã dùng hoá đơn điện tử.',
-      offer: 'Kết nối hoá đơn với tài khoản để tự khớp tiền về, giảm việc đối soát tay cuối tháng.',
+      id: 'supplier-extend',
+      kind: 'supplier',
+      title: 'Xin nhà cung cấp giãn hạn trả',
+      why: `Khách sắp phải trả ${money(apTotal)} cho nhà cung cấp (${apSoon.length} khoản), khoản gần nhất ngày ${first ? first.d.split('-').reverse().join('/') : ''}.`,
+      offer: 'Đề nghị lùi các khoản rơi vào tuần thiếu tiền thêm 2-3 tuần; dùng dự báo dòng tiền làm căn cứ khi nói chuyện với nhà cung cấp.',
     })
   }
 
-  const exportDocs = toVnd(sme.expv)
-  if (exportDocs > 0) {
+  if (f.F > 0) {
     out.push({
-      id: 'fx',
-      kind: 'protect',
-      title: 'Giữ giá trị ngoại tệ khi xuất khẩu',
-      why: `Khách có ${money(exportDocs)} bộ chứng từ xuất khẩu đang chờ thanh toán.`,
-      offer: 'Trao đổi về mua bán ngoại tệ và chốt tỷ giá để tránh rủi ro khi tiền về.',
+      id: 'owner-capital',
+      kind: 'owner',
+      title: 'Hỏi chủ có thể góp thêm vốn không',
+      why: `Phần thiếu thật là ${money(f.F)}; nếu chủ góp được một phần, khoản cần vay nhỏ đi tương ứng.`,
+      offer: 'Thử ngay ở tab "Thử tình huống" để khách thấy góp bao nhiêu thì đủ, trước khi tính tới vay.',
     })
   }
 
@@ -110,16 +114,6 @@ export function mateSuggestions(a: MateInput, limit = 4): readonly MateSuggestio
       title: 'Lên kế hoạch tiền cho mùa vụ',
       why: `Khách có nguồn thu mùa vụ dự kiến ngày ${sme.hv.split('-').reverse().join('/')}.`,
       offer: 'Cùng khách lập lịch chi trước vụ và phần tiền để dành sau vụ.',
-    })
-  }
-
-  if (sme.hkd === 1) {
-    out.push({
-      id: 'hkd-tax',
-      kind: 'operate',
-      title: 'Sẵn sàng sổ sách thuế mới cho hộ kinh doanh',
-      why: 'Hộ kinh doanh chuyển sang kê khai theo doanh thu thực từ năm 2026.',
-      offer: 'Giới thiệu tài khoản kinh doanh có QR và báo cáo thu chi tự động để khai thuế dễ hơn.',
     })
   }
 

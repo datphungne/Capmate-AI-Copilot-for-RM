@@ -57,7 +57,7 @@ const n = (id: string, kind: NotificationKind, caseId: string | null, title: str
 export function seedNotifications(): AppNotification[] {
   return [
     n('ntf-seed-01', 'due_soon', 'SME0009', 'BIZ_2C91: khoản phải trả quan trọng sắp đến hạn', 'Ưu tiên P1. Cần có phản hồi của khách về công nợ trước khi chốt phương án.', '2026-12-03T09:10:00+07:00'),
-    n('ntf-seed-02', 'draft_pending', 'SME0001', 'BIZ_7F3A: bản nháp chờ RM ký duyệt', 'Bản nháp khuyến nghị đã sẵn sàng. Cần xác nhận cờ rủi ro trước khi gửi khách.', '2026-12-03T08:42:00+07:00'),
+    n('ntf-seed-02', 'draft_pending', 'SME0001', 'BIZ_7F3A: bản nháp chờ RM ký duyệt', 'Bản nháp khuyến nghị đã sẵn sàng. Cần xác nhận các điểm lưu ý trước khi gửi khách.', '2026-12-03T08:42:00+07:00'),
     n('ntf-seed-03', 'draft_pending', 'SME0007', 'BIZ_4E17: bản nháp chờ RM ký duyệt', 'Khoá P08 đang bật, nội dung chỉ gồm giải pháp ngoài tín dụng.', '2026-12-03T08:30:00+07:00'),
     n('ntf-seed-04', 'consent_revoked', 'SME0412', 'BIZ_A0D7: khách thu hồi đồng ý dữ liệu CIC', 'Công cụ đã dừng và bản nháp chưa phát hành bị vô hiệu hoá.', '2026-12-03T11:02:14+07:00'),
     n('ntf-seed-05', 'document_uploaded', 'SME0001', 'BIZ_7F3A: khách vừa tải lên đơn đặt hàng', 'Chứng từ DH-SME0001-01 đã được OCR, chờ khách và RM xác nhận từng trường.', '2026-12-03T10:15:00+07:00'),

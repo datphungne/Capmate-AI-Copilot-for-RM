@@ -1,4 +1,4 @@
-import { HandCoins, PiggyBank, Settings2, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react'
+import { CalendarClock, HandCoins, PiggyBank, Settings2, UserRoundPlus, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { CaseAnalysis } from '@/engine'
 import { cn } from '@/lib/utils'
@@ -11,6 +11,8 @@ const KIND_ICON: Readonly<Record<SuggestionKind, LucideIcon>> = {
   collect: HandCoins,
   operate: Settings2,
   improve: TrendingUp,
+  supplier: CalendarClock,
+  owner: UserRoundPlus,
 }
 
 const KIND_TONE: Readonly<Record<SuggestionKind, string>> = {
@@ -19,6 +21,8 @@ const KIND_TONE: Readonly<Record<SuggestionKind, string>> = {
   collect: 'bg-warning-soft text-warning',
   operate: 'bg-secondary-soft text-secondary-soft-fg',
   improve: 'bg-success-soft text-success',
+  supplier: 'bg-info-soft text-info',
+  owner: 'bg-accent-soft text-accent-soft-fg',
 }
 
 /** Talking points for the RM's next call, shown for every client, including those who need no loan. */

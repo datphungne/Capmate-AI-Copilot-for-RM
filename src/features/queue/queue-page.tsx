@@ -376,7 +376,7 @@ function QueueLoaded({ data }: { data: Portfolio }) {
       <PageHeader
         eyebrow="Hàng đợi RM"
         title="Hàng đợi 06:00"
-        description={`Quét ${nf.format(scan.rows.length)} hồ sơ theo snapshot ${formatDate(data.asof)} trong ${scan.ms} ms. Chấm điểm tất định, không dùng LLM.`}
+        description={`Quét ${nf.format(scan.rows.length)} hồ sơ theo snapshot ${formatDate(data.asof)} trong ${scan.ms} ms. Xếp ưu tiên bằng quy tắc cố định, không dùng LLM.`}
         actions={
           <WhyDisabled reason={permissions.canTriage ? null : 'Vai trò của bạn không có quyền chạy lại quét.'}>
             <Button variant="accent" onClick={rerun} disabled={!permissions.canTriage}>

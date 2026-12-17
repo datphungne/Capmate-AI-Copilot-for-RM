@@ -63,7 +63,7 @@ export function DashboardHero({ name, branch, asof, stats, bookSize, scanned, hk
   const brief =
     soon === 0
       ? `Không khách nào phải trả trong 7 ngày tới. ${nf.format(stats.active.length)}/${nf.format(bookSize)} khách đang cần vốn, hãy xem các ca P2 có hạn gần nhất.`
-      : `${nf.format(soon)} khách phải trả nhà cung cấp trong 7 ngày tới. Gọi họ trước, sau đó ký ${credit ? 'các gói chờ thẩm định' : 'các bản nháp đang chờ'}.`
+      : `${nf.format(soon)} khách phải trả nhà cung cấp trong 7 ngày tới. Gọi họ trước, sau đó ký ${credit ? 'các gói chờ xét duyệt' : 'các bản nháp đang chờ'}.`
   return (
     <section aria-labelledby="hero-title" className="hero-band rounded-2xl px-5 py-6 sm:px-8 sm:py-8">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-end">

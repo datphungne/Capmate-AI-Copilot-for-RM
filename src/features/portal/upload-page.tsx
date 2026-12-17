@@ -9,7 +9,9 @@ import type { OcrField } from '@/data/cases'
 import { DOC_CIC_AUTH, DOC_STATEMENT, DOC_TAX } from '@/engine/view'
 import { cn } from '@/lib/utils'
 import { newTraceId, useAuditStore } from '@/store/auditStore'
-import { CONSENT_SCOPES, emptyConsent, useConsentStore } from '@/store/consentStore'
+import { CONSENT_SCOPES, emptyConsent, isConsentActive, useConsentStore } from '@/store/consentStore'
+import { buildDocMap, type DocItem } from '@/features/docs/doc-map'
+import { DocMapCard } from '@/features/docs/doc-map-card'
 import type { PortalProfile } from './portal-data'
 import { PLAIN_SCOPE, localFact } from './portal-data'
 import { FieldError, Helper, QuietAdvisory, ReadOnlyBanner, ScopeStatusBadge, SourceInfo, usePortalTo } from './portal-ui'
@@ -57,17 +59,21 @@ function whyFor(label: string): string {
   return 'RM cần giấy tờ này để hoàn thiện hồ sơ.'
 }
 
-function buildRows(profile: PortalProfile): DocRow[] {
-  const rows: DocRow[] = []
-  if (profile.id === 'SME0001')
-    rows.push({ key: 'contract', name: 'Hợp đồng bán hàng đã ký', why: 'Cho thấy khoản tiền khách sẽ trả, để RM tính đúng số tiền bạn cần chuẩn bị.', kind: 'contract', required: true })
-  for (const d of profile.sme.docs) {
-    if (d[1] === 0) rows.push({ key: `doc-${d[0]}`, name: d[0], why: whyFor(d[0]), kind: 'other', required: true })
-  }
-  rows.push(
-    { key: 'inventory', name: 'Danh sách hàng tồn kho', why: 'Cho thấy bạn đang có hàng hoá, giúp RM hiểu rõ hơn việc kinh doanh.', kind: 'inventory', required: false },
-    { key: 'other', name: 'Giấy tờ khác', why: 'Bất kỳ giấy tờ nào bạn muốn RM xem thêm.', kind: 'other', required: false },
-  )
+/**
+ * Rows come from the document map, so "Bạn cần gửi" lists exactly what the map says the
+ * customer must do; everything the bank already has or fetches is never asked for.
+ */
+function buildRows(todo: readonly DocItem[]): DocRow[] {
+  const rows: DocRow[] = todo.map((i) => ({
+    key: i.key === 'po' ? 'contract' : i.key === 'stock' ? 'inventory' : `doc-${i.key}`,
+    name: i.label,
+    why: i.key === 'po' ? 'Cho thấy khoản tiền khách sẽ trả, để RM tính đúng số tiền bạn cần chuẩn bị.' : i.key === 'tax' || i.key === 'fin' ? whyFor(i.key === 'tax' ? DOC_TAX : 'Báo cáo tài chính') : i.hint,
+    kind: i.key === 'po' ? 'contract' : i.key === 'stock' ? 'inventory' : 'other',
+    required: true,
+  }))
+  if (!rows.some((r) => r.key === 'inventory'))
+    rows.push({ key: 'inventory', name: 'Danh sách hàng tồn kho', why: 'Cho thấy bạn đang có hàng hoá, giúp RM hiểu rõ hơn việc kinh doanh.', kind: 'inventory', required: false })
+  rows.push({ key: 'other', name: 'Giấy tờ khác', why: 'Bất kỳ giấy tờ nào bạn muốn RM xem thêm.', kind: 'other', required: false })
   return rows
 }
 
@@ -306,7 +312,10 @@ function Picker({ row, file, error, busy, progress, onPick, onClear, onSubmit, o
 
 export function UploadPage({ profile }: { profile: PortalProfile }) {
   const to = usePortalTo()
-  const rows = useMemo(() => buildRows(profile), [profile])
+  const consent = useConsentStore((s) => s.byCase[profile.id]) ?? emptyConsent(profile.id)
+  const consentOk = isConsentActive(consent)
+  const docMap = useMemo(() => buildDocMap(profile.sme, consentOk), [profile.sme, consentOk])
+  const rows = useMemo(() => buildRows(docMap.clientTodo), [docMap])
   const [activeKey, setActiveKey] = useState<string | null>(null)
   const [sent, setSent] = useState<Readonly<Record<string, boolean>>>({})
   const [file, setFile] = useState<File | null>(null)
@@ -314,7 +323,6 @@ export function UploadPage({ profile }: { profile: PortalProfile }) {
   const [state, setState] = useState<UploadState>({ kind: 'idle' })
   const [notice, setNotice] = useState<string | null>(null)
   const timers = useRef<number[]>([])
-  const consent = useConsentStore((s) => s.byCase[profile.id]) ?? emptyConsent(profile.id)
 
   useEffect(() => {
     const list = timers.current
@@ -527,6 +535,8 @@ export function UploadPage({ profile }: { profile: PortalProfile }) {
           {notice}
         </p>
       ) : null}
+
+      <DocMapCard map={docMap} audience="sme" />
 
       {required.length > 0 ? (
         <section className="space-y-3" aria-labelledby="docs-required">

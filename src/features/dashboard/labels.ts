@@ -17,7 +17,7 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<AuditAction, string>> = {
   DRAFT_INVALIDATED: 'Vô hiệu bản nháp',
   RM_EDIT: 'RM chỉnh bản nháp',
   WORDING_BLOCKED: 'Chặn cụm từ cấm',
-  RISK_FLAG_TICKED: 'Xác nhận cờ rủi ro',
+  RISK_FLAG_TICKED: 'Xác nhận điểm lưu ý',
   STATE_CHANGE: 'Đổi trạng thái',
   PACK_EXPORTED: 'Xuất bộ hồ sơ',
   RELEASED: 'Gửi khuyến nghị cho khách',
@@ -27,6 +27,7 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<AuditAction, string>> = {
   CASE_DELETED: 'Xoá hồ sơ nhập tay',
   CASE_ASSIGNED: 'Phân công hồ sơ',
   NOTE_ADDED: 'Thêm ghi chú',
+  ADVICE_REQUESTED: 'Khách nhờ tư vấn',
 }
 
 /** Tab of the case workspace that fits the next step of each state. */

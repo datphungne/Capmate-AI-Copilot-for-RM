@@ -230,7 +230,7 @@ export const useCaseStore = create<CaseStoreState>()(
           const cur = get().get(caseId)
           const next = !cur.ticks[flagId]
           put({ ...cur, ticks: { ...cur.ticks, [flagId]: next } })
-          if (next) log(caseId, 'RISK_FLAG_TICKED', `Xác nhận cờ rủi ro ${flagId}`)
+          if (next) log(caseId, 'RISK_FLAG_TICKED', `Xác nhận điểm lưu ý ${flagId}`)
         },
         setRationale: (caseId, text) => put({ ...get().get(caseId), rationale: text }),
         transition: (caseId, to, by = currentActor()) => {
@@ -258,7 +258,7 @@ export const useCaseStore = create<CaseStoreState>()(
           if (!useConsentStore.getState().canQuery(caseId)) reasons.push('Đồng ý 3 phạm vi chưa hiệu lực hoặc đã bị thu hồi.')
           if (cur.state !== 'PENDING_RM_REVIEW') reasons.push(`Hồ sơ đang ở trạng thái ${CASE_STATE_LABELS[cur.state]}, chưa thể phát hành.`)
           const missing = RISK_FLAGS.filter((f) => !cur.ticks[f.id])
-          if (missing.length > 0) reasons.push(`Còn ${missing.length} cờ rủi ro chưa xác nhận.`)
+          if (missing.length > 0) reasons.push(`Còn ${missing.length} điểm lưu ý chưa xác nhận.`)
           if (!cur.draftValid) reasons.push('Bản nháp đã bị vô hiệu do dữ liệu hoặc đồng ý thay đổi.')
           const text = cur.draftText ?? ''
           if (containsBlockedPhrase(text)) reasons.push(`Bản nháp chứa cụm từ bị chặn: ${findBlockedPhrases(text).join(', ')}.`)
