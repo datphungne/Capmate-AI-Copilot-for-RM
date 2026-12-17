@@ -2,13 +2,13 @@
 node_modules/
 dist/
 .qa/
-.omc/
-app/
-docs/spec_raw
+/.omc/
+/app/
+/docs/spec_raw
 *.pdf
 *.zip
 *.docx
 toan-canh-san-pham.html
 .env
 .env.*
-docs/
+/docs/
