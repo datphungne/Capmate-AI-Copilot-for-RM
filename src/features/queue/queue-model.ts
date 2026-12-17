@@ -87,7 +87,11 @@ export interface QueueFilters {
   triggers: readonly TriggerCode[]
   nonCreditOnly: boolean
   sort: SortKey
+  /** 'mine' = only this RM's book of clients; 'all' = whole-bank scan */
+  book: BookFilter
 }
+
+export type BookFilter = 'mine' | 'all'
 
 export const INITIAL_FILTERS: QueueFilters = {
   search: '',
@@ -97,6 +101,20 @@ export const INITIAL_FILTERS: QueueFilters = {
   triggers: [],
   nonCreditOnly: false,
   sort: 'priority',
+  book: 'mine',
+}
+
+/** Drill-down links from the dashboard: `?priority=P1&sort=slack&noncredit=1`. Unknown values are ignored. */
+export function filtersFromParams(params: URLSearchParams): QueueFilters {
+  const priority = params.get('priority')
+  const sort = params.get('sort')
+  return {
+    ...INITIAL_FILTERS,
+    priority: priority === 'P1' || priority === 'P2' || priority === 'P3' ? priority : INITIAL_FILTERS.priority,
+    sort: sort === 'slack' || sort === 'need' || sort === 'firstNeg' ? sort : INITIAL_FILTERS.sort,
+    nonCreditOnly: params.get('noncredit') === '1',
+    book: params.get('book') === 'all' ? 'all' : 'mine',
+  }
 }
 
 export const TRIGGER_CODES: readonly TriggerCode[] = ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T08']
@@ -133,9 +151,10 @@ function compare(a: QueueRow, b: QueueRow, sort: SortKey): number {
   return a.id.localeCompare(b.id)
 }
 
-export function applyFilters(rows: readonly QueueRow[], f: QueueFilters): QueueRow[] {
+export function applyFilters(rows: readonly QueueRow[], f: QueueFilters, book?: ReadonlySet<string>): QueueRow[] {
   const q = f.search.trim().toLowerCase()
   const out = rows.filter((r) => {
+    if (f.book === 'mine' && book && !book.has(r.id)) return false
     if (q && !(r.id.toLowerCase().includes(q) || r.token.toLowerCase().includes(q) || r.industry.toLowerCase().includes(q))) return false
     if (f.priority === 'none' ? r.priority !== null : f.priority !== 'all' && r.priority !== f.priority) return false
     if (f.scope !== 'all' && r.scope !== f.scope) return false

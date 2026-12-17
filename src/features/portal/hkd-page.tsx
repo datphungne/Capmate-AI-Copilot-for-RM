@@ -1,23 +1,21 @@
 import { useMemo, useState } from 'react'
-import { CheckCircle2, CircleAlert, CircleDashed, Store } from 'lucide-react'
-import { AdvisoryNotice, FactChip } from '@/components/shared'
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, Label, toast } from '@/components/ui'
+import { CheckCircle2, CircleAlert, Store } from 'lucide-react'
+import { Link } from 'react-router'
+import { Badge, Button, Card, EmptyState, Label, toast } from '@/components/ui'
 import { Input, fieldClasses } from '@/components/ui/input'
 import { findProduct } from '@/data/catalogue'
 import { analyzeCase } from '@/engine'
-import { ASOF, addDays } from '@/engine/dates'
+import { ASOF, addDays, weekEnd, weekStart } from '@/engine/dates'
 import type { Fact } from '@/engine/types'
 import { toVnd } from '@/engine/units'
 import { DOC_STATEMENT, DOC_TAX } from '@/engine/view'
 import { cn } from '@/lib/utils'
-import { formatVnd } from '@/lib/format'
 import { useCaseStore } from '@/store/caseStore'
 import { emptyConsent, useConsentStore } from '@/store/consentStore'
 import type { PortalProfile } from './portal-data'
-import { addMonthsIso, formatIso, localFact } from './portal-data'
-import { FieldError, ReadOnlyBanner, usePortalTo } from './portal-ui'
+import { addMonthsIso, formatDayMonth, formatIso, formatRange, localFact, plainMoney } from './portal-data'
+import { FieldError, Helper, KeyCard, QuietAdvisory, ReadOnlyBanner, SourceInfo, usePortalTo } from './portal-ui'
 import { usePermissions } from '@/hooks/usePermissions'
-import { useNavigate } from 'react-router'
 
 type PillarStatus = 'ok' | 'partial' | 'missing'
 
@@ -27,13 +25,8 @@ interface Pillar {
   status: PillarStatus
   summary: string
   detail: string
+  action: 'consent' | 'upload' | null
   fact: Fact
-}
-
-const STATUS_VIEW: Readonly<Record<PillarStatus, { label: string; variant: 'success' | 'warning' | 'neutral'; Icon: typeof CheckCircle2 }>> = {
-  ok: { label: 'Đã đủ', variant: 'success', Icon: CheckCircle2 },
-  partial: { label: 'Cần bổ sung', variant: 'warning', Icon: CircleAlert },
-  missing: { label: 'Chưa có', variant: 'neutral', Icon: CircleDashed },
 }
 
 function hasDoc(profile: PortalProfile, label: string): boolean {
@@ -56,36 +49,40 @@ function buildPillars(profile: PortalProfile, scopes: { bank: boolean; inv: bool
       id: 'bank',
       title: 'Tiền vào tài khoản ngân hàng',
       status: p1,
-      summary: `Dự kiến thu 26 tuần: ${formatVnd(inflow)}`,
+      summary: `Dự kiến thu trong 26 tuần: ${plainMoney(inflow)}`,
       detail: !scopes.bank
-        ? 'Cần bạn cho phép đọc sao kê tài khoản.'
+        ? 'Bạn cần bật quyền xem sao kê tài khoản.'
         : statement
-          ? 'Đã có sao kê 12 tháng.'
-          : 'Đã đọc giao dịch gần đây, còn thiếu sao kê 12 tháng.',
+          ? 'Ngân hàng đã có sao kê 12 tháng.'
+          : 'Đã xem giao dịch gần đây. Còn thiếu sao kê 12 tháng, bạn cần gửi.',
+      action: !scopes.bank ? 'consent' : statement ? null : 'upload',
       fact: localFact(`F-${id}-HKD-BANK`, 'Dòng tiền vào dự kiến 26 tuần', inflow, 'VND', 'Tier A', 'Σ expected_weekly_inflow W1..W26'),
     },
     {
       id: 'pos',
       title: 'Bán hàng qua máy POS và hoá đơn điện tử',
       status: p2,
-      summary: sme.einv === 1 ? 'Hộ có dùng hoá đơn điện tử' : 'Chưa thấy hoá đơn điện tử',
-      detail: sme.einv !== 1 ? 'Dùng hoá đơn điện tử giúp chứng minh doanh thu bán hàng.' : scopes.inv ? 'Đã đọc hoá đơn điện tử.' : 'Cần bạn cho phép đọc hoá đơn điện tử.',
+      summary: sme.einv === 1 ? 'Bạn có dùng hoá đơn điện tử' : 'Chưa thấy hoá đơn điện tử',
+      detail: sme.einv !== 1 ? 'Dùng hoá đơn điện tử giúp chứng minh doanh thu bán hàng.' : scopes.inv ? 'Ngân hàng tự lấy được từ hoá đơn điện tử.' : 'Bạn cần bật quyền xem hoá đơn điện tử.',
+      action: sme.einv === 1 && !scopes.inv ? 'consent' : null,
       fact: localFact(`F-${id}-HKD-POS`, 'Dùng hoá đơn điện tử / POS', sme.einv === 1 ? 'Có' : 'Chưa', 'text', 'Tier A'),
     },
     {
       id: 'tax',
       title: 'Thuế theo doanh thu thực tế',
       status: p3,
-      summary: `Doanh thu 12 tháng: ${formatVnd(toVnd(sme.rev))}`,
-      detail: tax ? 'Đã có tờ khai thuế 12 tháng.' : 'Còn thiếu tờ khai thuế 12 tháng gần nhất.',
+      summary: `Doanh thu 12 tháng: ${plainMoney(toVnd(sme.rev))}`,
+      detail: tax ? 'Ngân hàng đã có tờ khai thuế 12 tháng.' : 'Còn thiếu tờ khai thuế 12 tháng gần nhất, bạn cần gửi.',
+      action: tax ? null : 'upload',
       fact: localFact(`F-${id}-HKD-TAX`, 'Doanh thu 12 tháng gần nhất', toVnd(sme.rev), 'VND', tax ? 'Tier B' : 'Tier C'),
     },
     {
       id: 'cic',
-      title: 'Lịch sử tín dụng (CIC) và tài sản của chủ hộ',
+      title: 'Thông tin tín dụng và tài sản của chủ hộ',
       status: p4,
-      summary: `Nhóm nợ CIC: ${sme.cic}${sme.colv > 0 ? ` · Tài sản: ${formatVnd(toVnd(sme.colv))}` : ''}`,
-      detail: !scopes.cic ? 'Cần bạn cho phép đọc dữ liệu CIC.' : sme.cic <= 2 && sme.odu === 0 ? 'Không có nợ quá hạn.' : 'Cần RM trao đổi thêm về lịch sử vay.',
+      summary: sme.colv > 0 ? `Tài sản đảm bảo: ${plainMoney(toVnd(sme.colv))}` : 'Chưa khai tài sản đảm bảo',
+      detail: !scopes.cic ? 'Bạn cần bật quyền xem thông tin tín dụng.' : sme.cic <= 2 && sme.odu === 0 ? 'Không có nợ quá hạn.' : 'RM sẽ trao đổi thêm với bạn về các khoản vay trước đây.',
+      action: !scopes.cic ? 'consent' : null,
       fact: localFact(`F-${id}-HKD-CIC`, 'Nhóm nợ CIC của chủ hộ', sme.cic, 'score', 'Tier A'),
     },
   ]
@@ -122,14 +119,14 @@ function QuestionForm({ profile, needsStatement }: { profile: PortalProfile; nee
     setErrors(next)
     if (Object.keys(next).length > 0) return
     setSent(true)
-    toast.success('Đã gửi câu trả lời cho RM', 'RM sẽ xem lại hồ sơ của bạn. Đây chưa phải quyết định tín dụng.')
+    toast.success('Đã gửi cho RM', 'RM sẽ xem lại hồ sơ của bạn. Chưa phải cam kết vay.')
   }
 
   if (sent)
     return (
       <p className="flex items-start gap-2 text-base" role="status">
         <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
-        Cảm ơn bạn. Mã hồ sơ {profile.token} đã được chuyển cho RM cùng 3 câu trả lời.
+        Cảm ơn bạn. Hồ sơ {profile.token} đã được chuyển cho RM cùng 3 câu trả lời.
       </p>
     )
 
@@ -144,9 +141,9 @@ function QuestionForm({ profile, needsStatement }: { profile: PortalProfile; nee
     >
       {readOnly ? <ReadOnlyBanner action="gửi câu hỏi" role={config?.shortLabel} /> : null}
       <fieldset disabled={readOnly} className="space-y-5 border-0 p-0">
-      <div className="space-y-1">
+      <div className="space-y-2">
         <Label htmlFor={QUESTION_IDS.pos} className="text-base">
-          1. Hộ của bạn có bán hàng qua máy POS hoặc xuất hoá đơn điện tử không?
+          1. Bạn có bán hàng qua máy POS hoặc xuất hoá đơn điện tử không?
         </Label>
         <select
           id={QUESTION_IDS.pos}
@@ -167,9 +164,9 @@ function QuestionForm({ profile, needsStatement }: { profile: PortalProfile; nee
         <FieldError id="hkd-q-pos-error" message={errors.pos} />
       </div>
 
-      <div className="space-y-1">
+      <div className="space-y-2">
         <Label htmlFor={QUESTION_IDS.date} className="text-base">
-          2. {needsStatement ? 'Khi nào bạn có thể bổ sung sao kê tài khoản 12 tháng?' : 'Khi nào bạn có thể gặp RM để cập nhật hồ sơ?'}
+          2. {needsStatement ? 'Khi nào bạn có thể gửi sao kê tài khoản 12 tháng?' : 'Khi nào bạn có thể gặp RM để cập nhật hồ sơ?'}
         </Label>
         <Input
           id={QUESTION_IDS.date}
@@ -187,9 +184,9 @@ function QuestionForm({ profile, needsStatement }: { profile: PortalProfile; nee
         <FieldError id="hkd-q-date-error" message={errors.date} />
       </div>
 
-      <div className="space-y-1">
+      <div className="space-y-2">
         <Label htmlFor={QUESTION_IDS.rev} className="text-base">
-          3. Doanh thu trung bình mỗi tháng gần đây của hộ là bao nhiêu (VND)?
+          3. Mỗi tháng gần đây bạn bán được khoảng bao nhiêu tiền (đồng)?
         </Label>
         <Input
           id={QUESTION_IDS.rev}
@@ -204,12 +201,16 @@ function QuestionForm({ profile, needsStatement }: { profile: PortalProfile; nee
           aria-describedby={errors.rev ? 'hkd-q-rev-error' : undefined}
           className="h-12 text-base"
         />
+        <p className="text-sm text-fg-muted">Nhập số gần đúng cũng được. Ví dụ: 50.000.000</p>
         <FieldError id="hkd-q-rev-error" message={errors.rev} />
       </div>
 
-      <Button type="submit" size="lg" variant="accent" className="w-full sm:w-auto" disabled={readOnly}>
-        Gửi cho RM
-      </Button>
+      <div className="space-y-2">
+        <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={readOnly}>
+          Gửi cho RM
+        </Button>
+        <Helper>Chỉ RM của bạn xem được. Chưa phải cam kết vay.</Helper>
+      </div>
       </fieldset>
     </form>
   )
@@ -217,7 +218,6 @@ function QuestionForm({ profile, needsStatement }: { profile: PortalProfile; nee
 
 export function HkdPage({ profile, hkdId, onSelect }: { profile: PortalProfile; hkdId: string | null; onSelect: (id: string) => void }) {
   const to = usePortalTo()
-  const navigate = useNavigate()
   const consent = useConsentStore((s) => s.byCase[profile.id]) ?? emptyConsent(profile.id)
   const caseState = useCaseStore((s) => s.byCase[profile.id]?.state ?? 'DETECTED')
   const analysis = useMemo(() => analyzeCase(profile.sme), [profile.sme])
@@ -234,19 +234,18 @@ export function HkdPage({ profile, hkdId, onSelect }: { profile: PortalProfile; 
       <EmptyState
         icon={Store}
         title="Trang này dành cho hộ kinh doanh"
-        description="Hồ sơ đang chọn là doanh nghiệp. Hãy chọn hồ sơ hộ kinh doanh để xem Bản xem đơn giản."
+        description="Hồ sơ đang chọn là doanh nghiệp. Hãy chọn hồ sơ hộ kinh doanh để xem trang này."
         actionLabel={hkdId ? 'Chọn hồ sơ hộ kinh doanh' : undefined}
         onAction={hkdId ? () => onSelect(hkdId) : undefined}
       />
     )
   }
 
-  const { regime, weights, forecast } = analysis
-  const w = (n: number) => Math.round(n * 100)
-  const weightText = `${w(weights.C)}/${w(weights.T)}/${w(weights.R)}/${w(weights.E)}`
+  const { forecast } = analysis
   const missingStatement = !hasDoc(profile, DOC_STATEMENT)
   const missingTax = !hasDoc(profile, DOC_TAX)
   const okCount = pillars.filter((p) => p.status === 'ok').length
+  const missing = pillars.filter((p) => p.status !== 'ok')
 
   const hkdProducts = analysis.products.filter((p) => {
     const prod = findProduct(p.productId)
@@ -259,133 +258,157 @@ export function HkdPage({ profile, hkdId, onSelect }: { profile: PortalProfile; 
       .map((p) => p?.minMonths ?? 0),
   )
 
-  const steps: Step[] = [{ key: 'today', date: ASOF, title: 'Hôm nay', body: `Hồ sơ có ${okCount}/4 nhóm thông tin đã đủ. Cách chấm hiện tại: ${regime.labelVi}.` }]
+  const steps: Step[] = [{ key: 'today', date: ASOF, title: 'Hôm nay', body: `Bạn đã có ${okCount}/4 nhóm thông tin.` }]
   if (!scopes.bank || !scopes.inv || !scopes.cic)
-    steps.push({ key: 'consent', date: addDays(ASOF, 1), title: 'Cho phép đọc dữ liệu', body: 'Cấp đủ 3 phạm vi đồng ý để hệ thống đọc sao kê, hoá đơn điện tử và CIC.' })
-  if (missingStatement) steps.push({ key: 'statement', date: addDays(ASOF, 7), title: 'Bổ sung sao kê tài khoản 12 tháng', body: 'Tải lên ở mục Tải tài liệu hoặc mang đến RM.' })
-  if (missingTax) steps.push({ key: 'tax', date: addDays(ASOF, 14), title: 'Bổ sung tờ khai thuế 12 tháng gần nhất', body: 'Tờ khai theo doanh thu thực tế giúp chứng minh thu nhập.' })
+    steps.push({ key: 'consent', date: addDays(ASOF, 1), title: 'Bật quyền chia sẻ dữ liệu', body: 'Để ngân hàng tự lấy sao kê, hoá đơn điện tử và thông tin tín dụng, bạn không cần gửi lại.' })
+  if (missingStatement) steps.push({ key: 'statement', date: addDays(ASOF, 7), title: 'Gửi sao kê tài khoản 12 tháng', body: 'Tải lên ở mục Giấy tờ hoặc mang đến RM.' })
+  if (missingTax) steps.push({ key: 'tax', date: addDays(ASOF, 14), title: 'Gửi tờ khai thuế 12 tháng gần nhất', body: 'Tờ khai thuế theo doanh thu thực tế giúp chứng minh thu nhập.' })
   if (Number.isFinite(minMonths) && profile.sme.mo < minMonths)
-    steps.push({ key: 'months', date: addMonthsIso(ASOF, Math.ceil(minMonths - profile.sme.mo)), title: 'Đủ thời gian hoạt động tối thiểu', body: `Cần ${minMonths} tháng hoạt động. Hiện hộ đã hoạt động ${Math.floor(profile.sme.mo)} tháng.` })
-  steps.push({ key: 'review', date: addDays(ASOF, 21), title: 'RM xem xét lại hồ sơ', body: 'Khi đủ chứng từ, cách chấm có thể chuyển sang mức chuẩn.' })
+    steps.push({
+      key: 'months',
+      date: addMonthsIso(ASOF, Math.ceil(minMonths - profile.sme.mo)),
+      title: 'Đủ thời gian kinh doanh tối thiểu',
+      body: `Cần kinh doanh ít nhất ${minMonths} tháng. Hiện bạn đã kinh doanh ${Math.floor(profile.sme.mo)} tháng.`,
+    })
+  steps.push({ key: 'review', date: addDays(ASOF, 21), title: 'RM xem lại hồ sơ', body: 'Khi đủ giấy tờ, RM sẽ tìm gói phù hợp với bạn.' })
   if (forecast.criticalDate)
     steps.push({
       key: 'critical',
       date: forecast.criticalDate,
-      title: 'Ngày dòng tiền cần chú ý',
-      body: `Số tiền cần bổ sung ước tính: ${formatVnd(forecast.nCeil)}.`,
-      fact: analysis.facts.get(forecast.factIds.N) ?? localFact(forecast.factIds.N, 'Số tiền cần bổ sung', forecast.nCeil, 'VND', 'Tier A'),
+      title: 'Ngày cần có tiền',
+      body: `Bạn cần chuẩn bị khoảng ${plainMoney(forecast.nCeil)}.`,
+      fact: analysis.facts.get(forecast.factIds.N) ?? localFact(forecast.factIds.N, 'Số tiền cần chuẩn bị', forecast.nCeil, 'VND', 'Tier A'),
     })
   const ordered = steps.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+  const next = ordered.find((s) => s.key !== 'today' && s.key !== 'critical')
+
+  const conclusion =
+    missing.length === 0
+      ? 'Hồ sơ của bạn đã đủ 4 nhóm thông tin. RM sẽ xem và gửi gợi ý cho bạn.'
+      : `Hồ sơ của bạn có ${okCount}/4 nhóm thông tin. Còn thiếu ${missing.length} nhóm${next ? `, hãy bổ sung trước ngày ${formatDayMonth(next.date)}` : ''}.`
+
+  const shortWeek = forecast.firstNegWeek ?? forecast.minWeek
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-center gap-2">
-            <CardTitle className="text-xl">4 nhóm thông tin giúp RM hiểu hộ của bạn</CardTitle>
-            <Badge variant="secondary" className="text-sm">
-              0 sản phẩm doanh nghiệp
-            </Badge>
-          </div>
-          <CardDescription className="text-base">
-            Từ 01/01/2026, hộ kinh doanh đóng thuế theo doanh thu thực tế. Vì vậy hệ thống xem 4 nhóm thông tin dưới đây thay cho báo cáo tài chính.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {pillars.map((p) => {
-              const view = STATUS_VIEW[p.status]
-              return (
-                <li key={p.id} className="space-y-2 rounded-lg border border-border-subtle bg-surface-raised p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h3 className="text-base font-semibold">{p.title}</h3>
-                    <Badge variant={view.variant} className="text-sm">
-                      <view.Icon className="size-3.5" aria-hidden="true" />
-                      {view.label}
+      <Card variant="deep" className="p-5 sm:p-6">
+        <p className="text-xs font-semibold uppercase tracking-wide text-accent-soft-fg">Tóm tắt cho bạn</p>
+        <p className="mt-2 text-xl font-semibold leading-snug tracking-tight text-fg sm:text-2xl sm:leading-snug">{conclusion}</p>
+      </Card>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <KeyCard label="Thông tin đã có" value={`${okCount}/4`} sub="Nhóm thông tin ngân hàng cần để hiểu hộ của bạn." />
+        <KeyCard
+          label="Số tiền cần chuẩn bị"
+          value={forecast.nCeil > 0 ? plainMoney(forecast.nCeil) : 'Chưa cần'}
+          sub={forecast.nCeil > 0 ? `Dự kiến thiếu tiền tuần ${formatRange(weekStart(shortWeek), weekEnd(shortWeek))}.` : 'Tiền đủ dùng trong 26 tuần tới.'}
+          fact={analysis.facts.get(forecast.factIds.N)}
+          factId={forecast.factIds.N}
+        />
+        <KeyCard
+          label="Bước tiếp theo"
+          value={next ? formatDayMonth(next.date) : 'Đã xong'}
+          sub={next ? next.title : 'Bạn không cần làm thêm gì.'}
+        />
+      </div>
+
+      <section className="space-y-3" aria-labelledby="hkd-sources">
+        <div className="space-y-1">
+          <h2 id="hkd-sources" className="text-lg font-semibold tracking-tight">
+            4 nhóm thông tin ngân hàng cần
+          </h2>
+          <p className="text-[15px] leading-relaxed text-fg-muted">Từ 01/01/2026, hộ kinh doanh đóng thuế theo doanh thu thực tế. Vì vậy ngân hàng xem 4 nhóm này để hiểu việc kinh doanh của bạn.</p>
+        </div>
+        <ul className="space-y-3">
+          {pillars.map((p) => {
+            const done = p.status === 'ok'
+            return (
+              <li key={p.id}>
+                <Card className="p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-base font-semibold leading-snug">{p.title}</h3>
+                    <Badge variant={done ? 'success' : 'warning'} className="shrink-0 text-sm">
+                      {done ? <CheckCircle2 className="size-3.5" aria-hidden="true" /> : <CircleAlert className="size-3.5" aria-hidden="true" />}
+                      {done ? 'Đã có' : 'Còn thiếu'}
                     </Badge>
                   </div>
-                  <p className="text-lg font-semibold tabular-nums">{p.summary}</p>
-                  <p className="text-base text-fg-muted">{p.detail}</p>
-                  <FactChip fact={p.fact} />
-                </li>
-              )
-            })}
-          </ul>
-          <div className="rounded-lg bg-surface-sunken p-4 text-base">
-            <p className="font-semibold">
-              Cách chấm: {regime.labelVi} · {weightText}
-            </p>
-            <p className="mt-1 text-fg-muted">
-              Thứ tự: Chi phí / Thời điểm / Khả năng trả / Bằng chứng. Khi thiếu chứng từ, phần Bằng chứng được tính nặng hơn (30%).
-            </p>
-          </div>
-        </CardContent>
+                  <p className="mt-2 text-base font-medium tabular-nums">{p.summary}</p>
+                  <div className="mt-1 flex items-start justify-between gap-2">
+                    <p className="text-[15px] leading-relaxed text-fg-muted">{p.detail}</p>
+                    <SourceInfo fact={p.fact} />
+                  </div>
+                  {p.action ? (
+                    <Button asChild variant="outline" size="lg" className="mt-3 w-full sm:w-auto">
+                      <Link to={to(p.action === 'consent' ? '/consent' : '/upload')}>{p.action === 'consent' ? 'Bật quyền chia sẻ' : 'Gửi giấy tờ'}</Link>
+                    </Button>
+                  ) : null}
+                </Card>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      <Card className="p-5 sm:p-6">
+        <h2 className="text-lg font-semibold tracking-tight">3 câu hỏi ngắn</h2>
+        <p className="mb-5 mt-1 text-[15px] leading-relaxed text-fg-muted">Trả lời để RM hiểu hộ của bạn nhanh hơn. Mất chưa đến 1 phút.</p>
+        <QuestionForm profile={profile} needsStatement={missingStatement} />
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-xl">3 câu hỏi ngắn</CardTitle>
-          <CardDescription className="text-base">Trả lời để RM có thể làm rõ hồ sơ nhanh hơn.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <QuestionForm profile={profile} needsStatement={missingStatement} />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-xl">Lộ trình đủ điều kiện</CardTitle>
-          <CardDescription className="text-base">Các bước và ngày dự kiến. Ngày tính từ {formatIso(ASOF)}.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <ol className="relative space-y-5 border-l-2 border-border-strong pl-6">
+      <section className="space-y-4" aria-labelledby="hkd-roadmap">
+        <div className="space-y-1">
+          <h2 id="hkd-roadmap" className="text-lg font-semibold tracking-tight">
+            Các bước để đủ điều kiện
+          </h2>
+          <p className="text-[15px] leading-relaxed text-fg-muted">Ngày dự kiến, tính từ {formatIso(ASOF)}.</p>
+        </div>
+        <Card className="p-5 sm:p-6">
+          <ol className="relative space-y-6 border-l-2 border-border-default pl-6">
             {ordered.map((s) => (
               <li key={s.key} className="relative">
-                <span aria-hidden="true" className="absolute -left-[31px] top-1.5 size-4 rounded-full border-2 border-secondary bg-surface-raised" />
+                <span aria-hidden="true" className="absolute -left-[33px] top-1 size-4 rounded-full border-2 border-accent bg-surface-raised" />
                 <p className="text-sm font-semibold tabular-nums text-accent">{formatIso(s.date)}</p>
-                <p className="text-lg font-semibold">{s.title}</p>
-                <p className="text-base text-fg-muted">{s.body}</p>
-                {s.fact ? (
-                  <div className="mt-1">
-                    <FactChip fact={s.fact} />
-                  </div>
-                ) : null}
+                <div className="flex items-start gap-1">
+                  <p className="text-base font-semibold leading-snug">{s.title}</p>
+                  {s.fact ? <SourceInfo fact={s.fact} /> : null}
+                </div>
+                <p className="mt-0.5 text-[15px] leading-relaxed text-fg-muted">{s.body}</p>
               </li>
             ))}
           </ol>
+        </Card>
 
-          {caseState === 'RELEASED' ? (
-            <div className="space-y-2">
-              <h3 className="text-base font-semibold">Gói phù hợp hộ kinh doanh (tham khảo)</h3>
-              {hkdProducts.length === 0 ? (
-                <p className="text-base text-fg-muted">Hiện chưa có gói phù hợp. Hoàn thành các bước trên để RM xem xét lại.</p>
-              ) : (
-                <ul className="space-y-2">
-                  {hkdProducts.slice(0, 3).map((p) => (
-                    <li key={p.productId} className="rounded-lg border border-border-subtle p-3 text-base">
-                      {p.name}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <AdvisoryNotice />
+        {caseState === 'RELEASED' ? (
+          <Card variant="sunken" className="space-y-2 p-5">
+            <h3 className="text-base font-semibold">Gói tham khảo cho hộ kinh doanh</h3>
+            {hkdProducts.length === 0 ? (
+              <p className="text-[15px] leading-relaxed text-fg-muted">Hiện chưa có gói phù hợp. Hoàn thành các bước trên để RM xem lại.</p>
+            ) : (
+              <ul className="space-y-2">
+                {hkdProducts.slice(0, 3).map((p) => (
+                  <li key={p.productId} className="rounded-lg border border-border-subtle bg-surface-raised p-3 text-base">
+                    {p.name}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        ) : (
+          <div className="space-y-2">
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
+                <Link to={to('/upload')}>Gửi giấy tờ còn thiếu</Link>
+              </Button>
+              <Button asChild size="lg" variant="ghost" className="w-full sm:w-auto">
+                <Link to={to('/consent')}>Xem quyền chia sẻ</Link>
+              </Button>
             </div>
-          ) : (
-            <div className="space-y-3">
-              <p className="text-base text-fg-muted">RM sẽ gửi gợi ý gói phù hợp sau khi xem xét xong hồ sơ. Gợi ý chỉ hiện ở Tổng quan khi đã được gửi.</p>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <Button size="lg" variant="accent" onClick={() => navigate(to('/upload'))}>
-                  Tải tài liệu bổ sung
-                </Button>
-                <Button size="lg" variant="outline" onClick={() => navigate(to('/consent'))}>
-                  Quản lý đồng ý
-                </Button>
-              </div>
-              <AdvisoryNotice compact />
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            <Helper>RM sẽ gửi gợi ý gói phù hợp sau khi xem xong hồ sơ. Chưa phải cam kết vay.</Helper>
+          </div>
+        )}
+      </section>
+
+      <QuietAdvisory />
     </div>
   )
 }

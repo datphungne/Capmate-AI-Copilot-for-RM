@@ -2,17 +2,20 @@
    Values copy the :root block of src/styles/theme.css; `.dark` already scopes the dark set. */
 .preview-light {
   color-scheme: light;
-  --bg-canvas: #f4f2ec;
-  --bg-surface: #fbfaf7;
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
   --bg-elevated: #ffffff;
-  --bg-sunken: #ebe8df;
-  --border-subtle: #e4e0d5;
-  --border-strong: #857f6e;
-  --text-primary: #16201d;
-  --text-secondary: #4a5651;
-  --text-muted: #5f6a65;
-  --accent: #0e6a5c;
+  --bg-sunken: #f1f5f9;
+  --border-subtle: #e2e8f0;
+  --border-default: #cbd5e1;
+  --border-strong: #7c8aa0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #5e6d84;
+  --accent: #047857;
+  --accent-hover: #065f46;
   --accent-fg: #ffffff;
-  --accent-soft: #dbeee8;
-  --accent-soft-fg: #0a4d42;
+  --accent-soft: #ecfdf5;
+  --accent-soft-fg: #065f46;
+  --accent-line: #a7f3d0;
 }

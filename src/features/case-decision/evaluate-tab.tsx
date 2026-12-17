@@ -478,18 +478,18 @@ function LockedPanel({ analysis }: { analysis: CaseAnalysis }) {
         <CardHeader>
           <CardTitle id="lock-h" className="flex items-center gap-2 text-danger">
             <Lock className="size-5" aria-hidden="true" />
-            {dnb ? 'DO_NOT_BORROW: khoá đề xuất tín dụng' : 'Chỉ tư vấn phi tín dụng'}
+            {dnb ? 'Chưa nên vay lúc này' : 'Tư vấn không cần vay'}
           </CardTitle>
           <CardDescription>{analysis.decisionReason}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <p className="flex flex-wrap items-center gap-2">
-            <Badge variant="danger">0 đề xuất tín dụng</Badge>
-            Không có bảng xếp hạng. Mọi sản phẩm vay đều bị khoá nên không có phương án để so sánh.
+            <Badge variant="warning">Không gợi ý vay</Badge>
+            Không có bảng so sánh vì lúc này vay thêm chưa giúp được khách. Dưới đây là những việc RM có thể cùng khách làm.
           </p>
           {dnb ? (
             <p className="flex flex-wrap items-center gap-1 text-fg-muted">
-              Chỉ báo P08: chênh lệch biên lãi gộp - chi phí vận hành{' '}
+              Lãi gộp so với chi phí vận hành{' '}
               <Figure fact={analysis.facts.get(analysis.p08.factId)}>{formatPct(analysis.p08.marginGap, 1)}</Figure>; chi phí vận hành một tháng{' '}
               <Figure fact={analysis.facts.get(analysis.p08.factId)}>{formatVnd(analysis.p08.opexMonthly)}</Figure>.
             </p>

@@ -108,7 +108,7 @@ export function ApprovalTab() {
   const check = useMemo(() => useCaseStore.getState().checkRelease(caseId), [record, consent, caseId]) // eslint-disable-line react-hooks/exhaustive-deps
   const reasons: string[] = [...(check.ok ? [] : check.reasons)]
   if (containsBlockedPhrase(text) && !reasons.some((r) => r.includes('(chặn từ ngữ)'))) reasons.push(`Bản nháp đang soạn chứa cụm từ bị chặn: ${blocked.join(', ')} (chặn từ ngữ).`)
-  if (creditMention) reasons.push('Hồ sơ DO_NOT_BORROW: bản nháp không được nhắc tới sản phẩm tín dụng nào.')
+  if (creditMention) reasons.push('Khách này chưa nên vay lúc này: bản nháp không nhắc tới sản phẩm vay nào.')
   const canRelease = reasons.length === 0 && text === (record.draftText ?? '') && !readOnly && permissions.canRelease
 
   const reachedIdx = Math.max(-1, ...record.history.map((h) => LIFECYCLE_ORDER.indexOf(h.state)))
@@ -183,7 +183,7 @@ export function ApprovalTab() {
 
       {locked ? (
         <p className="rounded-md border border-danger bg-danger-soft px-3 py-2 text-sm text-danger">
-          Hồ sơ {analysis.decision}: hệ thống không cho phát hành bất kỳ đề xuất tín dụng nào. Chỉ có thể gửi tư vấn phi tín dụng vì chính sách P08 khoá 100% sản phẩm vay khi chi phí vận hành vượt biên lãi gộp.
+          Lúc này vay thêm chưa giúp được khách, nên bản gửi chỉ gồm tư vấn cải thiện lãi và dòng tiền, không kèm sản phẩm vay (quy tắc P08 khi chi phí vượt biên lãi gộp).
         </p>
       ) : null}
 
@@ -260,7 +260,7 @@ export function ApprovalTab() {
       </section>
 
       <section aria-labelledby="flags-h" className="space-y-3">
-        <SectionTitle hint="Xác nhận từng cờ rủi ro trước khi gửi">
+        <SectionTitle hint="Đánh dấu từng điểm đã đọc trước khi gửi khách">
           <span id="flags-h">Cờ rủi ro bắt buộc</span>
         </SectionTitle>
         <Card variant="raised">

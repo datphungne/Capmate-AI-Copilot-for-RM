@@ -30,18 +30,18 @@ function NavLinkItem({ navKey, collapsed, count, onNavigate }: { navKey: NavKey;
       aria-current={active ? 'page' : undefined}
       aria-label={collapsed ? (count ? `${label}, ${count} mục` : label) : undefined}
       className={cn(
-        'group relative flex h-9 items-center gap-3 rounded-input text-sm font-medium transition-colors duration-150',
+        'group relative flex h-10 items-center gap-3 rounded-input text-sm font-medium transition-colors duration-150 ease-out',
         collapsed ? 'justify-center px-0' : 'px-3',
-        active ? 'bg-accent-soft text-accent-soft-fg' : 'text-fg-muted hover:bg-surface-sunken hover:text-fg',
+        active ? 'bg-accent-soft font-semibold text-accent-soft-fg' : 'text-fg-muted hover:bg-surface-sunken hover:text-fg',
       )}
     >
-      <Icon aria-hidden className="size-4 shrink-0" />
+      <Icon aria-hidden className={cn('size-[18px] shrink-0', active ? 'text-accent' : 'text-fg-subtle group-hover:text-fg-muted')} />
       {collapsed ? null : <span className="min-w-0 flex-1 truncate">{label}</span>}
       {count ? (
         collapsed ? (
           <span aria-hidden className="absolute right-1.5 top-1.5 size-2 rounded-full bg-accent" />
         ) : (
-          <span className="rounded-badge bg-surface-sunken px-1.5 font-mono text-2xs font-semibold tabular-nums text-fg-muted group-aria-[current=page]:bg-elevated">
+          <span className="min-w-5 rounded-full bg-surface-sunken px-1.5 text-center text-xs font-semibold tabular-nums text-fg-muted group-aria-[current=page]:bg-surface-raised group-aria-[current=page]:text-accent-soft-fg">
             {count}
           </span>
         )
@@ -70,17 +70,16 @@ export function Sidebar({ collapsed, onNavigate, withToggle = false }: SidebarPr
   const roleCard = (
     <div
       className={cn(
-        'rounded-card border border-border-subtle bg-elevated',
-        collapsed ? 'flex size-9 items-center justify-center font-mono text-2xs font-semibold text-accent-soft-fg' : 'px-3 py-2.5',
+        'rounded-input bg-surface-sunken',
+        collapsed ? 'flex size-10 items-center justify-center text-xs font-semibold text-fg-muted' : 'px-3 py-2',
       )}
     >
       {collapsed ? (
         <span aria-hidden>{cfg.shortLabel.slice(0, 2).toUpperCase()}</span>
       ) : (
         <>
-          <p className="text-2xs font-semibold uppercase tracking-wider text-fg-subtle">Vai trò</p>
           <p className="truncate text-sm font-semibold text-fg">{cfg.label}</p>
-          <p className="truncate text-xs text-fg-muted">{profile?.branch ?? ''}</p>
+          <p className="truncate text-xs text-fg-subtle">{profile?.branch ?? ''}</p>
         </>
       )}
     </div>
@@ -88,13 +87,13 @@ export function Sidebar({ collapsed, onNavigate, withToggle = false }: SidebarPr
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
-      <div className={cn('flex h-14 shrink-0 items-center', collapsed ? 'justify-center' : 'px-4')}>
+      <div className={cn('flex h-16 shrink-0 items-center', collapsed ? 'justify-center' : 'px-5')}>
         <Link to="/app" onClick={onNavigate} aria-label="CapMate, về tổng quan" className="rounded-input">
           <Brand mark={collapsed} />
         </Link>
       </div>
 
-      <div className={cn('shrink-0 pb-3', collapsed ? 'flex justify-center' : 'px-3')}>
+      <div className={cn('shrink-0 pb-4', collapsed ? 'flex justify-center' : 'px-3')}>
         {collapsed ? (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -111,13 +110,13 @@ export function Sidebar({ collapsed, onNavigate, withToggle = false }: SidebarPr
         )}
       </div>
 
-      <nav aria-label="Điều hướng chính" className={cn('min-h-0 flex-1 space-y-4 overflow-y-auto pb-3', collapsed ? 'px-2' : 'px-3')}>
+      <nav aria-label="Điều hướng chính" className={cn('min-h-0 flex-1 space-y-6 overflow-y-auto pb-4', collapsed ? 'px-2' : 'px-3')}>
         {groups.map((g) => (
           <div key={g.label} className="space-y-1">
             {collapsed ? (
               <div aria-hidden className="mx-2 h-px bg-border-subtle" />
             ) : (
-              <p className="px-3 pb-1 text-2xs font-semibold uppercase tracking-wider text-fg-subtle">{g.label}</p>
+              <p className="px-3 pb-1 text-xs font-medium text-fg-subtle">{g.label}</p>
             )}
             {g.keys.map((k) => (
               <NavLinkItem key={k} navKey={k} collapsed={collapsed} count={counts[k]} onNavigate={onNavigate} />
@@ -137,13 +136,12 @@ export function Sidebar({ collapsed, onNavigate, withToggle = false }: SidebarPr
                 aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
                 aria-keyshortcuts="Control+B Meta+B"
                 className={cn(
-                  'flex h-9 w-full items-center gap-3 rounded-input text-sm font-medium text-fg-muted transition-colors duration-150 hover:bg-surface-sunken hover:text-fg',
+                  'flex h-10 w-full items-center gap-3 rounded-input text-sm font-medium text-fg-muted transition-colors duration-150 ease-out hover:bg-surface-sunken hover:text-fg',
                   collapsed ? 'justify-center' : 'px-3',
                 )}
               >
-                {collapsed ? <PanelLeftOpen aria-hidden className="size-4" /> : <PanelLeftClose aria-hidden className="size-4" />}
+                {collapsed ? <PanelLeftOpen aria-hidden className="size-[18px] text-fg-subtle" /> : <PanelLeftClose aria-hidden className="size-[18px] text-fg-subtle" />}
                 {collapsed ? null : <span className="flex-1 truncate text-left">Thu gọn</span>}
-                {collapsed ? null : <span className="font-mono text-2xs text-fg-subtle">Ctrl B</span>}
               </button>
             </TooltipTrigger>
             <TooltipContent side="right">{collapsed ? 'Mở rộng' : 'Thu gọn'} (Ctrl/⌘ + B)</TooltipContent>

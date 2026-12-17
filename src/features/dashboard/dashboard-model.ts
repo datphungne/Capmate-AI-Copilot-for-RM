@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { businessToken } from '@/data/cases'
-import type { Portfolio, Sme } from '@/data/types'
+import { rmBookIds } from '@/data/book'
+import type { IndustryCode, Portfolio, Sme } from '@/data/types'
 import { quickTriage } from '@/engine/analyze'
+import { mateSuggestions } from '@/features/advice/mate-suggestions'
 import type { PriorityCode } from '@/engine/types'
 import { usePortfolio } from '@/hooks/usePortfolio'
 
@@ -14,12 +16,28 @@ export interface ScanRow {
   need: number
   firstNegWeek: number | null
   criticalDate: string | null
+  route: 'ADVISORY' | 'NON_CREDIT_ONLY'
+  /** P08 hard DO_NOT_BORROW lock */
+  doNotBorrow: boolean
+  industry: string
+  industryCode: IndustryCode
+  /** B[0..26], VND */
+  balances: readonly number[]
+  /** safety buffer S, VND */
+  buffer: number
+  minB: number
+  scope: 'market' | 'vpbank'
+  hkd: boolean
+  /** unutilised existing credit limit, VND */
+  freeLimit: number
+  /** first Mate talking point when the client needs no loan (or should not borrow) */
+  tip: string | null
 }
 
 const cache = new WeakMap<Portfolio, readonly ScanRow[]>()
 
 function toRow(sme: Sme): ScanRow {
-  const { forecast, triage } = quickTriage(sme)
+  const { forecast, triage, p08 } = quickTriage(sme)
   return {
     id: sme.id,
     token: businessToken(sme.id),
@@ -28,6 +46,17 @@ function toRow(sme: Sme): ScanRow {
     need: forecast.N,
     firstNegWeek: forecast.firstNegWeek,
     criticalDate: forecast.criticalDate,
+    route: triage.route,
+    doNotBorrow: p08.triggered,
+    industry: sme.in,
+    industryCode: sme.ic,
+    balances: forecast.B,
+    buffer: forecast.S,
+    minB: forecast.minB,
+    scope: sme.sc === 'v' ? 'vpbank' : 'market',
+    hkd: sme.hkd === 1,
+    freeLimit: sme.limf * 1000,
+    tip: forecast.N <= 0 || p08.triggered || triage.route === 'NON_CREDIT_ONLY' ? (mateSuggestions({ sme, forecast, p08 }, 1)[0]?.title ?? null) : null,
   }
 }
 
@@ -42,7 +71,7 @@ export function scanPortfolio(p: Portfolio): readonly ScanRow[] {
 export type DashboardScan =
   | { status: 'loading' }
   | { status: 'error'; message: string; retry: () => void }
-  | { status: 'ready'; rows: readonly ScanRow[]; asof: string }
+  | { status: 'ready'; rows: readonly ScanRow[]; book: ReadonlySet<string>; asof: string }
 
 /** Loads the portfolio and runs the 06:00 triage over it, yielding to the browser so the skeleton paints first. */
 export function useDashboardScan(): DashboardScan {
@@ -62,6 +91,6 @@ export function useDashboardScan(): DashboardScan {
   }, [data])
 
   if (state.status === 'error') return { status: 'error', message: state.message, retry }
-  if (data && rows) return { status: 'ready', rows, asof: data.asof }
+  if (data && rows) return { status: 'ready', rows, book: rmBookIds(data.smes), asof: data.asof }
   return { status: 'loading' }
 }

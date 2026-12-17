@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { loadPortfolio, resetPortfolioCache } from '../data/loader'
 import type { Portfolio } from '../data/types'
+import { bookConsentPlan } from '../data/book'
+import { useConsentStore } from '../store/consentStore'
 
 export type PortfolioState =
   | { status: 'loading' }
@@ -15,7 +17,12 @@ export function usePortfolio(): PortfolioState & { retry: () => void } {
   useEffect(() => {
     let alive = true
     loadPortfolio().then(
-      (data) => alive && setState({ status: 'ready', data }),
+      (data) => {
+        if (!alive) return
+        const plan = bookConsentPlan(data.smes)
+        useConsentStore.getState().seedBook(plan.granted, plan.revoked)
+        setState({ status: 'ready', data })
+      },
       (e: unknown) => alive && setState({ status: 'error', message: e instanceof Error ? e.message : 'Lỗi không xác định' }),
     )
     return () => {

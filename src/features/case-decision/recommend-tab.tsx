@@ -131,11 +131,11 @@ export function RecommendTab() {
       </section>
 
       <section aria-labelledby="nine-h" className="space-y-3">
-        <SectionTitle hint="Chẩn đoán, phương án, nguồn trả nợ, điều kiện và bước tiếp theo">
+        <SectionTitle hint="Tình hình, phương án, nguồn trả, điều kiện và bước tiếp theo">
           <span id="nine-h">Tư vấn 9 phần</span>
         </SectionTitle>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Part n={1} title="Chẩn đoán">
+          <Part n={1} title="Tình hình">
             <p>{a.decisionReason}</p>
             <p>
               Số dư thấp nhất <Figure fact={a.facts.get(f.factIds.minB)}>{formatVnd(f.minB)}</Figure> ở tuần {f.minWeek}; chế độ <strong>{a.regime.labelVi}</strong>.
@@ -159,7 +159,7 @@ export function RecommendTab() {
           <Part n={3} title="Phương án đề xuất">
             {locked ? (
               <p>
-                <Badge variant="danger">0 đề xuất tín dụng</Badge> Hồ sơ bị khoá ({a.decision}). Xem đòn bẩy phi tín dụng ở phần Bước tiếp theo.
+                <Badge variant="warning">Không gợi ý vay</Badge> Lúc này vay thêm chưa giúp được khách. Xem những việc cùng khách cải thiện ở phần Bước tiếp theo.
               </p>
             ) : creditPlans.length > 0 ? (
               <>
@@ -244,7 +244,7 @@ export function RecommendTab() {
             <ol className="list-inside list-decimal space-y-1">
               {locked ? levers.map((l) => <li key={l.id}>{l.title}: {l.description}</li>) : null}
               {!locked && a.docs.missing.length > 0 ? <li>Yêu cầu khách hàng bổ sung giấy tờ còn thiếu để nâng điểm E.</li> : null}
-              {!locked && creditPlans.length > 0 ? <li>RM rà soát bản nháp và hoàn tất cổng duyệt RM trước khi gửi khách hàng.</li> : null}
+              {!locked && creditPlans.length > 0 ? <li>RM đọc lại bản nháp và chốt trước khi gửi khách.</li> : null}
               <li>Thẩm định tín dụng của VPBank quyết định độc lập sau khi nhận hồ sơ.</li>
             </ol>
           </Part>

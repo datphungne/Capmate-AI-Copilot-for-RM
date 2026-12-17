@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Activity, ArrowRight, EyeOff, FileCheck2, Lock, PenLine, Radar, ShieldCheck } from 'lucide-react'
-import { AdvisoryNotice } from '@/components/shared'
+import { Activity, EyeOff, FileCheck2, Lock, PenLine, Radar, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui'
 import { BlurFade, NumberTicker } from '@/components/ui/magic'
 import { BrandLogo } from './brand-logo'
@@ -9,11 +8,9 @@ import { BrandLogo } from './brand-logo'
 export function SectionHead({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) {
   return (
     <BlurFade inView className="max-w-2xl">
-      <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-        {eyebrow}
-      </p>
+      <p className="text-sm font-semibold text-fg-subtle">{eyebrow}</p>
       <h2 className="mt-2 text-3xl font-display text-fg sm:text-4xl">{title}</h2>
-      {text ? <p className="mt-3 text-base text-fg-muted">{text}</p> : null}
+      {text ? <p className="mt-3 text-base leading-relaxed text-fg-muted">{text}</p> : null}
     </BlurFade>
   )
 }
@@ -22,41 +19,40 @@ export function SectionHead({ eyebrow, title, text }: { eyebrow: string; title: 
 const STEPS = [
   {
     icon: Radar,
-    title: 'Phát hiện',
-    text: 'Mỗi sáng 06:00 CapMate quét toàn bộ hồ sơ, tìm doanh nghiệp sắp hụt tiền và xếp P1, P2, P3 theo độ gấp.',
-    detail: 'Hàng đợi có ngày tới hạn và khoản cần bù',
+    title: 'Báo sớm',
+    text: 'Mỗi sáng CapMate rà toàn bộ hồ sơ, tìm doanh nghiệp sắp thiếu tiền và xếp theo mức gấp.',
+    detail: 'Hàng đợi ghi rõ ngày đến hạn và số tiền cần chuẩn bị',
   },
   {
     icon: Activity,
-    title: 'Chẩn đoán',
-    text: 'Dự báo 26 tuần cho thấy tuần cạn tiền, khoảng cần bù và số ngày còn lại. Mỗi phương án đi qua 10 điều kiện.',
-    detail: 'What-If chạy lại trong dưới 1 giây',
+    title: 'Cho thấy rõ',
+    text: 'Biểu đồ 26 tuần chỉ ra tuần cạn tiền và số ngày còn lại. Mỗi phương án được kiểm tra qua 10 điều kiện.',
+    detail: 'Thử một tình huống mới trong chưa đầy 1 giây',
   },
   {
     icon: PenLine,
-    title: 'Khuyến nghị và RM duyệt',
-    text: 'Bản nháp trích dẫn số liệu có nguồn. RM sửa, ký, rồi khách mới thấy khuyến nghị trên cổng khách hàng.',
-    detail: 'Chỉ là tư vấn, quyết định tín dụng vẫn do thẩm định',
+    title: 'Cán bộ xem rồi mới gửi',
+    text: 'Bản nháp có nguồn cho từng con số. Cán bộ quan hệ khách hàng sửa và ký, sau đó bạn mới thấy khuyến nghị.',
+    detail: 'Đây là tư vấn, quyết định cho vay do bộ phận thẩm định',
   },
 ] as const
 
 export function Workflow() {
   return (
-    <ol className="mt-10 grid gap-4 md:grid-cols-3">
+    <ol className="mt-10 grid gap-4 md:grid-cols-3 md:gap-6">
       {STEPS.map((s, i) => (
         <li key={s.title}>
-          <BlurFade inView delay={i * 0.06} className="h-full">
-            <div className="relative h-full rounded-card border border-border bg-panel p-5">
+          <BlurFade inView delay={i * 0.05} className="h-full">
+            <div className="h-full rounded-card border border-border-subtle bg-surface-raised p-5 sm:p-6">
               <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-input bg-accent-soft text-accent-soft-fg">
+                <span className="grid size-10 place-items-center rounded-input bg-surface-sunken text-fg">
                   <s.icon className="size-5" aria-hidden />
                 </span>
-                <span className="font-mono text-xs font-semibold text-fg-subtle">Bước {i + 1}/3</span>
+                <span className="text-sm font-medium text-fg-subtle">Bước {i + 1}</span>
               </div>
-              <h3 className="mt-4 text-lg font-semibold text-fg">{s.title}</h3>
-              <p className="mt-2 text-sm text-fg-muted">{s.text}</p>
-              <p className="mt-4 border-t border-border pt-3 text-xs font-medium text-fg">{s.detail}</p>
-              {i < STEPS.length - 1 ? <ArrowRight className="absolute -right-3.5 top-1/2 z-10 hidden size-5 -translate-y-1/2 rounded-full bg-canvas text-fg-subtle md:block" aria-hidden /> : null}
+              <h3 className="mt-4 text-lg font-semibold tracking-tight text-fg">{s.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-fg-muted">{s.text}</p>
+              <p className="mt-4 border-t border-border-subtle pt-3 text-sm text-fg">{s.detail}</p>
             </div>
           </BlurFade>
         </li>
@@ -68,44 +64,44 @@ export function Workflow() {
 /* ------------------------------ metrics + safety ------------------------------ */
 function Metric({ value, suffix, label, note }: { value: ReactNode; suffix?: string; label: string; note: string }) {
   return (
-    <div className="rounded-card border border-border bg-elevated p-4">
-      <p className="font-mono text-3xl font-semibold tabular-nums text-fg">
+    <div className="rounded-card border border-border-subtle bg-surface-raised p-4 sm:p-5">
+      <p className="font-mono text-2xl font-semibold tabular-nums text-fg sm:text-3xl">
         {value}
-        {suffix ? <span className="text-fg-muted">{suffix}</span> : null}
+        {suffix ? <span className="text-fg-subtle">{suffix}</span> : null}
       </p>
-      <p className="mt-1 text-sm font-medium text-fg">{label}</p>
-      <p className="mt-0.5 text-xs text-fg-subtle">{note}</p>
+      <p className="mt-1 text-[15px] font-medium leading-snug text-fg">{label}</p>
+      <p className="mt-1 text-xs leading-relaxed text-fg-muted">{note}</p>
     </div>
   )
 }
 
 const SAFETY = [
-  { icon: ShieldCheck, title: 'Chỉ là tư vấn', text: 'Mọi màn hình tư vấn đều ghi rõ đây không phải quyết định phê duyệt tín dụng.' },
-  { icon: EyeOff, title: 'Ẩn danh tính khách hàng', text: 'Khách hàng chỉ hiện bằng mã như BIZ_7F3A. Không có tên, mã số thuế hay số tài khoản.' },
-  { icon: Lock, title: 'Thu hồi là dừng ngay', text: 'Khi khách rút đồng ý, các phân tích dùng dữ liệu đó dừng và hồ sơ ghi lại sự kiện.' },
-  { icon: FileCheck2, title: 'Nhật ký không sửa được', text: 'Mỗi thao tác của RM được ghi nối chuỗi băm để Quản trị rủi ro kiểm lại.' },
+  { icon: ShieldCheck, title: 'Chỉ là tư vấn', text: 'Mọi màn hình tư vấn đều ghi rõ đây không phải quyết định duyệt vay.' },
+  { icon: EyeOff, title: 'Giấu danh tính doanh nghiệp', text: 'Doanh nghiệp chỉ hiện bằng mã như BIZ_7F3A. Không có tên, mã số thuế hay số tài khoản.' },
+  { icon: Lock, title: 'Thu hồi là dừng ngay', text: 'Khi bạn rút đồng ý, các phân tích dùng dữ liệu đó dừng lại và được ghi vào hồ sơ.' },
+  { icon: FileCheck2, title: 'Mọi thao tác đều có dấu vết', text: 'Việc cán bộ làm trên hồ sơ được ghi lại, không sửa được, để bộ phận kiểm soát xem lại.' },
 ] as const
 
 export function MetricsAndSafety() {
   return (
-    <div className="mt-10 grid gap-6 lg:grid-cols-12">
-      <BlurFade inView className="lg:col-span-7">
-        <div className="grid grid-cols-2 gap-3">
-          <Metric value={<NumberTicker value={1350} />} label="hồ sơ quét lúc 06:00" note="1.000 thị trường, 350 khách VPBank" />
-          <Metric value={<NumberTicker value={50} />} suffix="/50" label="khớp dòng tiền" note="Đối chiếu 35.100 dòng theo tuần" />
-          <Metric value={<NumberTicker value={684} />} suffix="/684" label="cờ điều kiện khớp" note="Kết quả 10 điều kiện trên mọi phương án" />
-          <Metric value="< 1" suffix=" giây" label="chạy lại What-If" note="Tính tại chỗ, không gọi mô hình ngôn ngữ" />
+    <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:gap-10">
+      <BlurFade inView className="lg:col-span-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          <Metric value={<NumberTicker value={1350} />} label="hồ sơ được rà mỗi sáng" note="1.000 hồ sơ thị trường, 350 khách của ngân hàng" />
+          <Metric value={<NumberTicker value={50} />} suffix="/50" label="dự báo khớp kiểm tra độc lập" note="Đối chiếu 35.100 dòng số liệu theo tuần" />
+          <Metric value={<NumberTicker value={684} />} suffix="/684" label="kết quả kiểm điều kiện khớp" note="Trên mọi sản phẩm vay trong danh mục" />
+          <Metric value="< 1" suffix=" giây" label="để thử lại một tình huống" note="Tính ngay trên máy, không dùng mô hình ngôn ngữ" />
         </div>
       </BlurFade>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-6 lg:grid-cols-1 lg:gap-4">
         {SAFETY.map((s, i) => (
           <li key={s.title}>
-            <BlurFade inView delay={i * 0.05}>
-              <div className="flex gap-3 rounded-card border border-border bg-panel p-3.5">
-                <s.icon className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden />
+            <BlurFade inView delay={i * 0.04} className="h-full">
+              <div className="flex h-full gap-3 rounded-card border border-border-subtle bg-surface-raised p-4">
+                <s.icon className="mt-0.5 size-5 shrink-0 text-fg-muted" aria-hidden />
                 <div>
-                  <h3 className="text-sm font-semibold text-fg">{s.title}</h3>
-                  <p className="mt-0.5 text-sm text-fg-muted">{s.text}</p>
+                  <h3 className="text-[15px] font-semibold text-fg">{s.title}</h3>
+                  <p className="mt-0.5 text-sm leading-relaxed text-fg-muted">{s.text}</p>
                 </div>
               </div>
             </BlurFade>
@@ -120,12 +116,12 @@ export function MetricsAndSafety() {
 export function CtaBand() {
   return (
     <BlurFade inView>
-      <div className="flex flex-col items-start justify-between gap-6 rounded-overlay border border-border bg-accent-soft p-6 sm:p-10 md:flex-row md:items-center">
+      <div className="flex flex-col items-start justify-between gap-6 rounded-overlay border border-border-subtle bg-surface-raised p-6 sm:p-10 md:flex-row md:items-center">
         <div className="max-w-xl">
-          <h2 className="text-2xl font-display text-accent-soft-fg sm:text-3xl">Xem một hồ sơ từ lúc phát hiện đến lúc RM ký.</h2>
-          <p className="mt-2 text-sm text-accent-soft-fg/90">Chọn một trong 5 vai trò demo và vào thẳng, không cần đăng ký.</p>
+          <h2 className="text-2xl font-display text-fg sm:text-3xl">Xem một hồ sơ từ lúc báo sớm đến lúc cán bộ ký.</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-fg-muted">Chọn một trong 5 vai trò demo và vào thẳng, không cần đăng ký.</p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           <Button asChild size="lg">
             <Link to="/login">Dùng thử demo</Link>
           </Button>
@@ -160,7 +156,7 @@ const FOOTER_COLS: readonly { title: string; links: readonly { label: string; to
     title: 'Tài nguyên',
     links: [
       { label: 'Danh mục 25 sản phẩm', to: '/login?next=/app/products' },
-      { label: 'Hàng đợi 06:00', to: '/login?next=/app/queue' },
+      { label: 'Hàng đợi hôm nay', to: '/login?next=/app/queue' },
       { label: 'Đăng ký tài khoản', to: '/register' },
       { label: 'Quên mật khẩu', to: '/forgot-password' },
     ],
@@ -169,27 +165,26 @@ const FOOTER_COLS: readonly { title: string; links: readonly { label: string; to
 
 export function LandingFooter() {
   return (
-    <footer className="border-t border-border bg-panel">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+    <footer className="border-t border-border-subtle bg-surface-raised">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
             <BrandLogo />
-            <p className="mt-3 max-w-sm text-sm text-fg-muted">Trợ lý dòng tiền cho RM doanh nghiệp SME: chẩn đoán khoảng hụt trước, rồi mới nói đến tài trợ.</p>
-            <AdvisoryNotice compact className="mt-4 max-w-sm" />
+            <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-fg-muted">Báo sớm khi doanh nghiệp nhỏ sắp thiếu tiền, rồi mới gợi ý cách xoay xở.</p>
           </div>
           <nav aria-label="Chân trang" className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
             {FOOTER_COLS.map((col) => (
               <div key={col.title}>
                 <h2 className="text-sm font-semibold text-fg">{col.title}</h2>
-                <ul className="mt-3 space-y-2">
+                <ul className="mt-2 sm:mt-3 sm:space-y-2">
                   {col.links.map((l) => (
                     <li key={l.label}>
                       {l.hash ? (
-                        <a href={l.to} className="text-sm text-fg-muted transition-colors hover:text-fg">
+                        <a href={l.to} className="inline-flex min-h-11 items-center text-[15px] text-fg-muted transition-colors hover:text-fg sm:min-h-0">
                           {l.label}
                         </a>
                       ) : (
-                        <Link to={l.to} className="text-sm text-fg-muted transition-colors hover:text-fg">
+                        <Link to={l.to} className="inline-flex min-h-11 items-center text-[15px] text-fg-muted transition-colors hover:text-fg sm:min-h-0">
                           {l.label}
                         </Link>
                       )}
@@ -200,7 +195,7 @@ export function LandingFooter() {
             ))}
           </nav>
         </div>
-        <p className="mt-10 border-t border-border pt-5 text-xs text-fg-subtle">Dữ liệu tổng hợp mô phỏng ngày 03/12/2026. Mọi khách hàng hiển thị bằng mã đã ẩn danh.</p>
+        <p className="mt-10 border-t border-border-subtle pt-5 text-xs text-fg-subtle">Dữ liệu mô phỏng ngày 03/12/2026. Doanh nghiệp chỉ hiện bằng mã đã ẩn danh.</p>
       </div>
     </footer>
   )

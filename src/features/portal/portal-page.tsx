@@ -20,16 +20,16 @@ const DEFAULT_BIZ = 'SME0001'
 
 const NAV = [
   { to: '', label: 'Tổng quan', Icon: Home, end: true },
-  { to: '/consent', label: 'Đồng ý', Icon: ShieldCheck, end: false },
-  { to: '/upload', label: 'Tải tài liệu', Icon: FileUp, end: false },
+  { to: '/consent', label: 'Quyền chia sẻ', Icon: ShieldCheck, end: false },
+  { to: '/upload', label: 'Giấy tờ', Icon: FileUp, end: false },
   { to: '/hkd', label: 'Hộ kinh doanh', Icon: Store, end: false },
 ] as const
 
 function BusinessSwitcher({ profiles, current, onSelect }: { profiles: readonly PortalProfile[]; current: string; onSelect: (id: string) => void }) {
   return (
-    <fieldset className="space-y-2">
-      <legend className="text-base font-semibold">Chọn hồ sơ doanh nghiệp</legend>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+    <fieldset className="min-w-0 space-y-2">
+      <legend className="text-base font-semibold">Chọn hồ sơ để xem trước</legend>
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         {profiles.map((p) => {
           const selected = p.id === current
           return (
@@ -39,12 +39,12 @@ function BusinessSwitcher({ profiles, current, onSelect }: { profiles: readonly 
               aria-pressed={selected}
               onClick={() => onSelect(p.id)}
               className={cn(
-                'min-h-14 rounded-lg border px-3 py-2 text-left transition-colors duration-150',
-                selected ? 'border-secondary bg-secondary-soft text-secondary-soft-fg' : 'border-border-strong bg-surface-raised text-fg hover:bg-surface-sunken',
+                'min-h-14 min-w-44 shrink-0 rounded-lg border px-3 py-2 text-left transition-colors duration-150 sm:min-w-0 sm:flex-1',
+                selected ? 'border-accent-line bg-accent-soft text-accent-soft-fg' : 'border-border-default bg-surface-raised text-fg hover:bg-surface-sunken',
               )}
             >
               <span className="block font-mono text-base font-semibold">{p.token}</span>
-              <span className="block text-sm text-fg-muted">{p.caption}</span>
+              <span className={cn('block text-sm', selected ? 'text-accent-soft-fg' : 'text-fg-muted')}>{p.caption}</span>
             </button>
           )
         })}
@@ -57,7 +57,7 @@ function PortalNav({ showHkd }: { showHkd: boolean }) {
   const { search } = useLocation()
   return (
     <nav aria-label="Các mục của cổng khách hàng" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="flex min-w-max gap-1 rounded-lg bg-surface-sunken p-1">
+      <ul className="flex min-w-max gap-1 rounded-card bg-surface-sunken p-1">
         {NAV.filter((n) => showHkd || n.to !== '/hkd').map(({ to, label, Icon, end }) => (
           <li key={label}>
             <NavLink
@@ -65,7 +65,7 @@ function PortalNav({ showHkd }: { showHkd: boolean }) {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-md px-4 text-base font-semibold transition-colors duration-150',
+                  'inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-input px-4 text-[15px] font-semibold transition-colors duration-150',
                   isActive ? 'bg-surface-raised text-fg shadow-sm' : 'text-fg-muted hover:text-fg',
                 )
               }
@@ -105,11 +105,12 @@ export function PortalPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 text-base leading-relaxed">
+    <div className="mx-auto w-full max-w-3xl space-y-6 text-base leading-relaxed">
       <PageHeader
         eyebrow="Cổng khách hàng"
-        title="Xin chào, đây là hồ sơ của bạn"
-        description={ownId ? `Hồ sơ ${profiles[0]?.token ?? ""}: xem dòng tiền, quản lý đồng ý và gửi tài liệu cho RM.` : "Xem trước cổng khách hàng: dòng tiền, đồng ý dữ liệu và tài liệu. Chọn một hồ sơ bên dưới."}
+        title="Xin chào, đây là tình hình của bạn"
+        description={ownId ? `Hồ sơ ${profiles[0]?.token ?? ''}: xem tiền của bạn, chọn dữ liệu được chia sẻ và gửi giấy tờ cho RM.` : 'Xem trước cổng khách hàng. Chọn một hồ sơ bên dưới.'}
+        className="pb-5"
       />
 
       {portfolio.status === 'loading' ? <PortalSkeleton /> : null}

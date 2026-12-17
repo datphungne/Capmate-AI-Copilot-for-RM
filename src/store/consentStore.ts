@@ -79,6 +79,8 @@ interface ConsentState {
   revoke: (caseId: string, scope?: ConsentScope) => void
   /** gate used by every data query (H1) */
   canQuery: (caseId: string) => boolean
+  /** seed the RM book's baseline consent; never overwrites a record that already exists */
+  seedBook: (granted: readonly string[], revoked: readonly string[]) => void
 }
 
 function nowIct(): string {
@@ -135,6 +137,14 @@ export const useConsentStore = create<ConsentState>()(
     })
   },
   canQuery: (caseId) => isConsentActive(getState().byCase[caseId]),
+  seedBook: (granted, revoked) => {
+    const cur = getState().byCase
+    const add: Record<string, ConsentRecord> = {}
+    for (const id of granted) if (!cur[id]) add[id] = active(id, 1, SEED_AT)
+    for (const id of revoked)
+      if (!cur[id]) add[id] = { caseId: id, scopes: { bank_statements: 'REVOKED', e_invoices: 'REVOKED', cic: 'REVOKED' }, version: 2, updatedAt: '2026-12-02T16:40:00+07:00' }
+    if (Object.keys(add).length > 0) set({ byCase: { ...cur, ...add } })
+  },
     }),
     {
       name: storageKey('consent'),

@@ -51,7 +51,7 @@ export function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Tài khoản của ${profile.name}`}
-        className="flex h-8 items-center gap-2 rounded-input pl-0.5 pr-1 transition-colors hover:bg-surface-sunken md:pr-2"
+        className="flex h-10 items-center gap-2 rounded-input pl-1 pr-1 transition-colors duration-150 ease-out hover:bg-surface-sunken md:pr-2"
       >
         <Avatar size="sm">
           <AvatarFallback>{initialsOf(profile.name)}</AvatarFallback>

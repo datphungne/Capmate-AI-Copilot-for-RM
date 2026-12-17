@@ -29,7 +29,7 @@ function ChartTip({ active, payload }: TipProps) {
   if (!active || !p) return null
   return (
     <div className="rounded-md border border-border bg-surface-raised px-3 py-2 text-xs shadow-lg">
-      <p className="font-semibold">{p.k === 0 ? 'B(0) · số dư mở' : `Tuần ${p.k} · ${weekLabel(p.k)}`}</p>
+      <p className="font-semibold">{p.k === 0 ? 'Hôm nay · số dư hiện có' : `Tuần ${p.k} · ${weekLabel(p.k)}`}</p>
       <p className={cn('font-figure tabular-nums', p.B < 0 && 'text-danger')}>{vndFull(p.B)}</p>
     </div>
   )
@@ -83,7 +83,7 @@ export function ForecastTab() {
             </div>
           }
         >
-          Số dư B(k) 26 tuần
+          Số dư tiền 26 tuần
         </SectionTitle>
         <p className="text-sm text-fg-muted">{summary}</p>
 
@@ -97,7 +97,7 @@ export function ForecastTab() {
                 type="number"
                 domain={[0, 26]}
                 ticks={TICKS}
-                tickFormatter={(k: number) => (k === 0 ? 'B(0)' : `W${k}`)}
+                tickFormatter={(k: number) => (k === 0 ? 'Nay' : `T${k}`)}
                 tick={{ fill: 'var(--fg-muted)', fontSize: 11 }}
                 stroke="var(--border-strong)"
               />
@@ -133,7 +133,7 @@ export function ForecastTab() {
         </div>
 
         <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-fg-muted" aria-label="Chú giải">
-          <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 bg-accent align-middle" />B(k)</li>
+          <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 bg-accent align-middle" />Số dư</li>
           <li><span aria-hidden className="mr-1.5 inline-block size-3 rounded-xs bg-danger/40 align-middle" />Vùng âm</li>
           <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 border-t-2 border-dashed border-info align-middle" />Đệm S</li>
           <li><span aria-hidden className="mr-1.5 inline-block h-3 w-0.5 bg-warning align-middle" />Ngày tới hạn</li>
@@ -149,7 +149,7 @@ export function ForecastTab() {
                   <TableHead>Thời gian</TableHead>
                   <TableHead className="text-right">Dòng vào (VND)</TableHead>
                   <TableHead className="text-right">Dòng ra (VND)</TableHead>
-                  <TableHead className="text-right">B(k) (VND)</TableHead>
+                  <TableHead className="text-right">Số dư (VND)</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -174,7 +174,7 @@ export function ForecastTab() {
                 ))}
               </TableBody>
             </Table>
-            <p className="px-3 py-2 text-xs text-fg-muted">Dòng vào và dòng ra là đầu vào Tier A của B(k); công thức B(k) trên chip từng tuần. Hàng viền đậm là ranh giới W1–13 và W14–26.</p>
+            <p className="px-3 py-2 text-xs text-fg-muted">Tiền vào và tiền ra lấy từ dữ liệu đã xác minh. Bấm ƒ để xem cách tính từng tuần. Hàng viền đậm ngăn quý tới và quý sau.</p>
           </div>
         ) : null}
       </Card>
@@ -189,7 +189,7 @@ export function ForecastTab() {
           <p className="flex items-center gap-1.5 text-lg font-semibold"><span className="font-figure tabular-nums">{f.negWeeksMedium}</span> <FactChip fact={negMed} /></p>
         </Card></BlurFade>
         <BlurFade delay={0.08} className="h-full"><Card className="h-full space-y-1 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Đáy min B(k), tuần {f.minWeek}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Lúc tiền thấp nhất · tuần {f.minWeek}</p>
           <Money fact={facts.get(f.factIds.minB)} className="text-sm font-semibold" />
         </Card></BlurFade>
         <BlurFade delay={0.12} className="h-full"><Card className="h-full space-y-1 p-4">
@@ -200,7 +200,7 @@ export function ForecastTab() {
 
       <Card aria-labelledby="fc-p05" className="space-y-3 p-5">
         <SectionTitle id="fc-p05">Độ nhạy đệm P05: 7 / 14 / 21 ngày</SectionTitle>
-        <p className="text-sm text-fg-muted">S = max(ngày/30 × OpEx_tháng; 30.000.000) làm tròn 1.000; N = max(0, S − min B). Đây là mô phỏng độ nhạy, không phải dự báo mới.</p>
+        <p className="text-sm text-fg-muted">Giữ dự phòng càng nhiều ngày chi phí thì số cần thu xếp càng lớn. Đây là thử độ nhạy, không phải dự báo mới.</p>
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>

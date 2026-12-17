@@ -83,7 +83,7 @@ export function AppShell() {
       <div data-density={density} className="min-h-dvh bg-surface text-fg">
         <aside
           aria-label="Thanh bên"
-          className={`fixed inset-y-0 left-0 z-40 hidden border-r border-border-subtle lg:block ${collapsed ? 'w-[68px]' : 'w-[264px]'}`}
+          className={`fixed inset-y-0 left-0 z-40 hidden border-r border-border-subtle lg:block ${collapsed ? 'w-[72px]' : 'w-[248px]'}`}
         >
           <Sidebar collapsed={collapsed} withToggle />
         </aside>
@@ -96,14 +96,14 @@ export function AppShell() {
           </SheetContent>
         </Sheet>
 
-        <div className={collapsed ? 'lg:pl-[68px]' : 'lg:pl-[264px]'}>
+        <div className={collapsed ? 'lg:pl-[72px]' : 'lg:pl-[248px]'}>
           <Topbar />
-          <main id="main" data-shell-main tabIndex={-1} className="mx-auto w-full max-w-[1440px] px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
+          <main id="main" data-shell-main tabIndex={-1} className="mx-auto w-full max-w-[1320px] px-4 py-6 outline-none sm:px-6 sm:py-8 lg:px-10 lg:py-10">
             <motion.div
               key={pageKey}
               initial={{ opacity: reduce ? 1 : 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: reduce ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: reduce ? 0 : 0.15, ease: 'easeOut' }}
             >
               <Outlet />
             </motion.div>

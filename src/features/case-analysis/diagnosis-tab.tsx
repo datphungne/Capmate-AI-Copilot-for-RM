@@ -13,9 +13,9 @@ import {
   TableRow,
   toast,
 } from '@/components/ui'
-import { BlurFade, BorderBeam, NumberTicker } from '@/components/ui/magic'
+import { BorderBeam } from '@/components/ui/magic'
 import { CASES, businessToken, isDemoCase, type ClarifyingQuestion } from '@/data/cases'
-import { fmtDate, weekLabel } from '@/engine/dates'
+import { fmtDate } from '@/engine/dates'
 import { factId } from '@/engine/facts'
 import type { Fact, FactSource } from '@/engine/types'
 import { pct, vndFull } from '@/engine/text'
@@ -25,6 +25,9 @@ import { usePermissions } from '@/hooks/usePermissions'
 import { cn } from '@/lib/utils'
 import { newTraceId, useAuditStore } from '@/store/auditStore'
 import { CASE_STATE_LABELS, useCaseStore } from '@/store/caseStore'
+import { DeadlineRing } from '@/components/viz/deadline-ring'
+import { MateSuggestionsCard } from '@/features/advice/mate-suggestions-card'
+import { MarginBars, NeedBridge, NeedVsOpex, ShortWeeks } from './diagnosis-visuals'
 import { ConsentHalted, DECISION_LABEL, Money, SectionTitle, localFact, useAnalysisView } from './shared'
 
 const COL_LABEL: Readonly<Record<string, string>> = {
@@ -42,9 +45,9 @@ const TIER_VARIANT: Record<FactSource, 'tier-a' | 'tier-b' | 'tier-c'> = {
 }
 
 /** Card with a light 3D tilt on hover/focus. Transform only; flat under reduced motion. */
-function Tilt({ children, className }: { children: ReactNode; className?: string }) {
+function Tilt({ children, className, span }: { children: ReactNode; className?: string; span?: string }) {
   return (
-    <div className="[perspective:1100px]">
+    <div className={cn('[perspective:1100px]', span)}>
       <div
         className={cn(
           'relative h-full overflow-hidden rounded-xl border border-border-subtle bg-surface-raised p-5 shadow-md [transform-style:preserve-3d]',
@@ -67,23 +70,6 @@ function DepthLabel({ icon, children }: { icon: ReactNode; children: ReactNode }
       </span>
       {children}
     </div>
-  )
-}
-
-function KpiCard({ label, value, fact, sub, delay, tone }: { label: string; value: number; fact: Fact | undefined; sub?: ReactNode; delay: number; tone?: 'danger' }) {
-  return (
-    <BlurFade delay={delay}>
-      <Card className="h-full space-y-1.5 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">{label}</p>
-        <p className={cn('break-all text-lg font-semibold leading-snug', tone === 'danger' && value > 0 && 'text-danger', value < 0 && 'text-danger')}>
-          <NumberTicker value={value} format={vndFull} className="tabular-nums" />
-        </p>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs text-fg-muted">
-          <FactChip fact={fact} />
-          {sub}
-        </div>
-      </Card>
-    </BlurFade>
   )
 }
 
@@ -296,8 +282,8 @@ function CapacityMap() {
 
 function HygieneLocks({ caseId }: { caseId: string }) {
   const locks = [
-    { id: 'H-OWN', title: 'Rút vốn chủ sở hữu bị loại', body: 'owner_withdrawal không được tính vào dòng tiền vào hoạt động, tránh làm đẹp B(k).' },
-    { id: 'H-USD', title: 'USD tách khỏi B(k) VND', body: 'Giao dịch ngoại tệ được cô lập; B(k) chỉ chạy trên VND để không lẫn tỷ giá.' },
+    { id: 'H-OWN', title: 'Rút vốn chủ sở hữu bị loại', body: 'Tiền chủ rút ra không tính là tiền vào từ kinh doanh, tránh làm đẹp số dư.' },
+    { id: 'H-USD', title: 'Tách USD khỏi số dư VND', body: 'Giao dịch ngoại tệ được tách riêng; số dư chỉ tính bằng VND để không lẫn tỷ giá.' },
     { id: 'H-AR', title: 'Không đếm trùng công nợ', body: 'Công nợ mở không được cộng lên expected_weekly_inflow_vnd; bao thanh toán chuyển hướng dòng thu, đơn hàng chỉ tài trợ chi phí thực hiện.' },
   ]
   return (
@@ -322,60 +308,48 @@ function HygieneLocks({ caseId }: { caseId: string }) {
 }
 
 function P08Panel() {
-  const { analysis, caseId, sme } = useAnalysisView()
+  const { analysis, caseId } = useAnalysisView()
   const p = analysis.p08
   const f = analysis.forecast
-  const gmFact = localFact(caseId, 'GM', sme.gm, 'ratio', 'Biên lãi gộp GM', 'Tier A', 'gross_margin_ratio')
-  const oxrFact = localFact(caseId, 'OXR', sme.oxr, 'ratio', 'Tỷ lệ chi phí vận hành / doanh thu', 'Tier A', 'opex_ratio')
-  const opexFact = localFact(caseId, 'OPEX', p.opexMonthly, 'VND', 'Chi phí vận hành một tháng OpEx_tháng', 'Tier A', 'monthly_opex_vnd')
   const cond1 = p.marginGap < -0.005
   const cond2 = f.N > p.opexMonthly
-  const ppText = `${new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(p.marginGap * 100)} điểm %`
   return (
     <Card
       aria-labelledby="dx-p08"
-      className={cn('relative space-y-3 overflow-hidden p-5', p.triggered && 'border-2 border-danger bg-danger-soft/40')}
+      className={cn('relative space-y-3 overflow-hidden p-5', p.triggered && 'border-warning-line bg-warning-soft/40')}
     >
       <SectionTitle
         id="dx-p08"
         aside={
           p.triggered ? (
-            <Badge variant="danger"><Ban aria-hidden className="size-3" /> DO_NOT_BORROW</Badge>
+            <Badge variant="danger"><Ban aria-hidden className="size-3" /> Chưa nên vay lúc này</Badge>
           ) : (
-            <Badge variant="success"><CheckCircle2 aria-hidden className="size-3" /> P08 không khoá</Badge>
+            <Badge variant="success"><CheckCircle2 aria-hidden className="size-3" /> Vay được nếu cần</Badge>
           )
         }
       >
-        Kiểm tra P08: biên lãi và chi phí vận hành
+        Vay thêm có thật sự giúp khách?
       </SectionTitle>
-      <div className="grid gap-2 text-sm md:grid-cols-2">
-        <div className="space-y-1 rounded-lg border border-border-subtle bg-surface-raised p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Điều kiện 1: GM − OpEx &lt; −0,5 điểm %</p>
-          <p className="flex flex-wrap items-center gap-1.5">
-            GM <span className="font-figure tabular-nums">{pct(sme.gm, 2)}</span> <FactChip fact={gmFact} /> − OpEx <span className="font-figure tabular-nums">{pct(sme.oxr, 2)}</span> <FactChip fact={oxrFact} />
-          </p>
-          <p className="flex flex-wrap items-center gap-1.5 font-semibold">
-            = <span className={cn('font-figure tabular-nums', cond1 && 'text-danger')}>{ppText}</span> <FactChip fact={analysis.facts.get(p.factId)} />
-            <Badge variant={cond1 ? 'danger' : 'success'}>{cond1 ? 'Đạt điều kiện khoá' : 'Chưa đạt'}</Badge>
-          </p>
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="space-y-3 rounded-lg border border-border-subtle bg-surface-raised p-4">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-sm font-semibold">Bán hàng có đủ bù chi phí?</p>
+            <Badge variant={cond1 ? 'danger' : 'success'}>{cond1 ? 'Chưa đủ' : 'Đủ'}</Badge>
+          </div>
+          <MarginBars analysis={analysis} fact={analysis.facts.get(p.factId)} />
         </div>
-        <div className="space-y-1 rounded-lg border border-border-subtle bg-surface-raised p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Điều kiện 2: N &gt; OpEx_tháng</p>
-          <p className="flex flex-wrap items-center gap-1.5">
-            N <Money fact={analysis.facts.get(f.factIds.N)} />
-          </p>
-          <p className="flex flex-wrap items-center gap-1.5">
-            OpEx_tháng <Money fact={opexFact} />
-          </p>
-          <p>
-            <Badge variant={cond2 ? 'danger' : 'success'}>{cond2 ? 'N lớn hơn OpEx một tháng' : 'N không vượt OpEx một tháng'}</Badge>
-          </p>
+        <div className="space-y-3 rounded-lg border border-border-subtle bg-surface-raised p-4">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-sm font-semibold">Khoản cần vay có lớn hơn 1 tháng chi phí?</p>
+            <Badge variant={cond2 ? 'danger' : 'success'}>{cond2 ? 'Lớn hơn' : 'Không'}</Badge>
+          </div>
+          <NeedVsOpex need={f.N} opexMonthly={p.opexMonthly} needFact={analysis.facts.get(f.factIds.N)} />
         </div>
       </div>
       <p className="text-sm">
         {p.triggered
-          ? 'Cả hai điều kiện cùng đúng nên P08 khoá cứng DO_NOT_BORROW, kể cả khi có tài sản bảo đảm. Vay thêm chỉ che lỗ cấu trúc; chuyển sang 3 đòn bẩy phi tín dụng.'
-          : 'P08 khoá khi cả hai điều kiện cùng đúng. Hồ sơ này chưa đủ cả hai nên các phương án tín dụng vẫn được xếp hạng.'}{' '}
+          ? 'Cả hai câu đều chưa ổn, nên CapMate không gợi ý vay, kể cả khi khách có tài sản bảo đảm. Hãy dùng các gợi ý cải thiện lãi ở trên.'
+          : 'CapMate chỉ ngừng gợi ý vay khi cả hai câu đều chưa ổn. Khách này vẫn có thể cân nhắc các phương án vay phù hợp.'}{' '}
         <FactChip fact={analysis.facts.get(factId(caseId, 'P08', 'LOCK'))} />
       </p>
       {p.structuralAudit ? (
@@ -398,129 +372,64 @@ export function DiagnosisTab() {
 
   const gap = analysis.p08.marginGap
   const structural = analysis.p08.triggered || analysis.p08.structuralAudit
-  const critFact = f.criticalDate ? facts.get(factId(caseId, 'CRIT')) : undefined
-  const slackFact = facts.get(f.factIds.slack)
-  const minWFact = facts.get(factId(caseId, 'MINW'))
-  const negFact = facts.get(factId(caseId, 'NEGW'))
 
   return (
     <div className="space-y-6 pt-4">
 
-      <section aria-label="Chẩn đoán 3D" className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Tilt>
-          <DepthLabel icon={<Gauge className="size-4" />}>1 · Thanh khoản</DepthLabel>
-          <p className="text-sm text-fg-muted">Thiếu hụt thực tế F tách khỏi nhu cầu có đệm N.</p>
-          <dl className="mt-3 space-y-2 text-sm">
-            <div>
-              <dt className="text-xs text-fg-muted">F = max(0, −min B)</dt>
-              <dd><Money fact={facts.get(f.factIds.F)} className="text-base font-semibold" /></dd>
-            </div>
-            <div>
-              <dt className="text-xs text-fg-muted">S = đệm {analysis.deltas.bufferDays} ngày OpEx</dt>
-              <dd><Money fact={facts.get(f.factIds.S)} /></dd>
-            </div>
-            <div>
-              <dt className="text-xs text-fg-muted">N = max(0, S − min B)</dt>
-              <dd><Money fact={facts.get(f.factIds.N)} className="text-base font-semibold" /></dd>
-            </div>
-          </dl>
-          <p className="mt-3 flex flex-wrap items-center gap-1.5 text-sm">
-            Đáy ở tuần <span className="font-figure font-semibold tabular-nums">{f.minWeek}</span> ({weekLabel(f.minWeek)}) <FactChip fact={minWFact} />, <span className="font-figure font-semibold tabular-nums">{f.negWeeks}</span>/26 tuần âm <FactChip fact={negFact} />
-          </p>
+      <section aria-label="Hiểu tình hình" className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+        <Tilt span="lg:col-span-3">
+          <DepthLabel icon={<Gauge className="size-4" />}>1 · Cần bao nhiêu, lấy từ đâu</DepthLabel>
+          <NeedBridge analysis={analysis} />
         </Tilt>
 
-        <Tilt>
-          <DepthLabel icon={<Stethoscope className="size-4" />}>2 · Nguyên nhân gốc</DepthLabel>
-          <p className="text-sm">
+        <Tilt span="lg:col-span-2">
+          <DepthLabel icon={<Stethoscope className="size-4" />}>2 · Vì sao tiền căng</DepthLabel>
+          <div className="flex flex-wrap items-center gap-2">
+            {structural ? <Badge variant="warning">Chi phí cao hơn lãi</Badge> : f.N > 0 ? <Badge variant="info">Lệch thời điểm thu chi</Badge> : <Badge variant="success">Ổn định</Badge>}
+          </div>
+          <p className="mt-2 text-sm">
             {analysis.p08.triggered
-              ? 'Lỗ cấu trúc: biên lãi gộp thấp hơn chi phí vận hành nên tiền mặt chảy ra mỗi kỳ, không phải lệch pha thu chi.'
+              ? 'Bán hàng chưa đủ bù chi phí nên tiền hụt dần. Lúc này giúp khách tăng lãi sẽ có ích hơn là vay thêm.'
               : gap < -0.005
-                ? 'Biên lãi gộp thấp hơn chi phí vận hành nhưng nhu cầu vốn chưa vượt OpEx một tháng. Cần theo dõi biên trước khi vay.'
+                ? 'Chi phí đang nhỉnh hơn lãi gộp. Cần theo dõi biên lãi trước khi tính tới vay.'
                 : f.N > 0
-                  ? 'Lệch pha thời điểm: biên lãi đủ phủ chi phí vận hành, dòng tiền ra dồn trước dòng tiền vào.'
-                  : 'Dòng tiền giữ trên mức đệm trong 26 tuần, không có nguyên nhân thiếu hụt cần xử lý.'}
+                  ? 'Kinh doanh vẫn có lãi, nhưng tiền phải chi trước khi khách trả. Thiếu tiền dồn vào vài tuần.'
+                  : 'Tiền luôn trên mức an toàn, không có nguyên nhân thiếu hụt cần xử lý.'}
           </p>
-          <dl className="mt-3 space-y-2 text-sm">
-            <div>
-              <dt className="text-xs text-fg-muted">GM − OpEx</dt>
-              <dd className="flex flex-wrap items-center gap-1.5">
-                <span className={cn('font-figure text-base font-semibold tabular-nums', gap < -0.005 && 'text-danger')}>
-                  {new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(gap * 100)} điểm %
-                </span>
-                <FactChip fact={facts.get(analysis.p08.factId)} />
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-fg-muted">Tuần âm: 1–13 so với 14–26</dt>
-              <dd className="font-figure tabular-nums">{f.negWeeksNear} / {f.negWeeksMedium}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-fg-muted">Tuần âm đầu tiên</dt>
-              <dd className="flex flex-wrap items-center gap-1.5">
-                <span className="font-figure tabular-nums">{f.firstNegWeek === null ? 'Không có' : `Tuần ${f.firstNegWeek}`}</span>
-                {f.firstNegWeek === null ? null : <FactChip fact={facts.get(factId(caseId, 'FIRSTNEG'))} />}
-              </dd>
-            </div>
-          </dl>
-          {structural ? <Badge variant="danger" className="mt-3">Cấu trúc</Badge> : <Badge variant="info" className="mt-3">Thời điểm</Badge>}
+          <div className="mt-4">
+            <p className="mb-2 text-xs font-medium text-fg-muted">Tuần thiếu tiền</p>
+            <ShortWeeks analysis={analysis} />
+          </div>
         </Tilt>
 
-        <Tilt>
+        <Tilt span="lg:col-span-5">
           <BorderBeam size={120} duration={10} />
-          <DepthLabel icon={<ArrowRightLeft className="size-4" />}>3 · Hành động</DepthLabel>
-          <p className="flex flex-wrap items-center gap-2 text-base font-semibold">
-            {DECISION_LABEL[analysis.decision]} <FactChip fact={facts.get(factId(caseId, 'DECISION'))} />
-          </p>
-          <p className="mt-2 text-sm text-fg-muted">{analysis.decisionReason}</p>
-          <dl className="mt-3 space-y-2 text-sm">
-            <div>
-              <dt className="text-xs text-fg-muted">Trạng thái P08</dt>
-              <dd className="flex flex-wrap items-center gap-1.5">
-                <Badge variant={analysis.p08.triggered ? 'danger' : 'success'}>{analysis.p08.triggered ? 'DO_NOT_BORROW' : 'Không khoá'}</Badge>
-                <FactChip fact={facts.get(factId(caseId, 'P08', 'LOCK'))} />
-              </dd>
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="min-w-0">
+              <DepthLabel icon={<ArrowRightLeft className="size-4" />}>3 · Hướng xử lý</DepthLabel>
+              <p className="flex flex-wrap items-center gap-2 text-lg font-semibold">
+                {DECISION_LABEL[analysis.decision]} <FactChip fact={facts.get(factId(caseId, 'DECISION'))} />
+              </p>
+              <p className="mt-1 max-w-3xl text-sm text-fg-muted">
+                {analysis.p08.triggered
+                  ? 'Chi phí đang cao hơn lãi gộp, vay thêm chưa giải quyết được gốc. Cùng khách cải thiện giá bán, chi phí và thu nợ trước, rồi hẹn xem lại.'
+                  : analysis.decisionReason}
+              </p>
             </div>
-            <div>
-              <dt className="text-xs text-fg-muted">Nhu cầu vốn N</dt>
-              <dd><Money fact={facts.get(f.factIds.N)} /></dd>
-            </div>
-          </dl>
+            {f.criticalDate && f.slackDays !== null ? (
+              <div className="flex shrink-0 items-center gap-3 rounded-lg bg-surface-sunken px-4 py-3">
+                <DeadlineRing days={f.slackDays} size={56} />
+                <div className="text-sm">
+                  <p className="text-fg-muted">Hạn trả gần nhất</p>
+                  <p className="font-mono font-semibold tabular-nums">{fmtDate(f.criticalDate)}</p>
+                </div>
+              </div>
+            ) : null}
+          </div>
         </Tilt>
       </section>
 
-      <section aria-label="Chỉ số chính" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <KpiCard delay={0} label="Số dư mở B(0)" value={facts.get(f.factIds.B0) ? Number(facts.get(f.factIds.B0)?.value) : 0} fact={facts.get(f.factIds.B0)} />
-        <KpiCard
-          delay={0.04}
-          label="Đáy min B(k)"
-          value={f.minB}
-          fact={facts.get(f.factIds.minB)}
-          sub={<span>tuần {f.minWeek} · {weekLabel(f.minWeek)}</span>}
-        />
-        <KpiCard delay={0.08} label="Đệm S" value={f.S} fact={facts.get(f.factIds.S)} sub={<span>{analysis.deltas.bufferDays} ngày OpEx</span>} />
-        <KpiCard delay={0.12} label="Nhu cầu N" value={f.N} fact={facts.get(f.factIds.N)} tone="danger" sub={<span>N − F = {vndFull(f.bufferGap)}</span>} />
-        <BlurFade delay={0.16}>
-          <Card className="h-full space-y-1.5 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Ngày thanh toán tới hạn</p>
-            {f.criticalDate && f.slackDays !== null ? (
-              <>
-                <p className="text-lg font-semibold leading-snug">
-                  <span className="font-figure tabular-nums">{fmtDate(f.criticalDate)}</span>
-                </p>
-                <div className="flex flex-wrap items-center gap-1.5 text-xs text-fg-muted">
-                  <FactChip fact={critFact} />
-                  <span className="font-figure tabular-nums">còn</span>
-                  <NumberTicker value={f.slackDays} duration={0.6} className="font-semibold tabular-nums text-fg" />
-                  <span>ngày</span>
-                  <FactChip fact={slackFact} />
-                </div>
-              </>
-            ) : (
-              <p className="text-sm text-fg-muted">Không có khoản phải trả quan trọng trong 26 tuần, slack không xác định.</p>
-            )}
-          </Card>
-        </BlurFade>
-      </section>
+      <MateSuggestionsCard analysis={analysis} />
 
       <P08Panel />
       <CapacityMap />

@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
-import { ShieldOff } from 'lucide-react'
+import { Handshake, ShieldOff } from 'lucide-react'
 import { FactChip } from '@/components/shared'
 import { Card } from '@/components/ui'
 import { registerCaseFacts } from '@/data/cases'
@@ -68,28 +68,30 @@ export function SectionTitle({ id, children, aside }: { id: string; children: Re
 }
 
 export const DECISION_LABEL: Readonly<Record<Decision, string>> = {
-  NO_ACTION: 'Không cần hành động (N = 0)',
+  NO_ACTION: 'Dòng tiền ổn, chăm sóc thêm',
   BUFFER_ONLY: 'Chỉ cần bổ sung đệm',
   BORROW: 'Có phương án vay phù hợp',
-  NON_CREDIT: 'Giải pháp phi tín dụng',
+  NON_CREDIT: 'Tư vấn không cần vay',
   COMBINED: 'Phương án kết hợp',
-  DO_NOT_BORROW: 'DO_NOT_BORROW (khoá P08)',
-  CONDITIONAL: 'CONDITIONAL (chờ bằng chứng)',
+  DO_NOT_BORROW: 'Chưa nên vay lúc này',
+  CONDITIONAL: 'Cần thêm giấy tờ',
   NO_FEASIBLE_PLAN: 'Không có phương án khả thi',
   INSUFFICIENT_DATA: 'Thiếu dữ liệu',
 }
 
 /** Shown instead of any number when consent is revoked (trigger T08, fail closed). */
 export function ConsentHalted({ caseId }: { caseId: string }) {
+  const revoked = useConsentStore((s) => Object.values(s.byCase[caseId]?.scopes ?? {}).includes('REVOKED'))
   return (
-    <Card role="alert" className="flex flex-col items-start gap-3 border-danger p-6">
-      <span className="flex size-12 items-center justify-center rounded-full bg-danger-soft text-danger">
-        <ShieldOff aria-hidden className="size-6" />
+    <Card role="status" className="flex flex-col items-start gap-3 p-6">
+      <span className="flex size-12 items-center justify-center rounded-full bg-info-soft text-info">
+        {revoked ? <ShieldOff aria-hidden className="size-6" /> : <Handshake aria-hidden className="size-6" />}
       </span>
-      <h2 className="text-xl font-semibold">Phân tích đã dừng do đồng ý dữ liệu bị thu hồi</h2>
+      <h2 className="text-xl font-semibold">{revoked ? 'Khách đã tạm tắt chia sẻ dữ liệu' : 'Mời khách chia sẻ dữ liệu để Mate cùng tư vấn'}</h2>
       <p className="max-w-2xl text-sm text-fg-muted">
-        Hồ sơ {caseId} có ít nhất một phạm vi đồng ý (sao kê, hoá đơn điện tử, CIC) ở trạng thái đã thu hồi. Theo quy tắc đồng ý dữ liệu và trigger T08, công cụ ngừng truy vấn dữ liệu, không hiển thị
-        số liệu dự báo hay What-If, và bản nháp chưa phát hành bị vô hiệu. Khi khách hàng cấp lại đủ 3 phạm vi, hệ thống chạy lại phân tích từ snapshot mới.
+        {revoked
+          ? 'Mate tôn trọng lựa chọn của khách nên tạm dừng phân tích và huỷ bản nháp chưa gửi. Khi khách bật lại đủ sao kê, hoá đơn điện tử và CIC, Mate sẽ phân tích lại từ dữ liệu mới.'
+          : 'Khách chưa đồng ý chia sẻ sao kê, hoá đơn điện tử và CIC, nên Mate chưa xem số liệu nào. Gửi lời mời qua cổng khách hàng; khách bật đủ 3 mục là bạn có ngay bức tranh dòng tiền để tư vấn.'}
       </p>
     </Card>
   )

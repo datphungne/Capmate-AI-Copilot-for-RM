@@ -2,11 +2,10 @@ import { ArrowLeft } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { AdvisoryNotice } from '@/components/shared'
-import { Badge, Button, EmptyState, ErrorState, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui'
-import { businessToken, isDemoCase, CASES } from '@/data/cases'
+import { Button, EmptyState, ErrorState, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui'
 import { analyzeCase, whatIf } from '@/engine/analyze'
 import { usePortfolio } from '@/hooks/usePortfolio'
-import { CASE_STATE_LABELS, useCaseStore } from '@/store/caseStore'
+import { useCaseStore } from '@/store/caseStore'
 import { useConsentStore } from '@/store/consentStore'
 import { useWhatIfStore } from '@/store/whatIfStore'
 import { DiagnosisTab } from '@/features/case-analysis/diagnosis-tab'
@@ -16,14 +15,15 @@ import { EvaluateTab } from '@/features/case-decision/evaluate-tab'
 import { RecommendTab } from '@/features/case-decision/recommend-tab'
 import { ApprovalTab } from '@/features/case-decision/approval-tab'
 import { CaseContext, type CaseContextValue } from './case-context'
+import { CaseHero } from './case-hero'
 
 const TABS = [
-  { id: 'diagnosis', label: 'Chẩn đoán 3D' },
-  { id: 'forecast', label: 'Dự báo 26 tuần' },
-  { id: 'what-if', label: 'What-If' },
-  { id: 'evaluate', label: 'Đánh giá phương án' },
-  { id: 'recommend', label: 'Khuyến nghị & Circular 39' },
-  { id: 'approval', label: 'Cổng duyệt RM' },
+  { id: 'diagnosis', label: 'Hiểu tình hình' },
+  { id: 'forecast', label: 'Dòng tiền 26 tuần' },
+  { id: 'what-if', label: 'Thử tình huống' },
+  { id: 'evaluate', label: 'So sánh phương án' },
+  { id: 'recommend', label: 'Tư vấn & hồ sơ' },
+  { id: 'approval', label: 'Chốt & gửi khách' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
@@ -65,8 +65,11 @@ export function CaseWorkspace() {
   const tab: TabId = isTab(tabParam) ? tabParam : 'diagnosis'
   const portfolio = usePortfolio()
   const deltas = useWhatIfStore((s) => s.byCase[caseId])
-  const record = useCaseStore((s) => s.get(caseId))
+  // select the stored record only: `get` builds a fresh default for unseen cases, which would re-render forever
+  const stored = useCaseStore((s) => s.byCase[caseId])
+  const record = useMemo(() => stored ?? useCaseStore.getState().get(caseId), [stored, caseId])
   const consentActive = useConsentStore((s) => s.canQuery(caseId))
+  const consentRevoked = useConsentStore((s) => Object.values(s.byCase[caseId]?.scopes ?? {}).includes('REVOKED'))
 
   const sme = portfolio.status === 'ready' ? portfolio.data.smes.find((s) => s.id === caseId) : undefined
   const products = portfolio.status === 'ready' ? portfolio.data.prods : undefined
@@ -97,7 +100,6 @@ export function CaseWorkspace() {
     analysis,
     simulated: analysis !== baseline,
   }
-  const demo = isDemoCase(caseId) ? CASES[caseId] : null
 
   return (
     <CaseContext.Provider value={ctx}>
@@ -107,30 +109,22 @@ export function CaseWorkspace() {
             <ArrowLeft aria-hidden className="size-4" /> {back.label}
           </Link>
         </Button>
-        <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <Badge variant={sme.sc === 'v' ? 'secondary' : 'outline'}>
-                {sme.sc === 'v' ? 'Phạm vi VPBank' : 'Phạm vi thị trường'}
-              </Badge>
-              <Badge variant={analysis.triage.priority === 'P1' ? 'p1' : analysis.triage.priority === 'P2' ? 'p2' : 'p3'}>
-                {analysis.triage.priority}
-              </Badge>
-              <Badge variant="neutral">{CASE_STATE_LABELS[record.state]}</Badge>
-              {!consentActive && <Badge variant="danger">Đã thu hồi đồng ý</Badge>}
-            </div>
-            <h1 className="font-display text-4xl leading-tight md:text-5xl">
-              {businessToken(caseId)} <span className="text-fg-muted">· {caseId}</span>
-            </h1>
-            <p className="text-fg-muted">{demo ? demo.segment : `${sme.in} · ${sme.yr} năm hoạt động`}</p>
-          </div>
-          <AdvisoryNotice compact className="lg:max-w-sm" />
-        </header>
+        <CaseHero
+          analysis={analysis}
+          state={record.state}
+          consentActive={consentActive}
+          consentRevoked={consentRevoked}
+          simulated={analysis !== baseline}
+        />
+        <AdvisoryNotice compact />
 
         <Tabs value={tab} onValueChange={(v) => setParams((p) => { p.set('tab', v); return p }, { replace: true })}>
-          <TabsList className="w-full justify-start overflow-x-auto">
-            {TABS.map((t) => (
-              <TabsTrigger key={t.id} value={t.id}>
+          <TabsList className="sticky top-16 z-20 w-full justify-start overflow-x-auto border border-border-subtle bg-surface-raised/95 shadow-sm backdrop-blur">
+            {TABS.map((t, i) => (
+              <TabsTrigger key={t.id} value={t.id} className="group gap-2">
+                <span aria-hidden className="grid size-5 place-items-center rounded-full bg-surface-sunken font-mono text-2xs text-fg-muted group-data-[state=active]:bg-accent group-data-[state=active]:text-accent-fg">
+                  {i + 1}
+                </span>
                 {t.label}
               </TabsTrigger>
             ))}

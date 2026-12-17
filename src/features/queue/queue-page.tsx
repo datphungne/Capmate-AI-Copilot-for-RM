@@ -32,12 +32,14 @@ import { addDaysIso, pipelineIndex, queueSourceNote } from '@/features/pipeline/
 import { usePermissions } from '@/hooks/usePermissions'
 import { usePortfolio } from '@/hooks/usePortfolio'
 import { formatDate } from '@/lib/format'
+import { rmBookIds } from '@/data/book'
 import { cn } from '@/lib/utils'
 import { newTraceId, useAuditStore } from '@/store/auditStore'
 import { useCaseStore } from '@/store/caseStore'
 import { usePrefsStore, type QueuePreset } from '@/store/prefsStore'
 import {
   INITIAL_FILTERS,
+  filtersFromParams,
   TRIGGER_CODES,
   applyFilters,
   isDefaultFilters,
@@ -82,6 +84,7 @@ function fromPreset(p: QueuePreset): QueueFilters {
     segment: pick<SegmentFilter>(f.segment, ['all', 'hkd', 'sme'], 'all'),
     triggers,
     nonCreditOnly: f.nonCreditOnly === true,
+    book: 'mine',
     sort: pick<SortKey>(f.sort, ['priority', 'slack', 'need', 'firstNeg'], 'priority'),
   }
 }
@@ -214,7 +217,7 @@ function QueueLoaded({ data }: { data: Portfolio }) {
   const initial = useMemo(() => runScan(data.smes), [data])
   const [rescan, setRescan] = useState<{ source: Portfolio; result: ScanResult } | null>(null)
   const scan = rescan && rescan.source === data ? rescan.result : initial
-  const [filters, setFilters] = useState<QueueFilters>(INITIAL_FILTERS)
+  const [filters, setFilters] = useState<QueueFilters>(() => filtersFromParams(params))
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [quick, setQuick] = useState<QueueRow | null>(null)
@@ -223,7 +226,8 @@ function QueueLoaded({ data }: { data: Portfolio }) {
   const [presetToDelete, setPresetToDelete] = useState<QueuePreset | null>(null)
 
   const inPipeline = useMemo(() => pipelineIndex(byCase, intakes), [byCase, intakes])
-  const filtered = useMemo(() => applyFilters(scan.rows, filters), [scan, filters])
+  const book = useMemo(() => rmBookIds(data.smes), [data])
+  const filtered = useMemo(() => applyFilters(scan.rows, filters, book), [scan, filters, book])
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(page, pages - 1)
   const visible = useMemo(() => filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE), [filtered, safePage])
@@ -395,7 +399,7 @@ function QueueLoaded({ data }: { data: Portfolio }) {
           searchLabel="Tìm theo mã hồ sơ, token hoặc ngành"
           activeFilterCount={activeCount}
           onClearFilters={reset}
-          resultSummary={`${nf.format(filtered.length)} / ${nf.format(scan.rows.length)} hồ sơ${isDefaultFilters(filters) ? '' : ' (đang lọc)'}${selected.size > 0 ? `, đã chọn ${nf.format(selected.size)}` : ''}`}
+          resultSummary={`${nf.format(filtered.length)} / ${nf.format(filters.book === 'mine' ? book.size : scan.rows.length)} hồ sơ${isDefaultFilters(filters) ? '' : ' (đang lọc)'}${selected.size > 0 ? `, đã chọn ${nf.format(selected.size)}` : ''}`}
           filters={
             <>
               <Select value={filters.priority} onValueChange={(v) => patch({ priority: v as PriorityFilter })}>
@@ -434,6 +438,19 @@ function QueueLoaded({ data }: { data: Portfolio }) {
                   ))}
                 </SelectContent>
               </Select>
+              <div role="group" aria-label="Phạm vi danh sách" className="inline-flex rounded-input bg-surface-sunken p-0.5">
+                {(['mine', 'all'] as const).map((b) => (
+                  <button
+                    key={b}
+                    type="button"
+                    aria-pressed={filters.book === b}
+                    onClick={() => patch({ book: b })}
+                    className={cn('h-8 rounded-[6px] px-3 text-sm font-medium transition-colors', filters.book === b ? 'bg-surface-raised text-fg shadow-sm' : 'text-fg-muted hover:text-fg')}
+                  >
+                    {b === 'mine' ? `Khách của tôi · ${nf.format(book.size)}` : `Toàn ngân hàng · ${nf.format(scan.rows.length)}`}
+                  </button>
+                ))}
+              </div>
               <TriggerPicker value={filters.triggers} onChange={(v) => patch({ triggers: v })} />
               <Button variant={filters.nonCreditOnly ? 'primary' : 'outline'} size="sm" aria-pressed={filters.nonCreditOnly} onClick={() => patch({ nonCreditOnly: !filters.nonCreditOnly })}>
                 Chỉ phi tín dụng

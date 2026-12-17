@@ -52,13 +52,13 @@ export const PRIORITY_META: Readonly<Record<PriorityCode, Meta>> = {
 }
 
 export const DECISION_META: Readonly<Record<Decision, Meta>> = {
-  NO_ACTION: { label: 'Chưa cần hành động', tone: 'neutral', icon: CheckCircle2 },
-  BUFFER_ONLY: { label: 'Chỉ cần đệm an toàn', tone: 'info', icon: Layers },
+  NO_ACTION: { label: 'Dòng tiền ổn', tone: 'neutral', icon: CheckCircle2 },
+  BUFFER_ONLY: { label: 'Chỉ cần thêm dự phòng', tone: 'info', icon: Layers },
   BORROW: { label: 'Có thể cân nhắc vay', tone: 'success', icon: HandCoins },
-  NON_CREDIT: { label: 'Giải pháp ngoài tín dụng', tone: 'info', icon: Layers },
+  NON_CREDIT: { label: 'Tư vấn không cần vay', tone: 'info', icon: Layers },
   COMBINED: { label: 'Kết hợp nhiều nguồn', tone: 'success', icon: Layers },
-  DO_NOT_BORROW: { label: 'Không nên vay thêm', tone: 'danger', icon: Ban },
-  CONDITIONAL: { label: 'Có điều kiện', tone: 'warning', icon: TriangleAlert },
+  DO_NOT_BORROW: { label: 'Chưa nên vay lúc này', tone: 'warning', icon: Ban },
+  CONDITIONAL: { label: 'Cần thêm giấy tờ', tone: 'warning', icon: TriangleAlert },
   NO_FEASIBLE_PLAN: { label: 'Chưa có phương án phù hợp', tone: 'danger', icon: XCircle },
   INSUFFICIENT_DATA: { label: 'Thiếu dữ liệu', tone: 'warning', icon: CircleHelp },
 }

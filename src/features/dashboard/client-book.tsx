@@ -1,0 +1,159 @@
+import { ArrowRight, Sparkles } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
+import { StatusBadge } from '@/components/shared'
+import { CashTracker, CashTrackerLegend } from '@/components/viz/cash-tracker'
+import { SmeAvatar } from '@/components/viz/sme-avatar'
+import { formatVnd } from '@/lib/format'
+import { cn } from '@/lib/utils'
+import { CASE_STATE_LABELS, type CaseRecord } from '@/store/caseStore'
+import { isConsentActive, useConsentStore } from '@/store/consentStore'
+import type { ScanRow } from './dashboard-model'
+import { Panel } from './dashboard-sections'
+import { NEXT_TAB } from './labels'
+
+type BookFilter = 'all' | 'P1' | 'P2' | 'guard' | 'none'
+
+const FILTERS: readonly { id: BookFilter; label: string; test: (r: ScanRow) => boolean }[] = [
+  { id: 'all', label: 'Tất cả', test: () => true },
+  { id: 'P1', label: 'P1 · Khẩn', test: (r) => r.priority === 'P1' },
+  { id: 'P2', label: 'P2 · Theo dõi', test: (r) => r.priority === 'P2' && !r.doNotBorrow },
+  { id: 'guard', label: 'Tư vấn không cần vay', test: (r) => r.route === 'NON_CREDIT_ONLY' || r.doNotBorrow },
+  { id: 'none', label: 'Chưa cần vay', test: (r) => r.need <= 0 || r.priority === null },
+]
+
+function urgency(r: ScanRow): number {
+  const p = r.priority === 'P1' ? 0 : r.priority === 'P2' ? 1 : r.priority === 'P3' ? 2 : 3
+  return p * 1000 + (r.slackDays ?? 999)
+}
+
+function DeadlinePill({ days }: { days: number | null }) {
+  if (days === null) return <span className="text-xs text-fg-subtle">Không có hạn</span>
+  const tone = days <= 7 ? 'border-p1-line bg-p1-soft text-p1' : days <= 14 ? 'border-warning-line bg-warning-soft text-warning' : 'border-border-subtle bg-surface-sunken text-fg-muted'
+  return <span className={cn('inline-flex h-6 items-center rounded-full border px-2 font-mono text-xs font-semibold tabular-nums', tone)}>{days <= 0 ? 'Đến hạn' : `${days} ngày`}</span>
+}
+
+function guardLabel(r: ScanRow): string | null {
+  if (r.doNotBorrow) return 'Chưa nên vay'
+  if (r.route === 'NON_CREDIT_ONLY') return 'Tư vấn không vay'
+  if (r.hkd) return 'Hộ kinh doanh'
+  return null
+}
+
+interface ClientBookProps {
+  rows: readonly ScanRow[]
+  records: Readonly<Record<string, CaseRecord>>
+}
+
+/** The RM's own clients: one row each, cash health for 26 weeks at a glance, next step one click away. */
+export function ClientBook({ rows, records }: ClientBookProps) {
+  const [filter, setFilter] = useState<BookFilter>('all')
+  const consents = useConsentStore((s) => s.byCase)
+  const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.id, rows.filter(f.test).length])) as Record<BookFilter, number>, [rows])
+  const list = useMemo(() => {
+    const test = FILTERS.find((f) => f.id === filter)?.test ?? (() => true)
+    return rows.filter(test).sort((a, b) => urgency(a) - urgency(b))
+  }, [rows, filter])
+
+  return (
+    <Panel title="Danh mục khách hàng của bạn" description="Mỗi dải 26 ô là dòng tiền 26 tuần tới của một khách. Sắp theo mức độ gấp." className="scroll-mt-24" id="danh-muc">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-4 py-3">
+        <div role="tablist" aria-label="Lọc danh mục" className="flex flex-wrap gap-1.5">
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              role="tab"
+              type="button"
+              aria-selected={filter === f.id}
+              onClick={() => setFilter(f.id)}
+              className={cn(
+                'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150',
+                filter === f.id ? 'border-fg bg-fg text-canvas' : 'border-border-subtle bg-surface-raised text-fg-muted hover:border-border-strong hover:text-fg',
+              )}
+            >
+              {f.label}
+              <span className={cn('font-mono tabular-nums', filter === f.id ? 'text-canvas/70' : 'text-fg-subtle')}>{counts[f.id]}</span>
+            </button>
+          ))}
+        </div>
+        <CashTrackerLegend />
+      </div>
+      <div className="hidden grid-cols-[minmax(0,15rem)_minmax(0,1fr)_8rem_5.5rem_8.5rem] gap-4 border-b border-border-subtle bg-surface-sunken/60 px-4 py-2 text-2xs font-semibold uppercase tracking-wide text-fg-muted lg:grid">
+        <span>Khách hàng</span>
+        <span>Dòng tiền 26 tuần</span>
+        <span className="text-right">Cần vốn</span>
+        <span className="text-center">Hạn trả</span>
+        <span className="text-right">Bước tiếp</span>
+      </div>
+      {list.length === 0 ? (
+        <p className="px-4 py-8 text-center text-sm text-fg-muted">Không có khách nào trong nhóm này.</p>
+      ) : (
+        <ul className="divide-y divide-border-subtle">
+          {list.map((r) => {
+            const state = records[r.id]?.state
+            const next = NEXT_TAB[state ?? 'DETECTED']
+            const guard = guardLabel(r)
+            const consent = consents[r.id]
+            const shared = isConsentActive(consent)
+            const switchedOff = !shared && Object.values(consent?.scopes ?? {}).includes('REVOKED')
+            return (
+              <li key={r.id} className="group grid grid-cols-1 items-center gap-x-4 gap-y-3 px-4 py-3 transition-colors hover:bg-surface-sunken/50 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_8rem_5.5rem_8.5rem]">
+                <div className="flex min-w-0 items-center gap-3">
+                  <SmeAvatar industry={r.industryCode} hkd={r.hkd} />
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5">
+                      <Link to={`/app/cases/${r.id}`} className="font-mono text-sm font-semibold text-fg hover:text-accent">
+                        {r.token}
+                      </Link>
+                      {r.priority ? <StatusBadge kind="priority" value={r.priority} compact /> : null}
+                    </p>
+                    <p className="truncate text-xs text-fg-muted" title={r.industry}>
+                      {r.industry}
+                      {guard ? <span className="ml-1.5 rounded-badge bg-surface-sunken px-1 py-px text-2xs font-medium text-fg-muted">{guard}</span> : null}
+                    </p>
+                  </div>
+                </div>
+                {!shared ? (
+                  <p className="min-w-0 rounded-md border border-dashed border-border-default px-3 py-2 text-xs text-fg-muted">
+                    {switchedOff ? 'Khách đã tạm tắt chia sẻ dữ liệu' : 'Khách chưa chia sẻ dữ liệu, mời để xem dòng tiền'}
+                  </p>
+                ) : (
+                <div className="min-w-0">
+                  <CashTracker balances={r.balances} buffer={r.buffer} size="sm" />
+                  {r.tip ? (
+                    <p className="mt-1 flex items-center gap-1 truncate text-2xs font-medium text-accent" title={r.tip}>
+                      <Sparkles aria-hidden className="size-3 shrink-0" />
+                      Gợi ý: {r.tip}
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-2xs text-fg-subtle">
+                      {r.firstNegWeek ? `Thiếu tiền từ tuần ${r.firstNegWeek} · cần thêm tối đa ${formatVnd(-r.minB, { compact: true })}` : 'Đủ tiền trong 26 tuần'}
+                    </p>
+                  )}
+                </div>
+                )}
+                <p className="whitespace-nowrap font-mono text-sm font-semibold tabular-nums text-fg lg:text-right">
+                  <span className="mr-2 text-xs font-normal text-fg-muted lg:hidden">Cần vốn</span>
+                  {shared && r.need > 0 ? formatVnd(r.need, { compact: true }) : '—'}
+                </p>
+                <div className="lg:text-center">
+                  {shared ? <DeadlinePill days={r.slackDays} /> : null}
+                </div>
+                <div className="flex items-center gap-2 lg:justify-end">
+                  {state ? <span className="truncate text-2xs text-fg-muted lg:hidden">{CASE_STATE_LABELS[state]}</span> : null}
+                  <Link
+                    to={`/app/cases/${r.id}${shared && state ? `?tab=${next.tab}` : ''}`}
+                    className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-accent transition-colors hover:bg-accent-soft"
+                  >
+                    {!shared ? 'Mời chia sẻ' : state ? next.label : 'Xem hồ sơ'}
+                    <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Panel>
+  )
+}

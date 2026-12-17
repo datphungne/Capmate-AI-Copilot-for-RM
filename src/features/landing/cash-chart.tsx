@@ -13,7 +13,27 @@ interface CashChartProps {
 
 const W = 480
 
-/** 26-week B(k) area chart: trough marked, buffer S dashed, negative balance tinted as danger. */
+/** Plain-words legend for CashChart. Rendered as HTML so it wraps on narrow screens. */
+export function ChartLegend({ className }: { className?: string }) {
+  return (
+    <ul className={cn('flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-muted', className)} aria-label="Chú giải biểu đồ">
+      <li className="flex items-center gap-1.5">
+        <span className="h-0.5 w-4 rounded-full bg-accent" aria-hidden />
+        Số dư dự kiến
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span className="w-4 border-t-2 border-dashed border-warning" aria-hidden />
+        Mức an toàn
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span className="size-2.5 rounded-full border-2 border-danger bg-surface-raised" aria-hidden />
+        Điểm thấp nhất
+      </li>
+    </ul>
+  )
+}
+
+/** 26-week projected balance: lowest point marked, safety level dashed, negative balance tinted. */
 export function CashChart({ forecast, label, compact = false, className }: CashChartProps) {
   const uid = useId().replace(/:/g, '')
   const H = compact ? 112 : 196
@@ -22,7 +42,9 @@ export function CashChart({ forecast, label, compact = false, className }: CashC
   const padB = compact ? 6 : 22
   const { B, S, minB, minWeek } = forecast
   const hi = Math.max(...B, S)
-  const lo = Math.min(...B, 0)
+  // headroom under the lowest point so its label never sits on the line or the week ticks
+  const floor = Math.min(...B, 0)
+  const lo = compact ? floor : floor - (hi - floor) * 0.22
   const span = hi - lo || 1
   const x = (k: number) => padX + (k * (W - padX * 2)) / 26
   const y = (v: number) => padT + ((hi - v) / span) * (H - padT - padB)
@@ -33,13 +55,12 @@ export function CashChart({ forecast, label, compact = false, className }: CashC
   const tx = x(minWeek)
   const anchor = minWeek > 20 ? 'end' : minWeek < 6 ? 'start' : 'middle'
   const labelX = anchor === 'end' ? tx - 6 : anchor === 'start' ? tx + 6 : tx
-  const troughBelow = y(minB) < H - padB - 18
 
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label={`Dự báo tiền mặt 26 tuần của ${label}: thấp nhất ${vndShort(minB)} ở tuần ${minWeek}, đệm an toàn ${vndShort(S)}`}
+      aria-label={`Số dư dự kiến 26 tuần của ${label}: thấp nhất ${vndShort(minB)} ở tuần ${minWeek}, mức an toàn ${vndShort(S)}`}
       className={cn('block h-auto w-full overflow-visible', className)}
     >
       <defs>
@@ -55,8 +76,8 @@ export function CashChart({ forecast, label, compact = false, className }: CashC
       <line x1={padX} x2={W - padX} y1={y0} y2={y0} className="stroke-border-strong" strokeWidth="1" />
       <line x1={padX} x2={W - padX} y1={y(S)} y2={y(S)} className="stroke-warning" strokeWidth="1.25" strokeDasharray="4 4" />
       {!compact && (
-        <text x={W - padX} y={y(S) - 5} textAnchor="end" className="fill-warning text-[10px] font-semibold">
-          Đệm S {vndShort(S)}
+        <text x={W - padX} y={y(S) - 5} textAnchor="end" className="fill-warning text-[13px] font-semibold" stroke="var(--bg-elevated)" strokeWidth="4" paintOrder="stroke">
+          An toàn {vndShort(S)}
         </text>
       )}
       <path d={line} fill="none" className="stroke-accent" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
@@ -64,16 +85,19 @@ export function CashChart({ forecast, label, compact = false, className }: CashC
       {!compact && (
         <text
           x={labelX}
-          y={troughBelow ? y(minB) + 17 : y(minB) - 9}
+          y={y(minB) + 18}
           textAnchor={anchor}
-          className="fill-danger text-[10.5px] font-semibold"
+          className="fill-danger text-[13px] font-semibold"
+          stroke="var(--bg-elevated)"
+          strokeWidth="4"
+          paintOrder="stroke"
           style={{ fontVariantNumeric: 'tabular-nums' }}
         >
-          Thấp nhất {vndShort(minB)} · tuần {minWeek}
+          Thấp nhất: {vndShort(minB)}
         </text>
       )}
       {ticks.map((k) => (
-        <text key={k} x={x(k)} y={H - 5} textAnchor="middle" className="fill-fg-subtle text-[10px]" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <text key={k} x={x(k)} y={H - 5} textAnchor="middle" className="fill-fg-subtle text-[12px]" style={{ fontVariantNumeric: 'tabular-nums' }}>
           {k === 0 ? 'Nay' : `T${k}`}
         </text>
       ))}

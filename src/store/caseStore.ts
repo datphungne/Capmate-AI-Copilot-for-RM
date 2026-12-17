@@ -24,14 +24,14 @@ export type CaseState =
   | 'REVOKED'
 
 export const CASE_STATE_LABELS: Readonly<Record<CaseState, string>> = {
-  DETECTED: 'Đã phát hiện',
-  INVESTIGATING: 'Đang thu thập bằng chứng',
-  WAITING_FOR_CUSTOMER: 'Chờ khách hàng trả lời',
-  EVALUATING: 'Đang đánh giá',
-  PENDING_RM_REVIEW: 'Chờ RM rà soát',
-  APPROVED: 'RM đã ký duyệt nội dung',
+  DETECTED: 'Mới phát hiện',
+  INVESTIGATING: 'Đang tìm hiểu',
+  WAITING_FOR_CUSTOMER: 'Chờ khách gửi thêm',
+  EVALUATING: 'Đang so sánh phương án',
+  PENDING_RM_REVIEW: 'Tư vấn chờ RM gửi',
+  APPROVED: 'RM đã chốt tư vấn',
   RELEASED: 'Đã gửi khách hàng',
-  RETURNED: 'Trả lại để làm rõ',
+  RETURNED: 'Cần làm rõ thêm',
   CLOSED: 'Đã đóng',
   REVOKED: 'Đã dừng do thu hồi đồng ý',
 }

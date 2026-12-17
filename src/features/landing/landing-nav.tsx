@@ -34,15 +34,15 @@ export function LandingNav() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 border-b backdrop-blur-md transition-colors duration-200',
-        scrolled ? 'border-border bg-canvas/85' : 'border-transparent bg-canvas/60',
+        'sticky top-0 z-40 border-b backdrop-blur-sm transition-colors duration-200',
+        scrolled ? 'border-border-subtle bg-surface-raised/90' : 'border-transparent bg-surface-raised/70',
       )}
     >
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <BrandLogo />
         <nav aria-label="Điều hướng chính" className="ml-6 hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((l) => (
-            <a key={l.href} href={l.href} className="rounded-input px-3 py-1.5 text-sm font-medium text-fg-muted transition-colors duration-150 hover:bg-sunken hover:text-fg">
+            <a key={l.href} href={l.href} className="rounded-input px-3 py-2.5 text-sm font-medium text-fg-muted transition-colors duration-150 hover:bg-surface-sunken hover:text-fg">
               {l.label}
             </a>
           ))}
@@ -57,7 +57,7 @@ export function LandingNav() {
           </Button>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="outline" size="icon" className="md:hidden" aria-label="Mở menu">
+              <Button variant="outline" size="icon" className="size-11 md:hidden" aria-label="Mở menu">
                 <Menu aria-hidden />
               </Button>
             </SheetTrigger>
@@ -76,7 +76,7 @@ export function LandingNav() {
                         setOpen(false)
                         window.setTimeout(() => scrollToHash(l.href), 320)
                       }}
-                      className="rounded-input px-3 py-2.5 text-base font-medium text-fg hover:bg-sunken"
+                      className="rounded-input flex min-h-11 items-center px-3 py-2.5 text-base font-medium text-fg hover:bg-surface-sunken"
                     >
                       {l.label}
                     </a>
@@ -84,10 +84,10 @@ export function LandingNav() {
                 ))}
               </nav>
               <div className="mt-6 flex flex-col gap-2">
-                <Button asChild>
+                <Button asChild size="lg">
                   <Link to="/login">Dùng thử demo</Link>
                 </Button>
-                <Button asChild variant="outline">
+                <Button asChild variant="outline" size="lg">
                   <Link to="/login">Đăng nhập</Link>
                 </Button>
               </div>

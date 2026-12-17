@@ -148,7 +148,7 @@ function CompareTable({ base, sim, simulated }: { base: CaseAnalysis; sim: CaseA
         </TableHeader>
         <TableBody>
           {numRow('Nhu cầu vốn N', bf.factIds.N, sf.factIds.N, bf.N, sf.N)}
-          {numRow(`Đáy min B(k) (tuần ${bf.minWeek} → ${sf.minWeek})`, bf.factIds.minB, sf.factIds.minB, bf.minB, sf.minB)}
+          {numRow(`Lúc tiền thấp nhất (tuần ${bf.minWeek} → ${sf.minWeek})`, bf.factIds.minB, sf.factIds.minB, bf.minB, sf.minB)}
           {numRow('Đệm S', bf.factIds.S, sf.factIds.S, bf.S, sf.S)}
           <TableRow>
             <TableCell className="font-medium">Số tuần âm</TableCell>
@@ -217,7 +217,7 @@ function OverlayTip({ active, payload }: TipProps) {
   if (!active || !p) return null
   return (
     <div className="space-y-0.5 rounded-md border border-border bg-surface-raised px-3 py-2 text-xs shadow-lg">
-      <p className="font-semibold">{p.k === 0 ? 'B(0)' : `Tuần ${p.k} · ${weekLabel(p.k)}`}</p>
+      <p className="font-semibold">{p.k === 0 ? 'Hôm nay' : `Tuần ${p.k} · ${weekLabel(p.k)}`}</p>
       <p className="font-figure tabular-nums text-fg-muted">Baseline {vndFull(p.base)}</p>
       <p className="font-figure tabular-nums">Simulated {vndFull(p.sim)}</p>
     </div>
@@ -226,14 +226,14 @@ function OverlayTip({ active, payload }: TipProps) {
 
 function OverlayChart({ base, sim }: { base: CaseAnalysis; sim: CaseAnalysis }) {
   const data = base.forecast.B.map((b, k) => ({ k, base: b, sim: sim.forecast.B[k] ?? b }))
-  const label = `Biểu đồ so sánh B(k): baseline đáy ${vndFull(base.forecast.minB)} ở tuần ${base.forecast.minWeek}; simulated đáy ${vndFull(sim.forecast.minB)} ở tuần ${sim.forecast.minWeek}.`
+  const label = `Biểu đồ so sánh số dư: hiện tại thấp nhất ${vndFull(base.forecast.minB)} ở tuần ${base.forecast.minWeek}; sau thay đổi thấp nhất ${vndFull(sim.forecast.minB)} ở tuần ${sim.forecast.minWeek}.`
   return (
     <div className="space-y-2">
       <div role="img" aria-label={label} className="h-72 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 12, right: 16, bottom: 4, left: 8 }}>
             <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 3" />
-            <XAxis dataKey="k" type="number" domain={[0, 26]} ticks={[0, 4, 8, 13, 17, 21, 26]} tickFormatter={(k: number) => (k === 0 ? 'B(0)' : `W${k}`)} tick={{ fill: 'var(--fg-muted)', fontSize: 11 }} stroke="var(--border-strong)" />
+            <XAxis dataKey="k" type="number" domain={[0, 26]} ticks={[0, 4, 8, 13, 17, 21, 26]} tickFormatter={(k: number) => (k === 0 ? 'Nay' : `T${k}`)} tick={{ fill: 'var(--fg-muted)', fontSize: 11 }} stroke="var(--border-strong)" />
             <YAxis width={72} tickFormatter={(v: number) => vndShort(v)} tick={{ fill: 'var(--fg-muted)', fontSize: 11 }} stroke="var(--border-strong)" />
             <Tooltip content={<OverlayTip />} isAnimationActive={false} cursor={{ stroke: 'var(--border-strong)' }} />
             <ReferenceLine y={0} stroke="var(--fg-muted)" strokeWidth={1.5} />
@@ -323,7 +323,7 @@ function CashShockForm({ shocks, onChange }: { shocks: readonly CashDelta[]; onC
         {error ? <p role="alert" className="text-xs text-danger">{error}</p> : null}
       </div>
       {shocks.length === 0 ? (
-        <p className="text-xs text-fg-muted">Chưa có khoản thu chi bất thường. Thêm khoản để xem B(k) thay đổi ngay.</p>
+        <p className="text-xs text-fg-muted">Chưa có khoản thu chi bất thường. Thêm khoản để xem số dư thay đổi ngay.</p>
       ) : (
         <ul className="space-y-1.5">
           {shocks.map((s, i) => (
@@ -446,7 +446,7 @@ export function WhatIfTab() {
             onCommit={() => logRun(`dịch dòng tiền vào ${deltas.inflowShiftWeeks} tuần`)}
           />
           <SliderRow
-            label="Thay đổi tiền mặt đầu kỳ B(0)"
+            label="Thay đổi tiền mặt hiện có"
             value={deltas.openingCashDelta}
             min={-openingRange}
             max={openingRange}

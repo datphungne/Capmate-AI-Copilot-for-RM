@@ -162,7 +162,7 @@ for (const vp of VIEWPORTS) {
     await page.goto(base + '/', { waitUntil: 'networkidle' })
     await page.getByRole('tab', { name: 'Dòng tiền' }).click()
     check(await page.getByRole('tab', { name: 'Dòng tiền' }).getAttribute('data-state') === 'active', `${t} preview tab did not activate`)
-    const sw = page.getByRole('switch', { name: /Lùi hạn/ })
+    const sw = page.getByRole('switch', { name: /lùi hạn/i })
     await sw.click()
     check((await sw.getAttribute('aria-checked')) === 'true', `${t} Lùi hạn toggle did not switch`)
     results.set('/ interactions', { fail: 0, checks: 1 })

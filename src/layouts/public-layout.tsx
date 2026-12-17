@@ -11,7 +11,7 @@ export function PublicLayout() {
       >
         Bỏ qua điều hướng
       </a>
-      <div className="min-h-dvh bg-canvas text-fg">
+      <div className="min-h-dvh overflow-x-clip bg-surface text-fg">
         <Outlet />
       </div>
       <Toaster />

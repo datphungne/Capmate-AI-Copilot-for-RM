@@ -5,10 +5,13 @@ import { cn } from '@/lib/utils'
 export const cardVariants = cva('rounded-card text-fg', {
   variants: {
     variant: {
-      raised: 'border border-border-subtle bg-surface-raised shadow-sm',
+      /* default: white card with a hairline border, depth without heavy shadow */
+      raised: 'border border-border-subtle bg-surface-raised shadow-xs',
+      /* nested panel inside a card */
       flat: 'border border-border-subtle bg-surface',
-      sunken: 'bg-surface-sunken',
-      deep: 'bg-secondary text-secondary-fg shadow-md',
+      sunken: 'border border-transparent bg-surface-sunken',
+      /* highlighted card: soft emerald tint instead of a solid dark block */
+      deep: 'border border-accent-line bg-accent-soft text-fg',
     },
   },
   defaultVariants: { variant: 'raised' },
@@ -19,11 +22,11 @@ export function Card({ className, variant, ...props }: ComponentProps<'div'> & V
 }
 
 export function CardHeader({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('flex flex-col gap-1 p-5 pb-3', className)} {...props} />
+  return <div className={cn('flex flex-col gap-1 p-6 pb-3', className)} {...props} />
 }
 
 export function CardTitle({ className, ...props }: ComponentProps<'h3'>) {
-  return <h3 className={cn('text-lg font-semibold', className)} {...props} />
+  return <h3 className={cn('text-base font-semibold tracking-tight', className)} {...props} />
 }
 
 export function CardDescription({ className, ...props }: ComponentProps<'p'>) {
@@ -31,13 +34,13 @@ export function CardDescription({ className, ...props }: ComponentProps<'p'>) {
 }
 
 export function CardContent({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('p-5 pt-2', className)} {...props} />
+  return <div className={cn('p-6 pt-2', className)} {...props} />
 }
 
 export function CardFooter({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('flex items-center gap-2 p-5 pt-0', className)} {...props} />
+  return <div className={cn('flex items-center gap-2 p-6 pt-0', className)} {...props} />
 }
 
-/** Classes for cards that act as links or buttons: lifts 2px with a deeper shadow on hover/focus. */
+/** Classes for cards that act as links or buttons: calm border + faint shadow on hover/focus, 150ms. */
 export const cardInteractive =
-  'transition-[transform,box-shadow,border-color] duration-200 ease-out-expo hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md focus-visible:-translate-y-0.5 focus-visible:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0'
+  'transition-[box-shadow,border-color] duration-150 ease-out hover:border-border-default hover:shadow-sm focus-visible:border-border-default focus-visible:shadow-sm motion-reduce:transition-none'

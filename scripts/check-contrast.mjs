@@ -1,4 +1,4 @@
-// Verifies WCAG AA contrast for the "Calm Financial" tokens in src/styles/theme.css.
+// Verifies WCAG AA contrast for the "Crisp White Fintech" tokens in src/styles/theme.css.
 // Text pairs >= 4.5:1, borders / focus ring >= 3:1, in light and dark.
 import { readFileSync } from 'node:fs'
 
@@ -28,13 +28,15 @@ for (const t of ['text-primary', 'text-secondary', 'text-muted']) for (const g o
 for (const g of grounds) pairs.push(['accent', g, 4.5])
 pairs.push(
   ['accent-fg', 'accent', 4.5],
+  ['accent-fg', 'accent-hover', 4.5],
+  ['accent-soft-fg', 'bg-elevated', 4.5],
   ['accent-soft-fg', 'accent-soft', 4.5],
   ['text-primary', 'accent-soft', 4.5],
   ['text-primary', 'selection', 4.5],
 )
 for (const g of grounds) pairs.push(['border-strong', g, 3], ['ring', g, 3])
 
-const sem = ['success', 'warning', 'danger', 'info', 'p1', 'p2', 'p3', 'tier-a', 'tier-b', 'tier-c']
+const sem = ['success', 'warning', 'danger', 'info', 'neutral', 'p1', 'p2', 'p3', 'tier-a', 'tier-b', 'tier-c']
 for (const s of sem) {
   pairs.push([s, 'bg-canvas', 4.5], [s, 'bg-elevated', 4.5], [s, `${s}-soft`, 4.5])
 }

@@ -31,14 +31,14 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<AuditAction, string>> = {
 
 /** Tab of the case workspace that fits the next step of each state. */
 export const NEXT_TAB: Readonly<Record<CaseState, { tab: string; label: string }>> = {
-  DETECTED: { tab: 'diagnosis', label: 'Chẩn đoán' },
-  INVESTIGATING: { tab: 'diagnosis', label: 'Chẩn đoán' },
+  DETECTED: { tab: 'diagnosis', label: 'Tìm hiểu khách' },
+  INVESTIGATING: { tab: 'diagnosis', label: 'Tìm hiểu khách' },
   WAITING_FOR_CUSTOMER: { tab: 'diagnosis', label: 'Xem câu hỏi' },
-  EVALUATING: { tab: 'evaluate', label: 'Đánh giá phương án' },
-  PENDING_RM_REVIEW: { tab: 'approval', label: 'Rà soát và ký' },
-  APPROVED: { tab: 'approval', label: 'Xem cổng duyệt' },
-  RELEASED: { tab: 'recommend', label: 'Xem khuyến nghị' },
-  RETURNED: { tab: 'recommend', label: 'Chỉnh khuyến nghị' },
+  EVALUATING: { tab: 'evaluate', label: 'So sánh phương án' },
+  PENDING_RM_REVIEW: { tab: 'approval', label: 'Xem & gửi' },
+  APPROVED: { tab: 'approval', label: 'Gửi cho khách' },
+  RELEASED: { tab: 'recommend', label: 'Xem tư vấn đã gửi' },
+  RETURNED: { tab: 'recommend', label: 'Chỉnh tư vấn' },
   CLOSED: { tab: 'diagnosis', label: 'Xem hồ sơ' },
-  REVOKED: { tab: 'diagnosis', label: 'Xem lý do dừng' },
+  REVOKED: { tab: 'diagnosis', label: 'Xem trạng thái' },
 }

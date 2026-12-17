@@ -29,9 +29,9 @@ export function NotificationsPopover() {
       <Tooltip>
         <TooltipTrigger asChild>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label={unread ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'} className="relative">
+            <Button variant="ghost" size="icon" aria-label={unread ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'} className="relative">
               <Bell aria-hidden />
-              {unread ? <span aria-hidden className="absolute right-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-surface" /> : null}
+              {unread ? <span aria-hidden className="absolute right-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-surface-raised" /> : null}
             </Button>
           </PopoverTrigger>
         </TooltipTrigger>

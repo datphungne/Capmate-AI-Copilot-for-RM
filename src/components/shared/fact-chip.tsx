@@ -34,10 +34,12 @@ interface FactChipProps {
   id?: string
   children?: ReactNode
   className?: string
+  /** show the raw fact id instead of the compact ƒ mark (audit-style screens) */
+  showId?: boolean
 }
 
 /** Provenance chip bound to a fact_id Opens a popover with value, source tier and formula. */
-export function FactChip({ fact, id, children, className }: FactChipProps) {
+export function FactChip({ fact, id, children, className, showId = false }: FactChipProps) {
   const fid = fact?.id ?? id ?? 'fact'
   return (
     <Popover.Root>
@@ -48,7 +50,7 @@ export function FactChip({ fact, id, children, className }: FactChipProps) {
         )}
         aria-label={`Nguồn số liệu ${fid}`}
       >
-        {children ?? fid}
+        {children ?? (showId ? fid : 'ƒ')}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

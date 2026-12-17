@@ -2,6 +2,8 @@ import { CASES, DEMO_CASE_IDS, businessToken } from '@/data/cases'
 import type { DemoCaseId } from '@/data/cases'
 import type { Portfolio, Sme } from '@/data/types'
 import type { Fact, FactSource, FactUnit } from '@/engine/types'
+import { formatBillion } from '@/lib/format'
+import type { ConsentScope } from '@/store/consentStore'
 
 export type PortalKind = 'demo' | 'hkd'
 
@@ -64,4 +66,34 @@ export function buildOwnProfile(portfolio: Portfolio, id: string): readonly Port
   const sme = portfolio.smes.find((s) => s.id === id)
   if (!sme) return []
   return [{ id, token: businessToken(id), kind: sme.hkd === 1 ? 'hkd' : 'demo', caption: sme.hkd === 1 ? 'Hộ kinh doanh (HKD)' : sme.in, sme }]
+}
+
+/** Everyday names for the three data permissions. */
+export const PLAIN_SCOPE: Readonly<Record<ConsentScope, string>> = {
+  bank_statements: 'Sao kê tài khoản',
+  e_invoices: 'Hoá đơn điện tử',
+  cic: 'Thông tin tín dụng',
+}
+
+/** "2026-12-23" -> "23/12". */
+export function formatDayMonth(iso: string): string {
+  const [, m, d] = iso.split('-')
+  return `${d ?? ''}/${m ?? ''}`
+}
+
+/** Two ISO dates as a short range: "17–23/12" or "29/12–04/01". */
+export function formatRange(startIso: string, endIso: string): string {
+  const [, m1, d1] = startIso.split('-')
+  const [, m2, d2] = endIso.split('-')
+  return m1 === m2 ? `${d1 ?? ''}–${d2 ?? ''}/${m2 ?? ''}` : `${d1 ?? ''}/${m1 ?? ''}–${d2 ?? ''}/${m2 ?? ''}`
+}
+
+/** Plain money for sentences: "3,8 tỷ đồng", "784 triệu đồng". */
+export function plainMoney(n: number): string {
+  const abs = Math.abs(n)
+  if (abs >= 1e9) return `${formatBillion(n, 1)} đồng`
+  const nf = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 })
+  if (abs >= 1e6) return `${nf.format(n / 1e6)} triệu đồng`
+  if (abs >= 1e3) return `${nf.format(n / 1e3)} nghìn đồng`
+  return `${nf.format(n)} đồng`
 }

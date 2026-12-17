@@ -3,120 +3,154 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------
-   "Calm Financial" tokens (docs/03-visual-direction.md).
-   One brand accent (deep teal-green). Everything else is neutral or
-   semantic. Contract variables are the source of truth; the legacy
-   utility names (bg-surface, text-fg-muted, bg-secondary ...) are
-   aliases defined in @theme inline below.
+   "Crisp White Fintech" tokens.
+   Light: slate-tinted white tiers, hairline borders, one emerald accent.
+   Contract variables are the source of truth; the legacy utility names
+   (bg-surface, text-fg-muted, bg-secondary ...) are aliases defined in
+   @theme inline below, so components keep working.
    ------------------------------------------------------------------ */
 :root {
   color-scheme: light;
 
-  /* surfaces: canvas < surface < elevated */
-  --bg-canvas: #f4f2ec;
-  --bg-surface: #fbfaf7;
+  /* surfaces: canvas (page) < surface (cards, tables, sidebar) = elevated (overlays) */
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
   --bg-elevated: #ffffff;
-  --bg-sunken: #ebe8df;
+  --bg-sunken: #f1f5f9; /* hover, table header, input fill */
 
-  /* borders */
-  --border-subtle: #e4e0d5;
-  --border-strong: #857f6e;
+  /* borders: hairline for layout, default for buttons, strong for inputs (>= 3:1) */
+  --border-subtle: #e2e8f0;
+  --border-default: #cbd5e1;
+  --border-strong: #7c8aa0;
 
   /* text */
-  --text-primary: #16201d;
-  --text-secondary: #4a5651;
-  --text-muted: #5f6a65;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #5e6d84; /* #64748b darkened slightly so captions pass 4.5:1 on #f1f5f9 */
 
-  /* the single brand accent */
-  --accent: #0e6a5c;
+  /* the single brand accent: emerald. #059669 fails 4.5:1 with white text, so fills use #047857 */
+  --accent: #047857;
+  --accent-hover: #065f46;
   --accent-fg: #ffffff;
-  --accent-soft: #dbeee8;
-  --accent-soft-fg: #0a4d42;
+  --accent-soft: #ecfdf5;
+  --accent-soft-fg: #065f46;
+  --accent-line: #a7f3d0;
 
-  /* semantic tones: status only, never decoration */
-  --success: #1e6b3a;
-  --success-soft: #dcefe0;
-  --warning: #835000;
-  --warning-soft: #f8e8c4;
-  --danger: #b3261e;
-  --danger-soft: #f9ddd8;
-  --info: #1f5e7a;
-  --info-soft: #d9e9f0;
+  /* semantic tones: pastel fill + same-hue text + thin line */
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --success-line: #bbf7d0;
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  --warning-line: #fde68a;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --danger-line: #fecaca;
+  --info: #1d4ed8;
+  --info-soft: #eff6ff;
+  --info-line: #bfdbfe;
+  --neutral: #334155;
+  --neutral-soft: #f1f5f9;
+  --neutral-line: #e2e8f0;
 
-  /* priority */
-  --p1: #a8201a;
-  --p1-soft: #f7d9d4;
-  --p2: #835000;
-  --p2-soft: #f8e8c4;
-  --p3: #1d5e52;
-  --p3-soft: #dbeee8;
+  /* priority (reuses the semantic hues; low priority is neutral) */
+  --p1: #b91c1c;
+  --p1-soft: #fef2f2;
+  --p1-line: #fecaca;
+  --p2: #b45309;
+  --p2-soft: #fffbeb;
+  --p2-line: #fde68a;
+  --p3: #334155;
+  --p3-soft: #f1f5f9;
+  --p3-line: #e2e8f0;
 
   /* evidence tier */
-  --tier-a: #1e6b3a;
-  --tier-a-soft: #dcefe0;
-  --tier-b: #1f5e7a;
-  --tier-b-soft: #d9e9f0;
-  --tier-c: #6b5524;
-  --tier-c-soft: #eee5cb;
+  --tier-a: #15803d;
+  --tier-a-soft: #f0fdf4;
+  --tier-a-line: #bbf7d0;
+  --tier-b: #1d4ed8;
+  --tier-b-soft: #eff6ff;
+  --tier-b-line: #bfdbfe;
+  --tier-c: #334155;
+  --tier-c-soft: #f1f5f9;
+  --tier-c-line: #cbd5e1;
 
-  --ring: #0e6a5c;
-  --selection: #bfe3d9;
-  --scrollbar-thumb: #b9b4a3;
+  --ring: #059669;
+  --selection: #d1fae5;
+  --scrollbar-thumb: #cbd5e1;
   --scrollbar-track: transparent;
-  --shadow-color: 22 32 29;
+  --shadow-color: 15 23 42;
 }
 
 .dark {
   color-scheme: dark;
 
-  --bg-canvas: #0c1110;
-  --bg-surface: #131a18;
-  --bg-elevated: #1a2321;
-  --bg-sunken: #080c0b;
+  --bg-canvas: #0b1120;
+  --bg-surface: #111a2c;
+  --bg-elevated: #152036;
+  --bg-sunken: #0d1526;
 
-  --border-subtle: #26302d;
-  --border-strong: #6c7c76;
+  --border-subtle: #1f2a3d;
+  --border-default: #334155;
+  --border-strong: #64748b;
 
-  --text-primary: #eef2ef;
-  --text-secondary: #b4c0bb;
-  --text-muted: #94a39d;
+  --text-primary: #e2e8f0;
+  --text-secondary: #b6c2d3;
+  --text-muted: #94a3b8;
 
-  --accent: #3fc0a6;
-  --accent-fg: #06231e;
-  --accent-soft: #12322c;
-  --accent-soft-fg: #a9e6d8;
+  --accent: #34d399;
+  --accent-hover: #6ee7b7;
+  --accent-fg: #022c22;
+  --accent-soft: #0b2a22;
+  --accent-soft-fg: #a7f3d0;
+  --accent-line: #14532d;
 
-  --success: #6fcf8f;
-  --success-soft: #17301f;
-  --warning: #f0b454;
-  --warning-soft: #3a2a0e;
-  --danger: #ff8a7e;
-  --danger-soft: #3f1814;
-  --info: #7ec3e0;
-  --info-soft: #12303d;
+  --success: #6ee7a0;
+  --success-soft: #0d2a1b;
+  --success-line: #14532d;
+  --warning: #fbbf5a;
+  --warning-soft: #2d2010;
+  --warning-line: #713f12;
+  --danger: #fca5a5;
+  --danger-soft: #2e1416;
+  --danger-line: #7f1d1d;
+  --info: #93c5fd;
+  --info-soft: #0f1f3d;
+  --info-line: #1e3a8a;
+  --neutral: #cbd5e1;
+  --neutral-soft: #1a2538;
+  --neutral-line: #334155;
 
-  --p1: #ff8a7e;
-  --p1-soft: #3f1814;
-  --p2: #f0b454;
-  --p2-soft: #3a2a0e;
-  --p3: #7fd1b9;
-  --p3-soft: #12332b;
+  --p1: #fca5a5;
+  --p1-soft: #2e1416;
+  --p1-line: #7f1d1d;
+  --p2: #fbbf5a;
+  --p2-soft: #2d2010;
+  --p2-line: #713f12;
+  --p3: #cbd5e1;
+  --p3-soft: #1a2538;
+  --p3-line: #334155;
 
-  --tier-a: #6fcf8f;
-  --tier-a-soft: #17301f;
-  --tier-b: #7ec3e0;
-  --tier-b-soft: #12303d;
-  --tier-c: #d8c27f;
-  --tier-c-soft: #332c14;
+  --tier-a: #6ee7a0;
+  --tier-a-soft: #0d2a1b;
+  --tier-a-line: #14532d;
+  --tier-b: #93c5fd;
+  --tier-b-soft: #0f1f3d;
+  --tier-b-line: #1e3a8a;
+  --tier-c: #cbd5e1;
+  --tier-c-soft: #1a2538;
+  --tier-c-line: #334155;
 
-  --ring: #3fc0a6;
-  --selection: #1d4f45;
-  --scrollbar-thumb: #44534d;
+  --ring: #34d399;
+  --selection: #064e3b;
+  --scrollbar-thumb: #334155;
   --shadow-color: 0 0 0;
 }
 
 @theme inline {
   --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
   --color-transparent: transparent;
   --color-current: currentColor;
 
@@ -132,6 +166,7 @@
   --color-surface-sunken: var(--bg-sunken);
   --color-border: var(--border-subtle);
   --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
   --color-fg: var(--text-primary);
   --color-fg-muted: var(--text-secondary);
@@ -150,29 +185,44 @@
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-fg: var(--accent-soft-fg);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-line: var(--accent-line);
 
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
+  --color-success-line: var(--success-line);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-warning-line: var(--warning-line);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
+  --color-info-line: var(--info-line);
+  --color-neutral: var(--neutral);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-neutral-line: var(--neutral-line);
 
   --color-p1: var(--p1);
   --color-p1-soft: var(--p1-soft);
+  --color-p1-line: var(--p1-line);
   --color-p2: var(--p2);
   --color-p2-soft: var(--p2-soft);
+  --color-p2-line: var(--p2-line);
   --color-p3: var(--p3);
   --color-p3-soft: var(--p3-soft);
+  --color-p3-line: var(--p3-line);
 
   --color-tier-a: var(--tier-a);
   --color-tier-a-soft: var(--tier-a-soft);
+  --color-tier-a-line: var(--tier-a-line);
   --color-tier-b: var(--tier-b);
   --color-tier-b-soft: var(--tier-b-soft);
+  --color-tier-b-line: var(--tier-b-line);
   --color-tier-c: var(--tier-c);
   --color-tier-c-soft: var(--tier-c-soft);
+  --color-tier-c-line: var(--tier-c-line);
 
   --color-ring: var(--ring);
 }
@@ -187,9 +237,9 @@
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
   --text-xs: 0.75rem;
-  --text-xs--line-height: 1.125rem;
-  --text-sm: 0.8125rem;
-  --text-sm--line-height: 1.25rem;
+  --text-xs--line-height: 1.125rem; /* 12px captions only */
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.375rem;
   --text-base: 0.9375rem;
   --text-base--line-height: 1.5rem;
   --text-lg: 1.0625rem;
@@ -221,17 +271,17 @@
   --radius-card: 0.75rem;
   --radius-overlay: 1rem;
 
-  /* Shadows (warm, mode-aware through --shadow-color) */
-  --shadow-xs: 0 1px 1px 0 rgb(var(--shadow-color) / 0.06);
-  --shadow-sm: 0 1px 2px 0 rgb(var(--shadow-color) / 0.08), 0 1px 1px 0 rgb(var(--shadow-color) / 0.05);
-  --shadow-md: 0 4px 10px -2px rgb(var(--shadow-color) / 0.12), 0 2px 4px -2px rgb(var(--shadow-color) / 0.08);
-  --shadow-lg: 0 12px 24px -6px rgb(var(--shadow-color) / 0.16), 0 4px 8px -4px rgb(var(--shadow-color) / 0.1);
-  --shadow-xl: 0 24px 48px -12px rgb(var(--shadow-color) / 0.24);
+  /* Shadows: depth comes from hairline borders; shadows stay faint and only overlays use md+ */
+  --shadow-xs: 0 1px 2px 0 rgb(var(--shadow-color) / 0.04);
+  --shadow-sm: 0 1px 2px 0 rgb(var(--shadow-color) / 0.05), 0 1px 3px 0 rgb(var(--shadow-color) / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(var(--shadow-color) / 0.08), 0 2px 4px -2px rgb(var(--shadow-color) / 0.05);
+  --shadow-lg: 0 12px 28px -8px rgb(var(--shadow-color) / 0.12), 0 4px 10px -4px rgb(var(--shadow-color) / 0.06);
+  --shadow-xl: 0 24px 48px -16px rgb(var(--shadow-color) / 0.16);
 
   /* Motion */
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-micro: 160ms;
+  --duration-micro: 150ms;
   --duration-fast: 140ms;
   --duration-base: 220ms;
   --duration-overlay: 280ms;
@@ -338,7 +388,9 @@
     margin: 0;
     min-height: 100dvh;
     font-size: var(--text-base);
-    line-height: var(--text-base--line-height);
+    line-height: 1.6;
+    /* money, percentages and dates always line up */
+    font-variant-numeric: tabular-nums;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -415,4 +467,41 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ------------------------------------------------------------------
+   Hero band: deep ink surface for "today" summaries (dashboard, case
+   header, customer portal). Navy + trust green + one warm accent.
+   Same in both themes on purpose: it is a brand surface, not a panel.
+   ------------------------------------------------------------------ */
+@utility hero-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #f1f5f9;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(16 185 129 / 0.22) 0%, transparent 55%),
+    radial-gradient(90% 120% at 0% 100%, rgb(59 130 246 / 0.16) 0%, transparent 60%),
+    linear-gradient(135deg, #0a1628 0%, #0d2233 55%, #0b2a2a 100%);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 18px 40px -24px rgb(10 22 40 / 0.55);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.9), transparent 85%);
+  }
+}
+
+@utility hero-tile {
+  border-radius: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.05);
+  backdrop-filter: blur(6px);
 }
