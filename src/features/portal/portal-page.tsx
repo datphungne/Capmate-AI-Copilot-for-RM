@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { FileUp, Home, ShieldCheck, Store } from 'lucide-react'
+import { FileUp, Home, MessageSquareText, ShieldCheck, Store } from 'lucide-react'
 import { NavLink, Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router'
 import { PageHeader } from '@/components/shared'
 import { EmptyState, ErrorState } from '@/components/ui'
@@ -8,6 +8,7 @@ import { usePermissions } from '@/hooks/usePermissions'
 import { useAuthStore } from '@/store/authStore'
 import { usePortfolio } from '@/hooks/usePortfolio'
 import { cn } from '@/lib/utils'
+import { ChatPage } from './chat-page'
 import { ConsentPage } from './consent-page'
 import { HkdPage } from './hkd-page'
 import { OverviewPage } from './overview-page'
@@ -20,6 +21,7 @@ const DEFAULT_BIZ = 'SME0001'
 
 const NAV = [
   { to: '', label: 'Tổng quan', Icon: Home, end: true },
+  { to: '/chat', label: 'Hỏi AI Agent', Icon: MessageSquareText, end: false },
   { to: '/consent', label: 'Quyền chia sẻ', Icon: ShieldCheck, end: false },
   { to: '/upload', label: 'Giấy tờ', Icon: FileUp, end: false },
   { to: '/hkd', label: 'Hộ kinh doanh', Icon: Store, end: false },
@@ -127,6 +129,7 @@ export function PortalPage() {
           <PortalNav showHkd={!ownId || profile.kind === 'hkd'} />
           <Routes>
             <Route index element={<OverviewPage key={profile.id} profile={profile} />} />
+            <Route path="chat" element={<ChatPage key={profile.id} profile={profile} />} />
             <Route path="consent" element={<ConsentPage key={profile.id} profile={profile} />} />
             <Route path="upload" element={<UploadPage key={profile.id} profile={profile} />} />
             <Route path="hkd" element={<HkdPage key={profile.id} profile={profile} hkdId={hkd?.id ?? null} onSelect={select} />} />

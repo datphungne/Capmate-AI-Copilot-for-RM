@@ -1,0 +1,351 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { FormEvent, KeyboardEvent } from 'react'
+import { ArrowRight, Bot, Eye, RotateCcw, Send, ShieldAlert, ShieldCheck, Sparkles, User } from 'lucide-react'
+import { Link } from 'react-router'
+import { FactChip } from '@/components/shared'
+import { Badge, Button, Card, Label, Textarea } from '@/components/ui'
+import { analyzeCase } from '@/engine'
+import { buildWelcomeMessage, type CustomerChatContext, type CustomerChatSuggestedAction } from '@/engine/customerChat'
+import { usePermissions } from '@/hooks/usePermissions'
+import { cn } from '@/lib/utils'
+import { useCaseStore } from '@/store/caseStore'
+import { isConsentActive, useConsentStore } from '@/store/consentStore'
+import { useCustomerChatStore } from '@/store/customerChatStore'
+import type { PortalProfile } from './portal-data'
+import { formatIctTimestamp } from './portal-data'
+import { Helper, QuietAdvisory, usePortalTo } from './portal-ui'
+
+interface DisplayMessage {
+  id: string
+  role: 'customer' | 'agent'
+  text: string
+  ts: string | null
+  factIds: readonly string[]
+  guardrails: readonly string[]
+  suggestedAction: CustomerChatSuggestedAction | null
+  quickReplies: readonly string[]
+}
+
+const EMPTY_MESSAGES: readonly never[] = []
+
+function guardrailVariant(label: string): 'danger' | 'warning' | 'info' | 'outline' {
+  if (/P08|DO_NOT_BORROW|H1|NFR-04/i.test(label)) return 'danger'
+  if (/H3: Chờ|H4/i.test(label)) return 'warning'
+  if (/FR-15|H2|US-10|FR-12/i.test(label)) return 'info'
+  return 'outline'
+}
+
+export function ChatPage({ profile }: { profile: PortalProfile }) {
+  const to = usePortalTo()
+  const { permissions, config } = usePermissions()
+  const consentOk = useConsentStore((s) => isConsentActive(s.byCase[profile.id]))
+  const caseRec = useCaseStore((s) => s.byCase[profile.id])
+  const caseState = caseRec?.state ?? 'DETECTED'
+  const draftText = caseRec?.draftText ?? null
+
+  const persistedMessages = useCustomerChatStore((s) => s.byCase[profile.id] ?? EMPTY_MESSAGES)
+  const sendMessage = useCustomerChatStore((s) => s.sendMessage)
+  const clearConversation = useCustomerChatStore((s) => s.clearConversation)
+
+  const analysis = useMemo(() => analyzeCase(profile.sme), [profile.sme])
+  const chatCtx = useMemo<CustomerChatContext>(
+    () => ({
+      profile: {
+        id: profile.id,
+        token: profile.token,
+        kind: profile.kind,
+        sme: profile.sme,
+      },
+      analysis,
+      consentActive: consentOk,
+      caseState,
+      draftText,
+    }),
+    [profile.id, profile.token, profile.kind, profile.sme, analysis, consentOk, caseState, draftText],
+  )
+
+  const welcome = useMemo(() => buildWelcomeMessage(chatCtx), [chatCtx])
+
+  const displayMessages = useMemo<readonly DisplayMessage[]>(() => {
+    const first: DisplayMessage = {
+      id: `welcome-${profile.id}-${consentOk ? 'on' : 'off'}`,
+      role: 'agent',
+      text: welcome.text,
+      ts: null,
+      factIds: welcome.factIds,
+      guardrails: welcome.guardrails,
+      suggestedAction: welcome.suggestedAction ?? null,
+      quickReplies: welcome.quickReplies,
+    }
+    const rest: DisplayMessage[] = persistedMessages.map((m) => {
+      const redactFinancial = !consentOk && m.role === 'agent' && (m.factIds?.length ?? 0) > 0
+      if (redactFinancial) {
+        return {
+          id: m.id,
+          role: m.role,
+          text: 'Nội dung chứa số liệu tài chính trước đây đã được ẩn tạm thời do bạn đã tắt hoặc thu hồi quyền chia sẻ dữ liệu (H1 Consent Gate).',
+          ts: m.ts,
+          factIds: [],
+          guardrails: ['H1: Consent Gate'],
+          suggestedAction: { label: 'Bật quyền chia sẻ', to: '/consent' },
+          quickReplies: [],
+        }
+      }
+      return {
+        id: m.id,
+        role: m.role,
+        text: m.text,
+        ts: m.ts,
+        factIds: m.factIds ?? [],
+        guardrails: m.guardrails ?? [],
+        suggestedAction: m.suggestedAction ?? null,
+        quickReplies: m.quickReplies ?? [],
+      }
+    })
+    return [first, ...rest]
+  }, [profile.id, consentOk, welcome, persistedMessages])
+
+  const latestQuickReplies = useMemo(() => {
+    for (let i = displayMessages.length - 1; i >= 0; i--) {
+      const m = displayMessages[i]
+      if (m && m.role === 'agent' && m.quickReplies.length > 0) return m.quickReplies
+    }
+    return welcome.quickReplies
+  }, [displayMessages, welcome.quickReplies])
+
+  const [input, setInput] = useState('')
+  const endRef = useRef<HTMLDivElement>(null)
+  const prevCount = useRef(persistedMessages.length)
+
+  useEffect(() => {
+    if (persistedMessages.length > prevCount.current) {
+      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }
+    prevCount.current = persistedMessages.length
+  }, [persistedMessages.length])
+
+  function submitText(raw: string) {
+    const res = sendMessage(profile.id, raw, chatCtx)
+    if (res) setInput('')
+  }
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    submitText(input)
+  }
+
+  function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      submitText(input)
+    }
+  }
+
+  const scopeLabel = profile.sme.sc === 'm' ? 'Market trung lập' : 'VPBank'
+  const isStaffPreview = !permissions.ownBusinessOnly
+
+  return (
+    <div className="min-w-0 space-y-5">
+      <Card className="min-w-0 p-4 sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 space-y-2">
+            <div className="flex items-center gap-2">
+              <Sparkles className="size-5 shrink-0 text-accent" aria-hidden="true" />
+              <h2 className="text-lg font-semibold leading-snug tracking-tight text-fg sm:text-xl">
+                Trợ lý AI tư vấn dòng tiền
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="outline" className="font-mono">
+                {profile.token}
+              </Badge>
+              <Badge variant="secondary">{scopeLabel}</Badge>
+              <Badge variant={consentOk ? 'success' : 'danger'}>
+                <ShieldCheck className="size-3.5" aria-hidden="true" />
+                {consentOk ? 'H1: Đã bật chia sẻ' : 'H1: Chưa bật chia sẻ'}
+              </Badge>
+              <Badge variant={caseState === 'RELEASED' ? 'success' : 'warning'}>
+                {caseState === 'RELEASED' ? 'H3: RM đã phát hành' : 'H3: Chờ RM duyệt'}
+              </Badge>
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={persistedMessages.length === 0}
+            onClick={() => clearConversation(profile.id)}
+            className="w-full shrink-0 sm:w-auto"
+          >
+            <RotateCcw className="size-4" aria-hidden="true" />
+            Làm mới
+          </Button>
+        </div>
+      </Card>
+
+      {isStaffPreview ? (
+        <p
+          role="note"
+          className="flex items-start gap-2 rounded-card border border-border-default bg-surface-sunken p-3 text-sm leading-normal text-fg-muted"
+        >
+          <Eye className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>
+            Chế độ xem trước của {config?.shortLabel ?? 'nhân viên'}: mô phỏng hội thoại góc nhìn khách hàng cho hồ sơ{' '}
+            <strong className="font-mono text-fg">{profile.token}</strong>. Bạn có thể gửi câu hỏi thử nghiệm ngay bên dưới.
+          </span>
+        </p>
+      ) : null}
+
+      {!consentOk ? (
+        <Card className="border-warning-line bg-warning-soft p-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3">
+              <ShieldAlert className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
+              <div className="min-w-0 space-y-1">
+                <p className="text-base font-semibold text-fg">H1 Consent Gate: chưa bật đủ quyền chia sẻ</p>
+                <p className="text-sm leading-relaxed text-fg-muted">
+                  AI Agent không truy cập hay hiển thị số liệu tài chính khi 3 phạm vi chia sẻ dữ liệu chưa được bật.
+                </p>
+              </div>
+            </div>
+            <Button asChild size="lg" className="w-full shrink-0 sm:w-auto">
+              <Link to={to('/consent')}>Bật quyền chia sẻ</Link>
+            </Button>
+          </div>
+        </Card>
+      ) : null}
+
+      <Card className="min-w-0 overflow-hidden">
+        <div
+          role="log"
+          aria-live="polite"
+          aria-label="Hội thoại với AI Agent"
+          className="max-h-[34rem] space-y-4 overflow-y-auto p-4 sm:p-5"
+        >
+          {displayMessages.map((msg) => {
+            const isUser = msg.role === 'customer'
+            return (
+              <div key={msg.id} className={cn('flex min-w-0', isUser ? 'justify-end' : 'justify-start')}>
+                <div
+                  className={cn(
+                    'min-w-0 space-y-2.5 rounded-2xl px-4 py-3 text-[15px] leading-relaxed',
+                    isUser
+                      ? 'max-w-[88%] rounded-br-sm bg-accent text-accent-fg sm:max-w-[80%]'
+                      : 'max-w-[95%] rounded-bl-sm border border-border-subtle bg-surface-sunken text-fg sm:max-w-[88%]',
+                  )}
+                >
+                  <div
+                    className={cn(
+                      'flex flex-wrap items-center gap-2 text-xs font-semibold',
+                      isUser ? 'text-accent-fg/90' : 'text-fg-muted',
+                    )}
+                  >
+                    {isUser ? (
+                      <>
+                        <User className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span>Bạn ({profile.token})</span>
+                      </>
+                    ) : (
+                      <>
+                        <Bot className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+                        <span>AI Agent CapMate</span>
+                      </>
+                    )}
+                    {msg.ts ? (
+                      <span className="ml-auto font-mono text-2xs font-normal tabular-nums">
+                        {formatIctTimestamp(msg.ts)}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <p className="whitespace-pre-line break-words">{msg.text}</p>
+
+                  {!isUser && msg.guardrails.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {msg.guardrails.map((g) => (
+                        <Badge key={g} variant={guardrailVariant(g)} className="whitespace-normal break-words text-left">
+                          {g}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  {!isUser && msg.factIds.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-1.5 border-t border-border-subtle pt-2">
+                      <span className="text-xs font-medium text-fg-muted">Nguồn số liệu:</span>
+                      {msg.factIds.map((fid) => (
+                        <FactChip
+                          key={fid}
+                          fact={analysis.facts.get(fid)}
+                          id={fid}
+                          showId
+                          className="max-w-full break-all"
+                        />
+                      ))}
+                    </div>
+                  ) : null}
+
+                  {!isUser && msg.suggestedAction && msg.suggestedAction.to ? (
+                    <div className="pt-1">
+                      <Button asChild variant="outline" size="sm">
+                        <Link to={to(msg.suggestedAction.to)}>
+                          {msg.suggestedAction.label}
+                          <ArrowRight className="size-3.5" aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            )
+          })}
+          <div ref={endRef} />
+        </div>
+
+        {latestQuickReplies.length > 0 ? (
+          <div className="border-t border-border-subtle bg-surface-raised px-4 py-3 sm:px-5">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-fg-muted">Câu hỏi gợi ý</p>
+            <div className="flex flex-wrap gap-2">
+              {latestQuickReplies.map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  onClick={() => submitText(suggestion)}
+                  className="min-h-9 max-w-full rounded-full border border-border-default bg-surface-sunken px-3 py-1.5 text-left text-sm font-medium text-fg transition-colors hover:border-accent-line hover:bg-accent-soft hover:text-accent-soft-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <form onSubmit={handleSubmit} className="space-y-2 border-t border-border-subtle bg-surface-raised p-4 sm:p-5">
+          <Label htmlFor="customer-chat-input" className="block text-sm font-semibold text-fg">
+            Nhắn tin cho AI Agent
+          </Label>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <Textarea
+              id="customer-chat-input"
+              aria-label="Nhắn tin cho AI Agent"
+              rows={2}
+              maxLength={500}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Ví dụ: Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?"
+              className="min-h-12 flex-1 resize-none text-base"
+            />
+            <Button type="submit" size="lg" disabled={input.trim().length === 0} className="w-full shrink-0 sm:w-auto">
+              <Send className="size-4" aria-hidden="true" />
+              Gửi
+            </Button>
+          </div>
+          <Helper>Nhấn Enter để gửi, Shift+Enter để xuống dòng. Mọi thông tin cá nhân (SĐT, MST, email) được che PII trước khi ghi nhật ký kiểm toán.</Helper>
+        </form>
+      </Card>
+
+      <QuietAdvisory />
+    </div>
+  )
+}
