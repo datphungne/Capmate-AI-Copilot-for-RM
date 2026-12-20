@@ -2,6 +2,7 @@ import { resetAuditStore } from '../store/auditStore'
 import { useAuthStore } from '../store/authStore'
 import { resetCaseStore } from '../store/caseStore'
 import { resetConsentStore } from '../store/consentStore'
+import { resetCustomerChatStore } from '../store/customerChatStore'
 import { resetNotificationStore } from '../store/notificationStore'
 import { resetPrefsStore } from '../store/prefsStore'
 import { resetWhatIfStore } from '../store/whatIfStore'
@@ -24,6 +25,7 @@ export function resetDemoData({ keepAuth = true }: ResetOptions = {}): void {
   resetCaseStore()
   resetAuditStore()
   resetWhatIfStore()
+  resetCustomerChatStore()
   resetNotificationStore()
   resetPrefsStore()
   const authKey = storageKey('auth')

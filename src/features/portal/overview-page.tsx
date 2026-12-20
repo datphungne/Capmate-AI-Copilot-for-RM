@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { FileUp, Lightbulb, PiggyBank, RotateCcw, ShieldCheck } from 'lucide-react'
+import { FileUp, Lightbulb, MessageSquareText, PiggyBank, RotateCcw, ShieldCheck } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { Badge, Button, Card, CardContent, EmptyState, Label, Slider } from '@/components/ui'
 import { findProduct } from '@/data/catalogue'
@@ -328,6 +328,26 @@ export function OverviewPage({ profile }: { profile: PortalProfile }) {
           caution={analysis.p08.triggered ? 'Lúc này vay thêm chưa giúp được bạn: chi phí đang cao hơn lãi. RM sẽ cùng bạn tìm cách tăng lãi trước.' : null}
         />
       ) : null}
+
+      <Card className="p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 space-y-1">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-fg">
+              <MessageSquareText className="size-5 shrink-0 text-accent" aria-hidden="true" />
+              Hỏi đáp trực tiếp với Trợ lý AI
+            </h2>
+            <p className="text-[15px] leading-relaxed text-fg-muted">
+              Hỏi nhanh về dòng tiền 26 tuần, thử tình huống khách trả chậm, kiểm tra giấy tờ cần tải lên hoặc các cách xử lý không cần vay.
+            </p>
+          </div>
+          <Button asChild variant="outline" size="lg" className="w-full shrink-0 sm:w-auto">
+            <Link to={to('/chat')}>
+              <MessageSquareText aria-hidden="true" />
+              Hỏi AI Agent
+            </Link>
+          </Button>
+        </div>
+      </Card>
 
       <AdviceCard profile={profile} analysis={analysis} />
 

@@ -20,6 +20,7 @@ interface Crumb {
 }
 
 const PORTAL_LABELS: Readonly<Record<string, string>> = {
+  chat: 'Hỏi AI Agent',
   consent: 'Đồng ý dữ liệu',
   upload: 'Tải chứng từ',
   hkd: 'Hộ kinh doanh',

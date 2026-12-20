@@ -28,6 +28,7 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<AuditAction, string>> = {
   CASE_ASSIGNED: 'Phân công hồ sơ',
   NOTE_ADDED: 'Thêm ghi chú',
   ADVICE_REQUESTED: 'Khách nhờ tư vấn',
+  CUSTOMER_CHAT: 'Khách hỏi AI Agent',
 }
 
 /** Tab of the case workspace that fits the next step of each state. */
