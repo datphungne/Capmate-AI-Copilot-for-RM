@@ -1,0 +1,38 @@
+sequenceDiagram
+    autonumber
+    actor RM as RM
+    participant Page as QueuePage / DashboardPage
+    participant Hook as usePortfolio
+    participant Loader as loadPortfolio
+    participant Asset as public/data/portfolio.json
+    participant Model as queue-model
+    participant Engine as quickTriage / analyzeCase
+
+    RM->>Page: Open /app/queue or /app
+    Page->>Hook: Read portfolio state
+    Hook->>Loader: loadPortfolio()
+    alt Cached promise exists
+        Loader-->>Hook: Cached Portfolio
+    else First load
+        par Static data request
+            Loader->>Asset: GET {BASE_URL}/data/portfolio.json
+            Asset-->>Loader: JSON {asof, smes, prods}
+        and Minimum visible loading time
+            Loader->>Loader: delay(400 ms)
+        end
+        alt HTTP error, invalid shape, or ?fail= simulation
+            Loader-->>Hook: PortfolioLoadError and clear cache
+            Hook-->>Page: error + retry()
+            Page-->>RM: ErrorState with retry
+        else Valid snapshot
+            Loader-->>Hook: Portfolio
+        end
+    end
+    Hook-->>Page: Ready portfolio
+    Page->>Model: Build queue/dashboard view
+    loop Each SME in snapshot
+        Model->>Engine: quickTriage(sme) / analyzeCase(sme)
+        Engine-->>Model: Forecast, triggers, priority, decision
+    end
+    Model-->>Page: Computed rows
+    Page-->>RM: Render triage and case links
