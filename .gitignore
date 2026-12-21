@@ -1,5 +1,6 @@
 .refs/
 node_modules/
+.venv/
 dist/
 .qa/
 /.omc/
@@ -11,4 +12,12 @@ dist/
 toan-canh-san-pham.html
 .env
 .env.*
-/docs/
+!.env.example
+/docs/*
+!/docs/sequence_diagram/
+!/docs/api_spec/
+!/docs/test_report/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/.pytest_cache/
+backend/*.db

@@ -1,0 +1,6 @@
+[
+  {"id":"SME0009","token":"BIZ_2C91","segment":"Phân phối hàng tiêu dùng (FMCG) · TNHH · 15 năm · CIC 1","scopeLabel":"Thị trường","tagline":"Hàng tồn kho 15,16 tỷ chưa được chứng nhận; thiếu tờ khai thuế và sao kê","keyDocIds":[]},
+  {"id":"SME1091","token":"BIZ_9D40","segment":"Cơ khí chế tạo · TNHH MTV · 8 năm · CIC 2 · Khách hàng VPBank","scopeLabel":"VPBank","tagline":"Xung đột công nợ: 5,519 tỷ đã xác nhận so với 25,159 tỷ đang mở","keyDocIds":["AR-SME1091-0049","AR-SME1091-0053"]},
+  {"id":"SME0007","token":"BIZ_4E17","segment":"Logistics và vận tải · TNHH MTV · 14 năm · CIC 1 · bất động sản 6,698 tỷ","scopeLabel":"Thị trường","tagline":"Khoá P08 DO_NOT_BORROW dù có tài sản bảo đảm","keyDocIds":["AR-SME0007-0054"]},
+  {"id":"SME0001","token":"BIZ_7F3A","segment":"Chế biến thực phẩm · TNHH MTV · 11 năm · CIC 1 · 5/5 hồ sơ","scopeLabel":"Thị trường","tagline":"Hợp đồng DH-SME0001-01 mở khoá P-BIDV-PO","keyDocIds":["DH-SME0001-01","AP-SME0001-0037"]}
+]

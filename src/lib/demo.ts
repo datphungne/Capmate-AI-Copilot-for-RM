@@ -11,7 +11,7 @@ import { clearPersisted, simulateLatency, storageKey } from './persist'
 export { simulateLatency }
 
 export interface ResetOptions {
-  /** keep the signed-in user and registered accounts (default true) */
+  /** keep the signed-in user (default true) */
   keepAuth?: boolean
 }
 
@@ -29,6 +29,6 @@ export function resetDemoData({ keepAuth = true }: ResetOptions = {}): void {
   resetNotificationStore()
   resetPrefsStore()
   const authKey = storageKey('auth')
-  if (!keepAuth) useAuthStore.setState({ user: null, role: null, registered: [], lastReset: null })
+  if (!keepAuth) useAuthStore.setState({ user: null, role: null })
   clearPersisted(keepAuth ? [authKey] : [])
 }

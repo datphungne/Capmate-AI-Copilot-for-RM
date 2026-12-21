@@ -6,6 +6,7 @@ import { NAV_LABELS, ROLE_CONFIG, type RolePermissions } from '@/data/roles'
 import { useShellUi } from '@/features/shell/shell-store'
 import { cn } from '@/lib/utils'
 import { passwordIssue, useAuthStore } from '@/store/authStore'
+import { changePassword } from '@/lib/auth-api'
 import { useProfileStore } from './profile-store'
 import { Field, SettingsSection } from './settings-ui'
 
@@ -57,12 +58,15 @@ function StrengthMeter({ password }: { password: string }) {
 }
 
 function PasswordForm() {
+  const user = useAuthStore((s) => s.user)
   const markChanged = useProfileStore((s) => s.markPasswordChanged)
   const changedAt = useProfileStore((s) => s.passwordChangedAt)
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [confirm, setConfirm] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [serverError, setServerError] = useState<string | null>(null)
 
   const errors = useMemo(
     () => ({
@@ -73,10 +77,18 @@ function PasswordForm() {
     [current, next, confirm],
   )
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setSubmitted(true)
-    if (errors.current || errors.next || errors.confirm) return
+    if (errors.current || errors.next || errors.confirm || !user) return
+    setSaving(true)
+    setServerError(null)
+    const result = await changePassword(user.email, current, next)
+    setSaving(false)
+    if (!result.ok) {
+      setServerError(result.error)
+      return
+    }
     markChanged()
     setCurrent('')
     setNext('')
@@ -87,6 +99,7 @@ function PasswordForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid max-w-md gap-4">
+      {serverError ? <p role="alert" className="text-sm text-danger">{serverError}</p> : null}
       <Field id="pw-current" label="Mật khẩu hiện tại" error={submitted ? errors.current : null}>
         <Input id="pw-current" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} aria-invalid={submitted && !!errors.current} />
       </Field>
@@ -98,12 +111,12 @@ function PasswordForm() {
         <Input id="pw-confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-invalid={submitted && !!errors.confirm} />
       </Field>
       <div className="space-y-2">
-        <Button type="submit" variant="accent">
+        <Button type="submit" variant="accent" loading={saving}>
           <KeyRound aria-hidden />
           Đổi mật khẩu
         </Button>
         <p className="text-xs text-fg-muted">
-          Bản demo chưa có máy chủ nên mật khẩu đăng nhập vẫn như cũ.
+          Mật khẩu được cập nhật trên máy chủ.
           {changedAt ? ` Lần ghi nhận gần nhất: ${changedAt.slice(8, 10)}/${changedAt.slice(5, 7)}/${changedAt.slice(0, 4)}.` : ''}
         </p>
       </div>

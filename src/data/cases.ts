@@ -20,12 +20,7 @@ export function isDemoCase(id: string): id is DemoCaseId {
 }
 
 /** Deterministic PII-safe business token, e.g. `BIZ_7F3A`. Demo cases use fixed tokens. */
-const FIXED_TOKENS: Readonly<Record<DemoCaseId, string>> = {
-  SME0009: 'BIZ_2C91',
-  SME1091: 'BIZ_9D40',
-  SME0007: 'BIZ_4E17',
-  SME0001: 'BIZ_7F3A',
-}
+const FIXED_TOKENS = {} as Record<DemoCaseId, string>
 
 export function businessToken(id: string): string {
   if (isDemoCase(id)) return FIXED_TOKENS[id]
@@ -169,13 +164,13 @@ const SME1091_AR: ArConflict = {
 }
 
 /** Overdue AR of SME0009 / SME0007 are shown through their own narrative; only SME1091 has the conflict panel. */
-export const CASES: Readonly<Record<DemoCaseId, DemoCase>> = {
+export const CASES: Record<DemoCaseId, DemoCase> = {
   SME0009: {
     id: 'SME0009',
     token: FIXED_TOKENS.SME0009,
-    segment: 'Phân phối hàng tiêu dùng (FMCG) · TNHH · 15 năm · CIC 1',
+    segment: '',
     scopeLabel: 'Thị trường',
-    tagline: 'Hàng tồn kho 15,16 tỷ chưa được chứng nhận; thiếu tờ khai thuế và sao kê',
+    tagline: '',
     headline: [
       seg('Rút trước '),
       seg('208,63 triệu', 'F-SME0009-P-EXIST-Q'),
@@ -192,9 +187,9 @@ export const CASES: Readonly<Record<DemoCaseId, DemoCase>> = {
   SME1091: {
     id: 'SME1091',
     token: FIXED_TOKENS.SME1091,
-    segment: 'Cơ khí chế tạo · TNHH MTV · 8 năm · CIC 2 · Khách hàng VPBank',
-    scopeLabel: 'VPBank',
-    tagline: 'Xung đột công nợ: 5,519 tỷ đã xác nhận so với 25,159 tỷ đang mở',
+    segment: '',
+    scopeLabel: 'Thị trường',
+    tagline: '',
     headline: [
       seg('Rút '),
       seg('134,26 triệu', 'F-SME1091-P-VPB-LIMIT-Q'),
@@ -215,9 +210,9 @@ export const CASES: Readonly<Record<DemoCaseId, DemoCase>> = {
   SME0007: {
     id: 'SME0007',
     token: FIXED_TOKENS.SME0007,
-    segment: 'Logistics và vận tải · TNHH MTV · 14 năm · CIC 1 · bất động sản 6,698 tỷ',
+    segment: '',
     scopeLabel: 'Thị trường',
-    tagline: 'Khoá P08 DO_NOT_BORROW dù có tài sản bảo đảm',
+    tagline: '',
     headline: [
       seg('DO_NOT_BORROW: biên lãi gộp trừ chi phí vận hành '),
       seg('-9,90 điểm %', 'F-SME0007-P08'),
@@ -234,9 +229,9 @@ export const CASES: Readonly<Record<DemoCaseId, DemoCase>> = {
   SME0001: {
     id: 'SME0001',
     token: FIXED_TOKENS.SME0001,
-    segment: 'Chế biến thực phẩm · TNHH MTV · 11 năm · CIC 1 · 5/5 hồ sơ',
+    segment: '',
     scopeLabel: 'Thị trường',
-    tagline: 'Hợp đồng DH-SME0001-01 mở khoá P-BIDV-PO',
+    tagline: '',
     headline: [
       seg('Rút trước '),
       seg('130,19 triệu', 'F-SME0001-P-EXIST-Q'),
@@ -266,6 +261,18 @@ export const CASES: Readonly<Record<DemoCaseId, DemoCase>> = {
     arConflict: null,
     keyDocIds: ['DH-SME0001-01', 'AP-SME0001-0037'],
   },
+}
+
+export type DemoCaseMetadata = Pick<DemoCase, 'id' | 'token' | 'segment' | 'scopeLabel' | 'tagline' | 'keyDocIds'>
+
+/** Non-AI case metadata is loaded from PostgreSQL before the UI renders. */
+export function hydrateDemoCaseMetadata(records: readonly DemoCaseMetadata[]): void {
+  for (const record of records) {
+    if (!isDemoCase(record.id)) continue
+    FIXED_TOKENS[record.id] = record.token
+    Object.assign(CASES[record.id], record)
+  }
+  for (const id of DEMO_CASE_IDS) if (!FIXED_TOKENS[id]) throw new Error(`Missing demo case metadata: ${id}`)
 }
 
 /**

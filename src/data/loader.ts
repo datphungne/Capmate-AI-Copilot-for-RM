@@ -43,7 +43,7 @@ function delay(ms: number): Promise<void> {
 }
 
 async function fetchPortfolio(file = 'portfolio.json'): Promise<Portfolio> {
-  const url = `${import.meta.env.BASE_URL}data/${file}`
+  const url = `${import.meta.env.VITE_API_URL ?? '/api'}${file === 'demo-cases.json' ? '/demo-snapshot' : '/portfolio'}`
   const res = await fetch(url)
   if (!res.ok) throw new PortfolioLoadError(`Không tải được dữ liệu danh mục (HTTP ${res.status})`, false)
   const raw = (await res.json()) as RawPortfolio

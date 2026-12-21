@@ -1,15 +1,15 @@
 # CapMate · RM Workspace
 
-Frontend for CapMate, an RM-first working-capital decision copilot for Vietnamese SMEs and household businesses (Hack4Biz S1 R2 × VPBank, Team Prosper-X).
+CapMate is an RM-first working-capital decision copilot for Vietnamese SMEs and household businesses (Hack4Biz S1 R2 × VPBank, Team Prosper-X).
 
 Advisory output only - not a credit approval decision.
 
 ## Stack
-React 19, Vite, TypeScript (strict), Tailwind CSS v4, Radix UI, motion, recharts, zustand, react-router.
+React 19, Vite, TypeScript (strict), Tailwind CSS v4, Radix UI, motion, recharts, zustand, react-router; FastAPI, SQLAlchemy, PostgreSQL 16, Nginx and Docker Compose.
 
 ## Screens
 - Public: `/` landing with a live mini-preview running the real engine on the demo cases
-- Auth: `/login` (1-click demo roles), `/register`, `/forgot-password`
+- Auth: `/login` (demo role email selection), `/register`, `/forgot-password`
 - App (`/app`, sidebar + topbar, Ctrl/Cmd+K):
   - dashboard
   - `queue` (06:00 triage of 1,350 profiles)
@@ -20,19 +20,28 @@ React 19, Vite, TypeScript (strict), Tailwind CSS v4, Radix UI, motion, recharts
   - `portal` (customer consent, upload, household view)
   - `settings`
 
-Demo password `Demo@2026`, or use "Vào ngay" on `/login`. State is kept in localStorage; Settings → Bảo mật can reset demo data.
+For demo login, choose a role to fill its email and enter the existing demo password. The frontend does not embed or display that password. Credentials are verified against hashes stored in PostgreSQL.
 
-## Run locally
+## Run the full stack
 ```bash
-npm install
-npm run dev          # http://localhost:5173
-npm run typecheck
-npm run lint
-npm run build
-npx tsx scripts/verify-engine.ts   # engine golden values vs BRD
+cp .env.example .env
+docker compose up --build -d
+# UI: http://localhost:8080
+# API docs: http://localhost:8001/docs
 ```
 
-## Deploy
-Pushing to `main` runs `.github/workflows/deploy.yml`, which builds with `BASE_PATH=/<repo>/` and publishes to GitHub Pages.
+The backend creates tables and seeds the synthetic sample data on startup. Login uses the backend API. AI chat and generated advice remain local demo flows.
 
-Data in `public/data/portfolio.json` is the synthetic 2026-12-03 hackathon snapshot; it contains no real customer data.
+## Test
+
+```bash
+docker compose --profile test up -d --wait db_test
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r backend/requirements.txt
+cd backend && pytest -q
+```
+
+See [API specification](docs/api_spec/API_SPEC.md) and [test report](docs/test_report/TEST_REPORT.md).
+
+The seed snapshot in `backend/app/portfolio.json` is synthetic 2026-12-03 hackathon data; it contains no real customer data.

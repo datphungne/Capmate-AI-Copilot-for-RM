@@ -20,8 +20,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { beforeEach, describe, it } from 'node:test'
-import { parseProduct } from '../src/data/catalogue'
-import { businessToken } from '../src/data/cases'
+import { hydrateCatalogue, parseProduct } from '../src/data/catalogue'
+import { businessToken, hydrateDemoCaseMetadata } from '../src/data/cases'
 import type { RawPortfolio, Sme } from '../src/data/types'
 import { analyzeCase, whatIf } from '../src/engine/analyze'
 import {
@@ -38,6 +38,8 @@ import { useCustomerChatStore } from '../src/store/customerChatStore'
 
 const raw = JSON.parse(readFileSync(new URL('../public/data/portfolio.json', import.meta.url), 'utf8')) as RawPortfolio
 const products = raw.prods.map(parseProduct)
+hydrateCatalogue(raw.prods)
+hydrateDemoCaseMetadata(JSON.parse(readFileSync(new URL('../backend/app/demo_case_metadata.json', import.meta.url), 'utf8')))
 const enterpriseProductIds = new Set(products.filter((p) => p.segment === 'doanh_nghiep').map((p) => p.id))
 const marketOnlyProductIds = new Set(products.filter((p) => !p.isVpbank).map((p) => p.id))
 

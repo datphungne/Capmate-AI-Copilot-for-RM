@@ -1,12 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
-import { ArrowRight, Wand2 } from 'lucide-react'
+import { Wand2 } from 'lucide-react'
 import { Button, Checkbox, Input, Label, RadioGroup, RadioGroupItem, toast } from '@/components/ui'
-import { DEMO_ACCOUNTS, DEMO_PASSWORD, ROLE_CONFIG, ROLES, type Role } from '@/data/roles'
-import { simulateLatency } from '@/lib/demo'
+import { DEMO_ACCOUNTS, ROLE_CONFIG, ROLES, type Role } from '@/data/roles'
+import { loginAccount } from '@/lib/auth-api'
 import { storageKey } from '@/lib/persist'
 import { cn } from '@/lib/utils'
-import { useAuthStore } from '@/store/authStore'
 import { landingFor } from '@/features/shell/nav-model'
 import { AuthHeading, emailIssue, Field, FormAlert, PasswordInput, safeNext } from './auth-ui'
 import { useInitialLanding } from './use-auth-redirect'
@@ -34,17 +33,17 @@ function passwordIssueLogin(v: string): string | null {
   return v === '' ? 'Nhập mật khẩu' : null
 }
 
-function RoleSwitcher({ onFill, onEnter, busy }: { onFill: (role: Role) => void; onEnter: (role: Role) => void; busy: boolean }) {
-  const [role, setRole] = useState<Role>('rm')
+function RoleSwitcher({ onFill, initialRole }: { onFill: (role: Role) => void; initialRole: Role }) {
+  const [role, setRole] = useState<Role>(initialRole)
   const cfg = ROLE_CONFIG[role]
   return (
     <section aria-labelledby="demo-roles" className="space-y-3">
       <div>
         <h2 id="demo-roles" className="text-sm font-semibold text-fg">
-          Vào nhanh bằng vai trò demo
+          Chọn tài khoản demo
         </h2>
         <p className="mt-0.5 text-xs text-fg-muted">
-          Mật khẩu chung <span className="font-mono text-fg">{DEMO_PASSWORD}</span>. Dữ liệu chỉ lưu trên trình duyệt này.
+          Chọn vai trò để điền email, sau đó nhập mật khẩu để đăng nhập.
         </p>
       </div>
       <RadioGroup value={role} onValueChange={(v) => setRole(v as Role)} aria-label="Chọn vai trò demo" className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -72,14 +71,10 @@ function RoleSwitcher({ onFill, onEnter, busy }: { onFill: (role: Role) => void;
         <span className="block font-mono text-fg">{DEMO_ACCOUNTS[role].email}</span>
         {cfg.description}
       </p>
-      <div className="grid grid-cols-2 gap-2">
-        <Button type="button" variant="outline" onClick={() => onFill(role)} disabled={busy}>
+      <div>
+        <Button type="button" variant="outline" onClick={() => onFill(role)}>
           <Wand2 aria-hidden />
-          Điền nhanh
-        </Button>
-        <Button type="button" onClick={() => onEnter(role)} loading={busy}>
-          Vào ngay
-          <ArrowRight aria-hidden />
+          Điền email
         </Button>
       </div>
     </section>
@@ -90,17 +85,15 @@ export function LoginPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
+  const demoRole = ROLES.find((role) => role === params.get('demo_role'))
   const landing = useInitialLanding()
-  const login = useAuthStore((s) => s.login)
-  const loginAs = useAuthStore((s) => s.loginAs)
 
-  const [email, setEmail] = useState(() => readRemembered())
+  const [email, setEmail] = useState(() => demoRole ? DEMO_ACCOUNTS[demoRole].email : readRemembered())
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(() => readRemembered() !== '')
   const [touched, setTouched] = useState({ email: false, password: false })
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [roleBusy, setRoleBusy] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [filled, setFilled] = useState<string | null>(null)
 
@@ -115,8 +108,7 @@ export function LoginPage() {
     setFormError(null)
     if (emailIssue(email) || passwordIssueLogin(password)) return
     setLoading(true)
-    await simulateLatency(450)
-    const res = login(email, password)
+    const res = await loginAccount(email, password)
     setLoading(false)
     if (!res.ok) {
       setFormError(res.error)
@@ -129,20 +121,11 @@ export function LoginPage() {
 
   function fill(role: Role) {
     setEmail(DEMO_ACCOUNTS[role].email)
-    setPassword(DEMO_PASSWORD)
+    setPassword('')
     setTouched({ email: false, password: false })
     setSubmitted(false)
     setFormError(null)
-    setFilled(`Đã điền tài khoản ${ROLE_CONFIG[role].shortLabel}. Bấm Đăng nhập để tiếp tục.`)
-  }
-
-  async function enter(role: Role) {
-    setRoleBusy(true)
-    await simulateLatency(300)
-    const user = loginAs(role)
-    setRoleBusy(false)
-    toast.success(`Đã vào với vai trò ${ROLE_CONFIG[role].shortLabel}`, user.businessToken ?? user.name)
-    navigate(landingFor(role), { replace: true })
+    setFilled(`Đã điền email ${ROLE_CONFIG[role].shortLabel}. Nhập mật khẩu để tiếp tục.`)
   }
 
   return (
@@ -208,7 +191,7 @@ export function LoginPage() {
         <span className="text-xs text-fg-subtle">hoặc</span>
         <span className="h-px flex-1 bg-border" />
       </div>
-      <RoleSwitcher onFill={fill} onEnter={enter} busy={roleBusy} />
+      <RoleSwitcher onFill={fill} initialRole={demoRole ?? 'rm'} />
     </div>
   )
 }
