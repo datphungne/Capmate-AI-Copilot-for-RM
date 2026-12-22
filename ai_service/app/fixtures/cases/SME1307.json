@@ -1,0 +1,1661 @@
+{
+  "case_id": "SME1307",
+  "business_token": "BIZ_233D",
+  "kind": "hkd",
+  "segment": "Phân phối dược phẩm",
+  "scope": "vpbank",
+  "consent": {
+    "bank_statements": "ACTIVE",
+    "e_invoices": "ACTIVE",
+    "cic": "ACTIVE"
+  },
+  "case_state": "PENDING_RM_REVIEW",
+  "decision": "CONDITIONAL",
+  "decision_reason": "Có phương án khả thi nhưng còn điều kiện cần bổ sung bằng chứng hoặc trả lời câu hỏi làm rõ.",
+  "profile": {
+    "bank": "VPBank",
+    "legal_form": "Hộ kinh doanh",
+    "years_operating": 1,
+    "revenue_12m": 2731161000,
+    "inflow_26w": 2246627000,
+    "gross_margin": 0.1,
+    "opex_ratio": 0.0638,
+    "opex_monthly": 14528000,
+    "cic_group": 1,
+    "overdue_debt_flag": false,
+    "einvoice": true,
+    "has_statement": true,
+    "has_tax_return": false,
+    "collateral_type": "khong",
+    "collateral_value": 0,
+    "free_limit": 7978000,
+    "confirmed_ar": 0,
+    "export_docs": 0,
+    "overdue_ar": {
+      "count": 0,
+      "amount": 0
+    },
+    "payables_soon": {
+      "count": 2,
+      "amount": 948116000,
+      "first_date": "2026-12-18"
+    },
+    "payables": [
+      {
+        "date": "2026-12-25",
+        "amount": 882976000,
+        "status": "chua_den_han"
+      },
+      {
+        "date": "2026-12-01",
+        "amount": 108568000,
+        "status": "qua_han"
+      },
+      {
+        "date": "2026-12-18",
+        "amount": 65140000,
+        "status": "chua_den_han"
+      }
+    ],
+    "sales_order": null
+  },
+  "p08": {
+    "triggered": false,
+    "reason": "",
+    "fact_id": "F-SME1307-P08",
+    "margin_gap": 0.03620000000000001,
+    "opex_monthly": 14528000,
+    "structural_audit": true
+  },
+  "facts": {
+    "F-SME1307-B0": {
+      "value": 36538000,
+      "unit": "VND",
+      "label": "Số dư khả dụng ban đầu B(0)",
+      "tier": "Tier A",
+      "source": "B(0) = tiền khả dụng đầu kỳ"
+    },
+    "F-SME1307-B1": {
+      "value": 39931000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 1 (03/12–09/12)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B2": {
+      "value": 37222000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 2 (10/12–16/12)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B3": {
+      "value": 3422000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 3 (17/12–23/12)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B4": {
+      "value": -883425000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 4 (24/12–30/12)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B5": {
+      "value": -880032000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 5 (31/12–06/01/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B6": {
+      "value": -878673000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 6 (07/01–13/01/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B7": {
+      "value": -915379000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 7 (14/01–20/01/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B8": {
+      "value": -913148000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 8 (21/01–27/01/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B9": {
+      "value": -910419000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 9 (28/01–03/02/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B10": {
+      "value": -900426000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 10 (04/02–10/02/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B11": {
+      "value": -903576000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 11 (11/02–17/02/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B12": {
+      "value": -937817000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 12 (18/02–24/02/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B13": {
+      "value": -942129000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 13 (25/02–03/03/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B14": {
+      "value": -938234000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 14 (04/03–10/03/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B15": {
+      "value": -940441000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 15 (11/03–17/03/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B16": {
+      "value": -974744000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 16 (18/03–24/03/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B17": {
+      "value": -979118000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 17 (25/03–31/03/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B18": {
+      "value": -979999000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 18 (01/04–07/04/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B19": {
+      "value": -982914000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 19 (08/04–14/04/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B20": {
+      "value": -1019871000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 20 (15/04–21/04/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B21": {
+      "value": -98030000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 21 (22/04–28/04/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B22": {
+      "value": -95832000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 22 (29/04–05/05/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B23": {
+      "value": -95668000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 23 (06/05–12/05/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B24": {
+      "value": -132563000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 24 (13/05–19/05/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B25": {
+      "value": -130521000,
+      "unit": "VND",
+      "label": "Số dư cuối tuần 25 (20/05–26/05/2027)",
+      "tier": "Tier A",
+      "source": "B(k) = B(k-1) + dòng tiền vào(k) - dòng tiền ra(k) + ΣΔB_j(k)"
+    },
+    "F-SME1307-B26": {
+      "value": -135052000,
+      "unit": "VND",
+      "label": "Số dư tuần 26 B(26)",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-MINB": {
+      "value": -1019871000,
+      "unit": "VND",
+      "label": "Số dư thấp nhất min B(k), tuần 20",
+      "tier": "Tier A",
+      "source": "min_{k=1..26} B(k)"
+    },
+    "F-SME1307-MINW": {
+      "value": 20,
+      "unit": "week",
+      "label": "Tuần đáy dòng tiền",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-S": {
+      "value": 30000000,
+      "unit": "VND",
+      "label": "Đệm an toàn S (14 ngày OpEx, sàn 30 triệu)",
+      "tier": "Tier A",
+      "source": "S = max(14/30 × OpEx_tháng; 30.000.000) làm tròn 1.000"
+    },
+    "F-SME1307-F": {
+      "value": 1019871000,
+      "unit": "VND",
+      "label": "Thiếu hụt thực tế F",
+      "tier": "Tier A",
+      "source": "F = max(0, -min B(k))"
+    },
+    "F-SME1307-N": {
+      "value": 1049871000,
+      "unit": "VND",
+      "label": "Nhu cầu vốn bổ sung N",
+      "tier": "Tier A",
+      "source": "N = max(0, S - min B(k))"
+    },
+    "F-SME1307-NCEIL": {
+      "value": 1050000000,
+      "unit": "VND",
+      "label": "N làm tròn lên 1 triệu (hiển thị)",
+      "tier": "Tier A",
+      "source": "ceil(N / 1.000.000) × 1.000.000"
+    },
+    "F-SME1307-GAP": {
+      "value": 30000000,
+      "unit": "VND",
+      "label": "Chênh lệch đệm (N - F)",
+      "tier": "Tier A",
+      "source": "Buffer Gap = N - F"
+    },
+    "F-SME1307-NEGW": {
+      "value": 23,
+      "unit": "count",
+      "label": "Số tuần số dư âm",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-FIRSTNEG": {
+      "value": 4,
+      "unit": "week",
+      "label": "Tuần âm đầu tiên",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-CRIT": {
+      "value": "2026-12-25",
+      "unit": "date",
+      "label": "Ngày thanh toán tới hạn quan trọng",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-SLACK": {
+      "value": 22,
+      "unit": "days",
+      "label": "Số ngày còn lại tới hạn (slack)",
+      "tier": "Tier A",
+      "source": "slack = ngày tới hạn - 03/12/2026"
+    },
+    "F-SME1307-N7": {
+      "value": 1049871000,
+      "unit": "VND",
+      "label": "N với đệm 7 ngày (P05)",
+      "tier": "Tier A",
+      "source": "max(0, S7 - min B(k))"
+    },
+    "F-SME1307-N14": {
+      "value": 1049871000,
+      "unit": "VND",
+      "label": "N với đệm 14 ngày (P05)",
+      "tier": "Tier A",
+      "source": "max(0, S14 - min B(k))"
+    },
+    "F-SME1307-N21": {
+      "value": 1049871000,
+      "unit": "VND",
+      "label": "N với đệm 21 ngày (P05)",
+      "tier": "Tier A",
+      "source": "max(0, S21 - min B(k))"
+    },
+    "F-SME1307-P08": {
+      "value": 0.0362,
+      "unit": "ratio",
+      "label": "Biên lãi gộp trừ chi phí vận hành (10.00% - 6.38%)",
+      "tier": "Tier A",
+      "source": "P08: GM - OpEx < -0,5 điểm % VÀ N > OpEx_tháng"
+    },
+    "F-SME1307-P08-LOCK": {
+      "value": "KHÔNG KHOÁ",
+      "unit": "text",
+      "label": "Trạng thái khoá P08",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P09": {
+      "value": "CẦN KIỂM TRA",
+      "unit": "text",
+      "label": "P09: ≥ 20 tuần âm và B(26) < 0",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-REGIME": {
+      "value": "Doc-Constrained",
+      "unit": "text",
+      "label": "Chế độ trọng số (regime)",
+      "tier": "Tier A",
+      "source": "Hộ kinh doanh, hoặc thiếu từ 2 giấy tờ Thông tư 39 trở lên"
+    },
+    "F-SME1307-W-C": {
+      "value": 0.3,
+      "unit": "ratio",
+      "label": "Trọng số w_C",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-W-T": {
+      "value": 0.2,
+      "unit": "ratio",
+      "label": "Trọng số w_T",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-W-R": {
+      "value": 0.2,
+      "unit": "ratio",
+      "label": "Trọng số w_R",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-W-E": {
+      "value": 0.3,
+      "unit": "ratio",
+      "label": "Trọng số w_E",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-E": {
+      "value": 0.6,
+      "unit": "ratio",
+      "label": "Bằng chứng xác minh 3/5",
+      "tier": "Tier A",
+      "source": "E = hồ sơ đã xác minh / tổng hồ sơ"
+    },
+    "F-SME1307-P-VPB-REV-A01": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A01 Phạm vi tư vấn và nhóm khách hàng: Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-REV-A02": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A02 Nhóm nợ CIC và nợ quá hạn: Chưa có giấy ủy quyền tra cứu CIC nên chưa xác minh được nhóm nợ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-REV-A03": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A03 Thời gian hoạt động tối thiểu: Cần hoạt động tối thiểu 24 tháng (2 năm)",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-REV-A04": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A04 Doanh thu 12 tháng tối thiểu: Doanh thu 12 tháng 2,73 tỷ dưới ngưỡng 8 tỷ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-REV-A10": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A10 Quy tắc vay tín chấp P-VPB-REV: Vay tín chấp cần CIC nhóm 1 và doanh thu từ 20 tỷ, hoặc có tài sản, hàng tồn",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-LIMIT-A02": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A02 Nhóm nợ CIC và nợ quá hạn: Chưa có giấy ủy quyền tra cứu CIC nên chưa xác minh được nhóm nợ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-LIMIT-Q": {
+      "value": 7978000,
+      "unit": "VND",
+      "label": "P-VPB-LIMIT: Số tiền rút (draw q)",
+      "tier": "Tier A",
+      "source": "q = min(N, hạn mức catalogue, tỷ lệ ứng trước × nguồn xác minh)"
+    },
+    "F-SME1307-P-VPB-LIMIT-RATE": {
+      "value": 0.1153,
+      "unit": "ratio",
+      "label": "P-VPB-LIMIT: Lãi suất năm áp dụng",
+      "tier": "Tier A",
+      "source": "r = r_min + hệ số CIC × (r_max - r_min)"
+    },
+    "F-SME1307-P-VPB-LIMIT-DAYS": {
+      "value": 187,
+      "unit": "days",
+      "label": "P-VPB-LIMIT: Số ngày dùng vốn d",
+      "tier": "Tier A",
+      "source": "ngày thu dự kiến - 03/12/2026 - ngày giải ngân"
+    },
+    "F-SME1307-P-VPB-LIMIT-COST": {
+      "value": 471272,
+      "unit": "VND",
+      "label": "P-VPB-LIMIT: Chi phí chỉ báo",
+      "tier": "Tier A",
+      "source": "q × r × (d / 365) + q × phí%"
+    },
+    "F-SME1307-P-VPB-LIMIT-COVER": {
+      "value": 0.0076,
+      "unit": "ratio",
+      "label": "P-VPB-LIMIT: Tỷ lệ phủ nhu cầu N",
+      "tier": "Tier A",
+      "source": "q / N"
+    },
+    "F-SME1307-P-VPB-LIMIT-SCORE": {
+      "value": 50.28,
+      "unit": "score",
+      "label": "P-VPB-LIMIT: Điểm Stage 2",
+      "tier": "Tier A",
+      "source": "100 × (w_C·C + w_T·T + w_R·R + w_E·E)"
+    },
+    "F-SME1307-P-VPB-OD-TSBD-A01": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A01 Phạm vi tư vấn và nhóm khách hàng: Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-OD-TSBD-A02": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A02 Nhóm nợ CIC và nợ quá hạn: Chưa có giấy ủy quyền tra cứu CIC nên chưa xác minh được nhóm nợ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-OD-TSBD-A03": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A03 Thời gian hoạt động tối thiểu: Cần hoạt động tối thiểu 24 tháng (2 năm)",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-OD-TSBD-A04": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A04 Doanh thu 12 tháng tối thiểu: Doanh thu 12 tháng 2,73 tỷ dưới ngưỡng 5 tỷ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-OD-TSBD-A08": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A08 Tài sản bảo đảm bắt buộc: Cần bất động sản, máy móc hoặc sổ tiết kiệm làm tài sản bảo đảm",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-OD-TSBD-A09": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A09 Nguồn tài trợ được xác minh: Không có nguồn tài trợ được xác minh phù hợp",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-OD-HDDT-A02": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A02 Nhóm nợ CIC và nợ quá hạn: Chưa có giấy ủy quyền tra cứu CIC nên chưa xác minh được nhóm nợ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-OD-HDDT-Q": {
+      "value": 500000000,
+      "unit": "VND",
+      "label": "P-VPB-OD-HDDT: Số tiền rút (draw q)",
+      "tier": "Tier A",
+      "source": "q = min(N, hạn mức catalogue, tỷ lệ ứng trước × nguồn xác minh)"
+    },
+    "F-SME1307-P-VPB-OD-HDDT-RATE": {
+      "value": 0.204,
+      "unit": "ratio",
+      "label": "P-VPB-OD-HDDT: Lãi suất năm áp dụng",
+      "tier": "Tier A",
+      "source": "r = r_min + hệ số CIC × (r_max - r_min)"
+    },
+    "F-SME1307-P-VPB-OD-HDDT-DAYS": {
+      "value": 186,
+      "unit": "days",
+      "label": "P-VPB-OD-HDDT: Số ngày dùng vốn d",
+      "tier": "Tier A",
+      "source": "ngày thu dự kiến - 03/12/2026 - ngày giải ngân"
+    },
+    "F-SME1307-P-VPB-OD-HDDT-COST": {
+      "value": 51978082,
+      "unit": "VND",
+      "label": "P-VPB-OD-HDDT: Chi phí chỉ báo",
+      "tier": "Tier A",
+      "source": "q × r × (d / 365) + q × phí%"
+    },
+    "F-SME1307-P-VPB-OD-HDDT-COVER": {
+      "value": 0.4762,
+      "unit": "ratio",
+      "label": "P-VPB-OD-HDDT: Tỷ lệ phủ nhu cầu N",
+      "tier": "Tier A",
+      "source": "q / N"
+    },
+    "F-SME1307-P-VPB-OD-HDDT-SCORE": {
+      "value": 38,
+      "unit": "score",
+      "label": "P-VPB-OD-HDDT: Điểm Stage 2",
+      "tier": "Tier A",
+      "source": "100 × (w_C·C + w_T·T + w_R·R + w_E·E)"
+    },
+    "F-SME1307-P-VPB-FACT-A01": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A01 Phạm vi tư vấn và nhóm khách hàng: Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-FACT-A02": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A02 Nhóm nợ CIC và nợ quá hạn: Chưa có giấy ủy quyền tra cứu CIC nên chưa xác minh được nhóm nợ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-FACT-A03": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A03 Thời gian hoạt động tối thiểu: Cần hoạt động tối thiểu 24 tháng (2 năm)",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-FACT-A04": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A04 Doanh thu 12 tháng tối thiểu: Doanh thu 12 tháng 2,73 tỷ dưới ngưỡng 8 tỷ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-FACT-A09": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A09 Nguồn tài trợ được xác minh: Chưa có công nợ được bên mua xác nhận",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-PO-A01": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A01 Phạm vi tư vấn và nhóm khách hàng: Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-PO-A02": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A02 Nhóm nợ CIC và nợ quá hạn: Chưa có giấy ủy quyền tra cứu CIC nên chưa xác minh được nhóm nợ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-PO-A03": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A03 Thời gian hoạt động tối thiểu: Cần hoạt động tối thiểu 24 tháng (2 năm)",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-PO-A04": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A04 Doanh thu 12 tháng tối thiểu: Doanh thu 12 tháng 2,73 tỷ dưới ngưỡng 8 tỷ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-PO-A09": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A09 Nguồn tài trợ được xác minh: Chưa có hợp đồng/đơn hàng đã ký, chưa giao",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-SCF-A01": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A01 Phạm vi tư vấn và nhóm khách hàng: Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-SCF-A02": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A02 Nhóm nợ CIC và nợ quá hạn: Chưa có giấy ủy quyền tra cứu CIC nên chưa xác minh được nhóm nợ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-SCF-A03": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A03 Thời gian hoạt động tối thiểu: Cần hoạt động tối thiểu 24 tháng (2 năm)",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-SCF-A04": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A04 Doanh thu 12 tháng tối thiểu: Doanh thu 12 tháng 2,73 tỷ dưới ngưỡng 8 tỷ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-SCF-A07": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A07 Chương trình tài trợ chuỗi (SCF): Bên mua chưa mở chương trình tài trợ chuỗi cung ứng",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-EXP-A01": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A01 Phạm vi tư vấn và nhóm khách hàng: Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-EXP-A02": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A02 Nhóm nợ CIC và nợ quá hạn: Chưa có giấy ủy quyền tra cứu CIC nên chưa xác minh được nhóm nợ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-EXP-A03": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A03 Thời gian hoạt động tối thiểu: Cần hoạt động tối thiểu 24 tháng (2 năm)",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-EXP-A04": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A04 Doanh thu 12 tháng tối thiểu: Doanh thu 12 tháng 2,73 tỷ dưới ngưỡng 8 tỷ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-EXP-A09": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A09 Nguồn tài trợ được xác minh: Không có bộ chứng từ xuất khẩu",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-AGR-A01": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A01 Phạm vi tư vấn và nhóm khách hàng: Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-AGR-A02": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A02 Nhóm nợ CIC và nợ quá hạn: Chưa có giấy ủy quyền tra cứu CIC nên chưa xác minh được nhóm nợ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-AGR-A03": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A03 Thời gian hoạt động tối thiểu: Cần hoạt động tối thiểu 24 tháng (2 năm)",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-AGR-A04": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A04 Doanh thu 12 tháng tối thiểu: Hộ kinh doanh chưa nộp tờ khai thuế nên doanh thu thực tế chưa được xác minh",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-AGR-A05": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A05 Ngành nghề áp dụng: Sản phẩm không áp dụng cho ngành này",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-AGR-A08": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A08 Tài sản bảo đảm bắt buộc: Cần đất nông nghiệp hoặc kho nông sản",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-AGR-A09": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A09 Nguồn tài trợ được xác minh: Không có nguồn tài trợ được xác minh phù hợp",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-ECOM-A01": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A01 Phạm vi tư vấn và nhóm khách hàng: Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-ECOM-A02": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A02 Nhóm nợ CIC và nợ quá hạn: Chưa có giấy ủy quyền tra cứu CIC nên chưa xác minh được nhóm nợ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-ECOM-A04": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A04 Doanh thu 12 tháng tối thiểu: Hộ kinh doanh chưa nộp tờ khai thuế nên doanh thu thực tế chưa được xác minh",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-ECOM-A05": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A05 Ngành nghề áp dụng: Sản phẩm không áp dụng cho ngành này",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-ECOM-A09": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A09 Nguồn tài trợ được xác minh: Không có doanh thu sàn TMĐT chờ về",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-GROW-A01": {
+      "value": "FAIL",
+      "unit": "text",
+      "label": "A01 Phạm vi tư vấn và nhóm khách hàng: Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-GROW-A02": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A02 Nhóm nợ CIC và nợ quá hạn: Chưa có giấy ủy quyền tra cứu CIC nên chưa xác minh được nhóm nợ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-GROW-A04": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A04 Doanh thu 12 tháng tối thiểu: Hộ kinh doanh chưa nộp tờ khai thuế nên doanh thu thực tế chưa được xác minh",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-HKD-A02": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A02 Nhóm nợ CIC và nợ quá hạn: Chưa có giấy ủy quyền tra cứu CIC nên chưa xác minh được nhóm nợ",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-HKD-A04": {
+      "value": "UNKNOWN",
+      "unit": "text",
+      "label": "A04 Doanh thu 12 tháng tối thiểu: Hộ kinh doanh chưa nộp tờ khai thuế nên doanh thu thực tế chưa được xác minh",
+      "tier": "Tier A",
+      "source": ""
+    },
+    "F-SME1307-P-VPB-HKD-Q": {
+      "value": 1049871000,
+      "unit": "VND",
+      "label": "P-VPB-HKD: Số tiền rút (draw q)",
+      "tier": "Tier A",
+      "source": "q = min(N, hạn mức catalogue, tỷ lệ ứng trước × nguồn xác minh)"
+    },
+    "F-SME1307-P-VPB-HKD-RATE": {
+      "value": 0.12,
+      "unit": "ratio",
+      "label": "P-VPB-HKD: Lãi suất năm áp dụng",
+      "tier": "Tier A",
+      "source": "r = r_min + hệ số CIC × (r_max - r_min)"
+    },
+    "F-SME1307-P-VPB-HKD-DAYS": {
+      "value": 180,
+      "unit": "days",
+      "label": "P-VPB-HKD: Số ngày dùng vốn d",
+      "tier": "Tier A",
+      "source": "ngày thu dự kiến - 03/12/2026 - ngày giải ngân"
+    },
+    "F-SME1307-P-VPB-HKD-COST": {
+      "value": 72628062,
+      "unit": "VND",
+      "label": "P-VPB-HKD: Chi phí chỉ báo",
+      "tier": "Tier A",
+      "source": "q × r × (d / 365) + q × phí%"
+    },
+    "F-SME1307-P-VPB-HKD-COVER": {
+      "value": 1,
+      "unit": "ratio",
+      "label": "P-VPB-HKD: Tỷ lệ phủ nhu cầu N",
+      "tier": "Tier A",
+      "source": "q / N"
+    },
+    "F-SME1307-P-VPB-HKD-SCORE": {
+      "value": 47.25,
+      "unit": "score",
+      "label": "P-VPB-HKD: Điểm Stage 2",
+      "tier": "Tier A",
+      "source": "100 × (w_C·C + w_T·T + w_R·R + w_E·E)"
+    },
+    "F-SME1307-HEAD-Q": {
+      "value": 1049871000,
+      "unit": "VND",
+      "label": "Tổng số tiền rút của phương án đề xuất",
+      "tier": "Tier A",
+      "source": "Σ q các thành phần (hạn mức sẵn có trước)"
+    },
+    "F-SME1307-HEAD-COST": {
+      "value": 72628062,
+      "unit": "VND",
+      "label": "Tổng chi phí chỉ báo của phương án đề xuất",
+      "tier": "Tier A",
+      "source": "Σ q × r × d/365 + q × phí%"
+    },
+    "F-SME1307-HEAD-QNET": {
+      "value": 1049871000,
+      "unit": "VND",
+      "label": "P-VPB-HKD: số tiền ròng sau khi trừ phần rút hạn mức sẵn có",
+      "tier": "Tier A",
+      "source": "q_ròng = N - q hạn mức sẵn có"
+    },
+    "F-SME1307-DECISION": {
+      "value": "CONDITIONAL",
+      "unit": "text",
+      "label": "Nhãn quyết định",
+      "tier": "Tier A",
+      "source": "Có phương án khả thi nhưng còn điều kiện cần bổ sung bằng chứng hoặc trả lời câu hỏi làm rõ."
+    }
+  },
+  "forecast": {
+    "asof": "2026-12-03",
+    "b0": 36538000,
+    "buffer_days": 14,
+    "opex_monthly": 14528000,
+    "weeks": [
+      {
+        "k": 1,
+        "start": "2026-12-03",
+        "end": "2026-12-09",
+        "inflow": 54309000,
+        "outflow": 50916000,
+        "balance": 39931000
+      },
+      {
+        "k": 2,
+        "start": "2026-12-10",
+        "end": "2026-12-16",
+        "inflow": 54309000,
+        "outflow": 57018000,
+        "balance": 37222000
+      },
+      {
+        "k": 3,
+        "start": "2026-12-17",
+        "end": "2026-12-23",
+        "inflow": 54309000,
+        "outflow": 88109000,
+        "balance": 3422000
+      },
+      {
+        "k": 4,
+        "start": "2026-12-24",
+        "end": "2026-12-30",
+        "inflow": 54309000,
+        "outflow": 941156000,
+        "balance": -883425000
+      },
+      {
+        "k": 5,
+        "start": "2026-12-31",
+        "end": "2027-01-06",
+        "inflow": 54309000,
+        "outflow": 50916000,
+        "balance": -880032000
+      },
+      {
+        "k": 6,
+        "start": "2027-01-07",
+        "end": "2027-01-13",
+        "inflow": 54309000,
+        "outflow": 52950000,
+        "balance": -878673000
+      },
+      {
+        "k": 7,
+        "start": "2027-01-14",
+        "end": "2027-01-20",
+        "inflow": 54309000,
+        "outflow": 91015000,
+        "balance": -915379000
+      },
+      {
+        "k": 8,
+        "start": "2027-01-21",
+        "end": "2027-01-27",
+        "inflow": 54309000,
+        "outflow": 52078000,
+        "balance": -913148000
+      },
+      {
+        "k": 9,
+        "start": "2027-01-28",
+        "end": "2027-02-03",
+        "inflow": 54309000,
+        "outflow": 51580000,
+        "balance": -910419000
+      },
+      {
+        "k": 10,
+        "start": "2027-02-04",
+        "end": "2027-02-10",
+        "inflow": 54309000,
+        "outflow": 44316000,
+        "balance": -900426000
+      },
+      {
+        "k": 11,
+        "start": "2027-02-11",
+        "end": "2027-02-17",
+        "inflow": 47268000,
+        "outflow": 50418000,
+        "balance": -903576000
+      },
+      {
+        "k": 12,
+        "start": "2027-02-18",
+        "end": "2027-02-24",
+        "inflow": 47268000,
+        "outflow": 81509000,
+        "balance": -937817000
+      },
+      {
+        "k": 13,
+        "start": "2027-02-25",
+        "end": "2027-03-03",
+        "inflow": 47268000,
+        "outflow": 51580000,
+        "balance": -942129000
+      },
+      {
+        "k": 14,
+        "start": "2027-03-04",
+        "end": "2027-03-10",
+        "inflow": 47268000,
+        "outflow": 43373000,
+        "balance": -938234000
+      },
+      {
+        "k": 15,
+        "start": "2027-03-11",
+        "end": "2027-03-17",
+        "inflow": 47268000,
+        "outflow": 49475000,
+        "balance": -940441000
+      },
+      {
+        "k": 16,
+        "start": "2027-03-18",
+        "end": "2027-03-24",
+        "inflow": 46263000,
+        "outflow": 80566000,
+        "balance": -974744000
+      },
+      {
+        "k": 17,
+        "start": "2027-03-25",
+        "end": "2027-03-31",
+        "inflow": 46263000,
+        "outflow": 50637000,
+        "balance": -979118000
+      },
+      {
+        "k": 18,
+        "start": "2027-04-01",
+        "end": "2027-04-07",
+        "inflow": 46263000,
+        "outflow": 47144000,
+        "balance": -979999000
+      },
+      {
+        "k": 19,
+        "start": "2027-04-08",
+        "end": "2027-04-14",
+        "inflow": 46263000,
+        "outflow": 49178000,
+        "balance": -982914000
+      },
+      {
+        "k": 20,
+        "start": "2027-04-15",
+        "end": "2027-04-21",
+        "inflow": 50286000,
+        "outflow": 87243000,
+        "balance": -1019871000
+      },
+      {
+        "k": 21,
+        "start": "2027-04-22",
+        "end": "2027-04-28",
+        "inflow": 977411000,
+        "outflow": 55570000,
+        "balance": -98030000
+      },
+      {
+        "k": 22,
+        "start": "2027-04-29",
+        "end": "2027-05-05",
+        "inflow": 50286000,
+        "outflow": 48088000,
+        "balance": -95832000
+      },
+      {
+        "k": 23,
+        "start": "2027-05-06",
+        "end": "2027-05-12",
+        "inflow": 50286000,
+        "outflow": 50122000,
+        "balance": -95668000
+      },
+      {
+        "k": 24,
+        "start": "2027-05-13",
+        "end": "2027-05-19",
+        "inflow": 51292000,
+        "outflow": 88187000,
+        "balance": -132563000
+      },
+      {
+        "k": 25,
+        "start": "2027-05-20",
+        "end": "2027-05-26",
+        "inflow": 51292000,
+        "outflow": 49250000,
+        "balance": -130521000
+      },
+      {
+        "k": 26,
+        "start": "2027-05-27",
+        "end": "2027-06-02",
+        "inflow": 51292000,
+        "outflow": 55823000,
+        "balance": -135052000
+      }
+    ],
+    "min_balance": -1019871000,
+    "min_week": 20,
+    "first_neg_week": 4,
+    "neg_weeks": 23,
+    "recovery_week": null,
+    "safety_buffer": 30000000,
+    "shortfall": 1019871000,
+    "need": 1049871000,
+    "need_ceil": 1050000000,
+    "critical_date": "2026-12-25",
+    "slack_days": 22,
+    "b26": -135052000,
+    "fact_ids": {
+      "b0": "F-SME1307-B0",
+      "min_balance": "F-SME1307-MINB",
+      "safety_buffer": "F-SME1307-S",
+      "shortfall": "F-SME1307-F",
+      "need": "F-SME1307-N",
+      "slack": "F-SME1307-SLACK"
+    }
+  },
+  "options": [
+    {
+      "product_id": "P-VPB-REV",
+      "provider": "VPBank",
+      "name": "Vay vốn lưu động tuần hoàn",
+      "segment": "doanh_nghiep",
+      "is_vpbank": true,
+      "in_scope": true,
+      "overall": "FAIL",
+      "pass": false,
+      "blocked_rules": [
+        {
+          "rule": "A01",
+          "reason": "Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh"
+        },
+        {
+          "rule": "A03",
+          "reason": "Cần hoạt động tối thiểu 24 tháng (2 năm)"
+        },
+        {
+          "rule": "A04",
+          "reason": "Doanh thu 12 tháng 2,73 tỷ dưới ngưỡng 8 tỷ"
+        },
+        {
+          "rule": "A10",
+          "reason": "Vay tín chấp cần CIC nhóm 1 và doanh thu từ 20 tỷ, hoặc có tài sản, hàng tồn"
+        }
+      ],
+      "stage1": "BLOCKED",
+      "role": "PRIMARY",
+      "q": null,
+      "rate": null,
+      "cost": null,
+      "score": null,
+      "rank": null,
+      "fact_ids": [],
+      "dated_repayment": null
+    },
+    {
+      "product_id": "P-VPB-LIMIT",
+      "provider": "VPBank",
+      "name": "Giải ngân hạn mức VPBank đang có",
+      "segment": "all",
+      "is_vpbank": true,
+      "in_scope": true,
+      "overall": "UNKNOWN",
+      "pass": false,
+      "blocked_rules": [],
+      "stage1": "BLOCKED",
+      "role": "SUPPLEMENTARY",
+      "q": 7978000,
+      "rate": 0.1153,
+      "cost": 471272,
+      "score": 50.28,
+      "rank": null,
+      "fact_ids": [
+        "F-SME1307-P-VPB-LIMIT-Q",
+        "F-SME1307-P-VPB-LIMIT-RATE",
+        "F-SME1307-P-VPB-LIMIT-DAYS",
+        "F-SME1307-P-VPB-LIMIT-COST",
+        "F-SME1307-P-VPB-LIMIT-COVER",
+        "F-SME1307-P-VPB-LIMIT-SCORE"
+      ],
+      "dated_repayment": null
+    },
+    {
+      "product_id": "P-VPB-OD-TSBD",
+      "provider": "VPBank",
+      "name": "Thấu chi VPBank có tài sản bảo đảm",
+      "segment": "doanh_nghiep",
+      "is_vpbank": true,
+      "in_scope": true,
+      "overall": "FAIL",
+      "pass": false,
+      "blocked_rules": [
+        {
+          "rule": "A01",
+          "reason": "Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh"
+        },
+        {
+          "rule": "A03",
+          "reason": "Cần hoạt động tối thiểu 24 tháng (2 năm)"
+        },
+        {
+          "rule": "A04",
+          "reason": "Doanh thu 12 tháng 2,73 tỷ dưới ngưỡng 5 tỷ"
+        },
+        {
+          "rule": "A08",
+          "reason": "Cần bất động sản, máy móc hoặc sổ tiết kiệm làm tài sản bảo đảm"
+        },
+        {
+          "rule": "A09",
+          "reason": "Không có nguồn tài trợ được xác minh phù hợp"
+        }
+      ],
+      "stage1": "BLOCKED",
+      "role": "PRIMARY",
+      "q": null,
+      "rate": null,
+      "cost": null,
+      "score": null,
+      "rank": null,
+      "fact_ids": [],
+      "dated_repayment": null
+    },
+    {
+      "product_id": "P-VPB-OD-HDDT",
+      "provider": "VPBank",
+      "name": "Thấu chi hóa đơn điện tử VPBank",
+      "segment": "all",
+      "is_vpbank": true,
+      "in_scope": true,
+      "overall": "UNKNOWN",
+      "pass": false,
+      "blocked_rules": [],
+      "stage1": "CONDITIONAL",
+      "role": "PRIMARY",
+      "q": 500000000,
+      "rate": 0.204,
+      "cost": 51978082,
+      "score": 38,
+      "rank": 2,
+      "fact_ids": [
+        "F-SME1307-P-VPB-OD-HDDT-Q",
+        "F-SME1307-P-VPB-OD-HDDT-RATE",
+        "F-SME1307-P-VPB-OD-HDDT-DAYS",
+        "F-SME1307-P-VPB-OD-HDDT-COST",
+        "F-SME1307-P-VPB-OD-HDDT-COVER",
+        "F-SME1307-P-VPB-OD-HDDT-SCORE"
+      ],
+      "dated_repayment": null
+    },
+    {
+      "product_id": "P-VPB-FACT",
+      "provider": "VPBank",
+      "name": "Bao thanh toán nội địa VPBank",
+      "segment": "doanh_nghiep",
+      "is_vpbank": true,
+      "in_scope": true,
+      "overall": "FAIL",
+      "pass": false,
+      "blocked_rules": [
+        {
+          "rule": "A01",
+          "reason": "Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh"
+        },
+        {
+          "rule": "A03",
+          "reason": "Cần hoạt động tối thiểu 24 tháng (2 năm)"
+        },
+        {
+          "rule": "A04",
+          "reason": "Doanh thu 12 tháng 2,73 tỷ dưới ngưỡng 8 tỷ"
+        },
+        {
+          "rule": "A09",
+          "reason": "Chưa có công nợ được bên mua xác nhận"
+        }
+      ],
+      "stage1": "BLOCKED",
+      "role": "PRIMARY",
+      "q": null,
+      "rate": null,
+      "cost": null,
+      "score": null,
+      "rank": null,
+      "fact_ids": [],
+      "dated_repayment": null
+    },
+    {
+      "product_id": "P-VPB-PO",
+      "provider": "VPBank",
+      "name": "Tài trợ đơn hàng VPBank",
+      "segment": "doanh_nghiep",
+      "is_vpbank": true,
+      "in_scope": true,
+      "overall": "FAIL",
+      "pass": false,
+      "blocked_rules": [
+        {
+          "rule": "A01",
+          "reason": "Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh"
+        },
+        {
+          "rule": "A03",
+          "reason": "Cần hoạt động tối thiểu 24 tháng (2 năm)"
+        },
+        {
+          "rule": "A04",
+          "reason": "Doanh thu 12 tháng 2,73 tỷ dưới ngưỡng 8 tỷ"
+        },
+        {
+          "rule": "A09",
+          "reason": "Chưa có hợp đồng/đơn hàng đã ký, chưa giao"
+        }
+      ],
+      "stage1": "BLOCKED",
+      "role": "PRIMARY",
+      "q": null,
+      "rate": null,
+      "cost": null,
+      "score": null,
+      "rank": null,
+      "fact_ids": [],
+      "dated_repayment": null
+    },
+    {
+      "product_id": "P-VPB-SCF",
+      "provider": "VPBank",
+      "name": "Tài trợ chuỗi cung ứng VPBank",
+      "segment": "doanh_nghiep",
+      "is_vpbank": true,
+      "in_scope": true,
+      "overall": "FAIL",
+      "pass": false,
+      "blocked_rules": [
+        {
+          "rule": "A01",
+          "reason": "Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh"
+        },
+        {
+          "rule": "A03",
+          "reason": "Cần hoạt động tối thiểu 24 tháng (2 năm)"
+        },
+        {
+          "rule": "A04",
+          "reason": "Doanh thu 12 tháng 2,73 tỷ dưới ngưỡng 8 tỷ"
+        },
+        {
+          "rule": "A07",
+          "reason": "Bên mua chưa mở chương trình tài trợ chuỗi cung ứng"
+        }
+      ],
+      "stage1": "BLOCKED",
+      "role": "PRIMARY",
+      "q": null,
+      "rate": null,
+      "cost": null,
+      "score": null,
+      "rank": null,
+      "fact_ids": [],
+      "dated_repayment": null
+    },
+    {
+      "product_id": "P-VPB-EXP",
+      "provider": "VPBank",
+      "name": "Chiết khấu chứng từ xuất khẩu VPBank",
+      "segment": "doanh_nghiep",
+      "is_vpbank": true,
+      "in_scope": true,
+      "overall": "FAIL",
+      "pass": false,
+      "blocked_rules": [
+        {
+          "rule": "A01",
+          "reason": "Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh"
+        },
+        {
+          "rule": "A03",
+          "reason": "Cần hoạt động tối thiểu 24 tháng (2 năm)"
+        },
+        {
+          "rule": "A04",
+          "reason": "Doanh thu 12 tháng 2,73 tỷ dưới ngưỡng 8 tỷ"
+        },
+        {
+          "rule": "A09",
+          "reason": "Không có bộ chứng từ xuất khẩu"
+        }
+      ],
+      "stage1": "BLOCKED",
+      "role": "PRIMARY",
+      "q": null,
+      "rate": null,
+      "cost": null,
+      "score": null,
+      "rank": null,
+      "fact_ids": [],
+      "dated_repayment": null
+    },
+    {
+      "product_id": "P-VPB-AGR",
+      "provider": "VPBank",
+      "name": "Vay thời vụ nông nghiệp VPBank",
+      "segment": "doanh_nghiep",
+      "is_vpbank": true,
+      "in_scope": true,
+      "overall": "FAIL",
+      "pass": false,
+      "blocked_rules": [
+        {
+          "rule": "A01",
+          "reason": "Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh"
+        },
+        {
+          "rule": "A03",
+          "reason": "Cần hoạt động tối thiểu 24 tháng (2 năm)"
+        },
+        {
+          "rule": "A05",
+          "reason": "Sản phẩm không áp dụng cho ngành này"
+        },
+        {
+          "rule": "A08",
+          "reason": "Cần đất nông nghiệp hoặc kho nông sản"
+        },
+        {
+          "rule": "A09",
+          "reason": "Không có nguồn tài trợ được xác minh phù hợp"
+        }
+      ],
+      "stage1": "BLOCKED",
+      "role": "PRIMARY",
+      "q": null,
+      "rate": null,
+      "cost": null,
+      "score": null,
+      "rank": null,
+      "fact_ids": [],
+      "dated_repayment": null
+    },
+    {
+      "product_id": "P-VPB-ECOM",
+      "provider": "VPBank",
+      "name": "Ứng doanh thu nhà bán VPBank",
+      "segment": "doanh_nghiep",
+      "is_vpbank": true,
+      "in_scope": true,
+      "overall": "FAIL",
+      "pass": false,
+      "blocked_rules": [
+        {
+          "rule": "A01",
+          "reason": "Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh"
+        },
+        {
+          "rule": "A05",
+          "reason": "Sản phẩm không áp dụng cho ngành này"
+        },
+        {
+          "rule": "A09",
+          "reason": "Không có doanh thu sàn TMĐT chờ về"
+        }
+      ],
+      "stage1": "BLOCKED",
+      "role": "PRIMARY",
+      "q": null,
+      "rate": null,
+      "cost": null,
+      "score": null,
+      "rank": null,
+      "fact_ids": [],
+      "dated_repayment": null
+    },
+    {
+      "product_id": "P-VPB-GROW",
+      "provider": "VPBank",
+      "name": "Hạn mức số Grow 500 VPBank",
+      "segment": "doanh_nghiep",
+      "is_vpbank": true,
+      "in_scope": true,
+      "overall": "FAIL",
+      "pass": false,
+      "blocked_rules": [
+        {
+          "rule": "A01",
+          "reason": "Sản phẩm chỉ dành cho doanh nghiệp, không dành cho hộ kinh doanh"
+        }
+      ],
+      "stage1": "BLOCKED",
+      "role": "PRIMARY",
+      "q": null,
+      "rate": null,
+      "cost": null,
+      "score": null,
+      "rank": null,
+      "fact_ids": [],
+      "dated_repayment": null
+    },
+    {
+      "product_id": "P-VPB-HKD",
+      "provider": "VPBank",
+      "name": "Vay vốn lưu động hộ kinh doanh VPBank",
+      "segment": "ho_kinh_doanh",
+      "is_vpbank": true,
+      "in_scope": true,
+      "overall": "UNKNOWN",
+      "pass": false,
+      "blocked_rules": [],
+      "stage1": "CONDITIONAL",
+      "role": "PRIMARY",
+      "q": 1049871000,
+      "rate": 0.12,
+      "cost": 72628062,
+      "score": 47.25,
+      "rank": 1,
+      "fact_ids": [
+        "F-SME1307-P-VPB-HKD-Q",
+        "F-SME1307-P-VPB-HKD-RATE",
+        "F-SME1307-P-VPB-HKD-DAYS",
+        "F-SME1307-P-VPB-HKD-COST",
+        "F-SME1307-P-VPB-HKD-COVER",
+        "F-SME1307-P-VPB-HKD-SCORE"
+      ],
+      "dated_repayment": null
+    }
+  ],
+  "headline": {
+    "components": [
+      {
+        "product_id": "P-VPB-HKD",
+        "q": 1049871000,
+        "cost": 72628062
+      }
+    ],
+    "total_q": 1049871000,
+    "total_cost": 72628062
+  },
+  "vpbank_alt": null,
+  "non_credit_levers": [
+    {
+      "id": "LEVER-FREE-LIMIT",
+      "title": "Tận dụng hạn mức sẵn có tại VPBank",
+      "description": "Rút linh hoạt phần hạn mức chưa dùng trước khi cân nhắc mở khoản vay mới.",
+      "impact_vnd": 7978000,
+      "impact_kind": "one_off",
+      "is_scenario": false,
+      "fact_id": "F-SME1307-B0"
+    },
+    {
+      "id": "LEVER-DEFER-AP",
+      "title": "Thương lượng giãn hạn thanh toán nhà cung cấp",
+      "description": "2 khoản sắp đến hạn; lùi 2–3 tuần giúp giảm đỉnh thiếu hụt.",
+      "impact_vnd": 948116000,
+      "impact_kind": "one_off",
+      "is_scenario": false,
+      "fact_id": "F-SME1307-N"
+    },
+    {
+      "id": "LEVER-OWNER-EQUITY",
+      "title": "Cân nhắc vốn chủ bổ sung tạm thời",
+      "description": "Góp một phần vốn ngắn hạn cho phần thiếu hụt thực tế sẽ giảm chi phí lãi vay tương ứng.",
+      "impact_vnd": 1019871000,
+      "impact_kind": "one_off",
+      "is_scenario": false,
+      "fact_id": "F-SME1307-F"
+    }
+  ],
+  "documents": [
+    {
+      "id": "DOC-SME1307-01",
+      "title": "Giấy chứng nhận đăng ký hộ kinh doanh",
+      "status": "VERIFIED",
+      "tier": "B",
+      "required_for": "Thông tư 39"
+    },
+    {
+      "id": "DOC-SME1307-02",
+      "title": "Giấy ủy quyền tra cứu CIC",
+      "status": "MISSING",
+      "tier": "B",
+      "required_for": "Thông tư 39"
+    },
+    {
+      "id": "DOC-SME1307-03",
+      "title": "Tờ khai thuế 12 tháng gần nhất",
+      "status": "MISSING",
+      "tier": "B",
+      "required_for": "Thông tư 39"
+    },
+    {
+      "id": "DOC-SME1307-04",
+      "title": "Sao kê tài khoản thanh toán 12 tháng",
+      "status": "VERIFIED",
+      "tier": "B",
+      "required_for": "Thông tư 39"
+    },
+    {
+      "id": "DOC-SME1307-05",
+      "title": "Báo cáo tài chính năm gần nhất và số liệu tạm",
+      "status": "VERIFIED",
+      "tier": "B",
+      "required_for": "Thông tư 39"
+    }
+  ],
+  "docs_summary": {
+    "verified": 3,
+    "total": 5,
+    "missing": [
+      "Giấy ủy quyền tra cứu CIC",
+      "Tờ khai thuế 12 tháng gần nhất"
+    ]
+  },
+  "contract_documents": [],
+  "inventory_certification_needed": false,
+  "clarifying_questions": [],
+  "ar_conflict": null,
+  "draft_text": "Nhu cầu vốn bổ sung 1,05 tỷ [F-SME1307-N], số dư thấp nhất -1,02 tỷ ở tuần 20 [F-SME1307-MINB]. Có phương án khả thi nhưng còn điều kiện cần bổ sung bằng chứng hoặc trả lời câu hỏi làm rõ. Phương án đề xuất: P-VPB-HKD 1,05 tỷ [F-SME1307-P-VPB-HKD-Q].\n\nAdvisory output only - not a credit approval decision."
+}

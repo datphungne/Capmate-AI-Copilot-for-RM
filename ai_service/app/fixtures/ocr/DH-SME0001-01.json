@@ -1,0 +1,57 @@
+{
+  "document_id": "DH-SME0001-01",
+  "source_id": "OCR-DH-SME0001-01",
+  "counterparty_token": "BUYER_5B21",
+  "value_vnd": 6635058000,
+  "cost_vnd": 4844689000,
+  "signed_date": "2026-11-20",
+  "delivery_date": "2027-02-26",
+  "collection_date": "2027-03-08",
+  "fields": [
+    {
+      "key": "value",
+      "label": "Giá trị hợp đồng",
+      "value": "6.635.058.000 ₫",
+      "raw": "6.635.058.000 VND",
+      "confidence": 0.99,
+      "fact_id": "F-SME0001-DOC-VALUE"
+    },
+    {
+      "key": "cost",
+      "label": "Chi phí thực hiện",
+      "value": "4.844.689.000 ₫",
+      "raw": "4.844.689.000 VND",
+      "confidence": 0.97,
+      "fact_id": "F-SME0001-DOC-COST"
+    },
+    {
+      "key": "signed",
+      "label": "Ngày ký",
+      "value": "20/11/2026",
+      "raw": "20/11/2026",
+      "confidence": 0.99,
+      "fact_id": "F-SME0001-DOC-SIGNED"
+    },
+    {
+      "key": "delivery",
+      "label": "Ngày giao hàng",
+      "value": "26/02/2027",
+      "raw": "26/02/2027",
+      "confidence": 0.98,
+      "fact_id": "F-SME0001-DOC-DELIVERY"
+    },
+    {
+      "key": "collect",
+      "label": "Ngày thu tiền",
+      "value": "08/03/2027",
+      "raw": "08/03/2027",
+      "confidence": 0.98,
+      "fact_id": "F-SME0001-DOC-COLLECT"
+    }
+  ],
+  "reconciliation": {
+    "ap_id": "AP-SME0001-0037",
+    "ap_amount": 4844689000,
+    "note": "Chi phí hợp đồng khớp khoản phải trả AP-SME0001-0037 đáo hạn 23/12/2026."
+  }
+}

@@ -17,7 +17,13 @@ toan-canh-san-pham.html
 !/docs/sequence_diagram/
 !/docs/api_spec/
 !/docs/test_report/
+!/docs/ai_service/
 backend/__pycache__/
 backend/**/__pycache__/
 backend/.pytest_cache/
 backend/*.db
+ai_service/models/
+ai_service/**/__pycache__/
+ai_service/.coverage
+ai_service/.ruff_cache/
+ai_service/.pytest_cache/

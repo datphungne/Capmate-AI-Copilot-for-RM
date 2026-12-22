@@ -28,9 +28,24 @@ cp .env.example .env
 docker compose up --build -d
 # UI: http://localhost:8080
 # API docs: http://localhost:8001/docs
+# AI service: http://localhost:8002/docs (mock providers by default)
 ```
 
-The backend creates tables and seeds the synthetic sample data on startup. Login uses the backend API. AI chat and generated advice remain local demo flows.
+The backend creates tables and seeds the synthetic sample data on startup. Login uses the backend API. The React screens still render AI chat and generated advice with their local demo logic; the AI service below exposes the same capabilities as an API.
+
+## AI service
+
+`ai_service/` is a FastAPI service for the customer chat agent, RM advisory drafts, contract OCR / field extraction and a Vietnamese knowledge base (RAG). The backend proxies it under `/api/ai/*` and enforces consent and case state from its database before forwarding. Every capability runs on a deterministic, grounded mock by default (no model, no GPU, no network) and switches to a real engine by configuration:
+
+```bash
+docker compose up -d                                  # ai service in mock mode on :8002
+ai_service/scripts/download_models.sh                 # GGUF models for llama.cpp (~2.5 GB, git-ignored)
+AI_LLM_PROVIDER=llamacpp AI_EMBED_PROVIDER=llamacpp AI_RERANK_PROVIDER=llamacpp \
+  docker compose --profile llm up -d                  # llama.cpp chat, embeddings and rerank servers
+AI_SERVICE_URL=http://ai-ocr:8000 docker compose --profile ocr up -d --build   # Tesseract OCR instance
+```
+
+Failed or slow real engines degrade to the mock (`meta.degraded=true`) within the request budget. Details, environment variables and test commands: [ai_service/README.md](ai_service/README.md); design: [docs/ai_service/DESIGN.md](docs/ai_service/DESIGN.md); API: [API specification](docs/api_spec/API_SPEC.md#ai-service).
 
 ## Test
 
@@ -40,6 +55,13 @@ python3 -m venv .venv
 . .venv/bin/activate
 pip install -r backend/requirements.txt
 cd backend && pytest -q
+```
+
+AI service tests run offline, without Docker or models:
+
+```bash
+cd ai_service && python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/pytest -q --cov=app
 ```
 
 See [API specification](docs/api_spec/API_SPEC.md) and [test report](docs/test_report/TEST_REPORT.md).

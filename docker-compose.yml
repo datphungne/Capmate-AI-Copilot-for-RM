@@ -35,14 +35,98 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-capmate}:${POSTGRES_PASSWORD:-capmate_dev}@db:5432/${POSTGRES_DB:-capmate}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:8080}
+      AI_SERVICE_URL: ${AI_SERVICE_URL:-http://ai:8000}
     depends_on:
       db:
+        condition: service_healthy
+      ai:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
       interval: 10s
       timeout: 3s
       retries: 10
+
+  # AI service: mock providers by default (no model needed). Real engines: set AI_*_PROVIDER, see ai_service/README.md.
+  ai: &ai
+    build:
+      context: ./ai_service
+      args:
+        WITH_TESSERACT: "false"
+    ports:
+      - "${AI_PORT:-8002}:8000"
+    environment: &ai-env
+      AI_LLM_PROVIDER: ${AI_LLM_PROVIDER:-mock}
+      AI_EMBED_PROVIDER: ${AI_EMBED_PROVIDER:-mock}
+      AI_RERANK_PROVIDER: ${AI_RERANK_PROVIDER:-mock}
+      AI_OCR_PROVIDER: ${AI_OCR_PROVIDER:-mock}
+      AI_TIMEOUT_S: ${AI_TIMEOUT_S:-15}
+      AI_RETRIES: ${AI_RETRIES:-1}
+      AI_FALLBACK_TO_MOCK: ${AI_FALLBACK_TO_MOCK:-true}
+      AI_REQUEST_BUDGET_S: ${AI_REQUEST_BUDGET_S:-40}
+      LLAMACPP_CHAT_URL: ${LLAMACPP_CHAT_URL:-http://llamacpp-chat:8080}
+      LLAMACPP_EMBED_URL: ${LLAMACPP_EMBED_URL:-http://llamacpp-embed:8080}
+      LLAMACPP_RERANK_URL: ${LLAMACPP_RERANK_URL:-http://llamacpp-rerank:8080}
+      OPENAI_COMPAT_URL: ${OPENAI_COMPAT_URL:-}
+      OPENAI_COMPAT_API_KEY: ${OPENAI_COMPAT_API_KEY:-}
+      OPENAI_COMPAT_MODEL: ${OPENAI_COMPAT_MODEL:-}
+      AI_LOG_LEVEL: ${AI_LOG_LEVEL:-INFO}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  # Profile `ocr`: an AI instance built with Tesseract (vie+eng) using AI_OCR_PROVIDER=tesseract.
+  # Point the backend at it with AI_SERVICE_URL=http://ai-ocr:8000.
+  ai-ocr:
+    <<: *ai
+    profiles: ["ocr"]
+    build:
+      context: ./ai_service
+      args:
+        WITH_TESSERACT: "true"
+    ports:
+      - "${AI_OCR_PORT:-8003}:8000"
+    environment:
+      <<: *ai-env
+      AI_OCR_PROVIDER: tesseract
+
+  # Profile `llm`: llama.cpp servers for chat, embeddings and rerank. Models: ai_service/scripts/download_models.sh.
+  llamacpp-chat:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    profiles: ["llm"]
+    command: ["-m", "/models/${LLM_MODEL_FILE:-qwen2.5-1.5b-instruct-q4_k_m.gguf}", "-c", "4096", "--host", "0.0.0.0", "--port", "8080"]
+    volumes:
+      - ./ai_service/models:/models:ro
+    ports:
+      - "${LLAMACPP_CHAT_PORT:-8090}:8080"
+    healthcheck: &llamacpp-health
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+
+  llamacpp-embed:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    profiles: ["llm"]
+    command: ["-m", "/models/${EMBED_MODEL_FILE:-bge-m3-q8_0.gguf}", "--embeddings", "-c", "8192", "-b", "2048", "-ub", "2048", "--host", "0.0.0.0", "--port", "8080"]
+    volumes:
+      - ./ai_service/models:/models:ro
+    ports:
+      - "${LLAMACPP_EMBED_PORT:-8091}:8080"
+    healthcheck: *llamacpp-health
+
+  llamacpp-rerank:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    profiles: ["llm"]
+    command: ["-m", "/models/${RERANK_MODEL_FILE:-bge-reranker-v2-m3-Q8_0.gguf}", "--rerank", "-c", "8192", "-b", "2048", "-ub", "2048", "--host", "0.0.0.0", "--port", "8080"]
+    volumes:
+      - ./ai_service/models:/models:ro
+    ports:
+      - "${LLAMACPP_RERANK_PORT:-8092}:8080"
+    healthcheck: *llamacpp-health
 
   frontend:
     build:

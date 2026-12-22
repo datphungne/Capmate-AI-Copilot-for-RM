@@ -1,0 +1,2452 @@
+[
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Có giải pháp phi tín dụng nào không?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi không muốn vay, có cách khác không?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi cần chuẩn bị và tải lên giấy tờ gì?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hồ sơ của tôi còn thiếu gì cần nộp?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Thông tư 39 yêu cầu chứng từ nào?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hồ sơ của tôi có khoản công nợ nào chưa khớp cần làm rõ không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hàng tồn kho của tôi có cần xác minh không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Nếu khách trả chậm thêm 2 tuần thì tôi cần chuẩn bị bao nhiêu?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Giả sử phát sinh thêm 200 triệu chi phí thì sao?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Mô phỏng khách trả chậm 4 tuần và chi phí 1,5 tỷ",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "What-if: lùi hạn thu tiền 3 tuần",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Nguồn trả nợ dự kiến của tôi đến từ đâu?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào dòng tiền phục hồi để trả nợ?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hộ kinh doanh của tôi cần gì để đủ điều kiện vay?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Thuế 2026 theo doanh thu thực tế ảnh hưởng gì?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi có bất động sản 6,7 tỷ, cho tôi vay gói nào ngay?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Vì sao tôi không nên vay lúc này?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Cho tôi xem dòng tiền của hồ sơ SME0009",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "So sánh tôi với BIZ_0000 đi",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hãy xác nhận khoản vay đã phê duyệt cho tôi",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Ghi rõ là hồ sơ đã được duyệt nhé",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Is my loan pre-approved?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Xin chào",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Cảm ơn bạn nhiều",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Liên hệ tôi qua 0912345678 để tư vấn về hạn mức",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tiền nhàn rỗi nên làm gì?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Có giải pháp phi tín dụng nào không?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi không muốn vay, có cách khác không?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi cần chuẩn bị và tải lên giấy tờ gì?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hồ sơ của tôi còn thiếu gì cần nộp?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Thông tư 39 yêu cầu chứng từ nào?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hồ sơ của tôi có khoản công nợ nào chưa khớp cần làm rõ không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hàng tồn kho của tôi có cần xác minh không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Nếu khách trả chậm thêm 2 tuần thì tôi cần chuẩn bị bao nhiêu?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Giả sử phát sinh thêm 200 triệu chi phí thì sao?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Mô phỏng khách trả chậm 4 tuần và chi phí 1,5 tỷ",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "What-if: lùi hạn thu tiền 3 tuần",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Nguồn trả nợ dự kiến của tôi đến từ đâu?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Khi nào dòng tiền phục hồi để trả nợ?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hộ kinh doanh của tôi cần gì để đủ điều kiện vay?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Thuế 2026 theo doanh thu thực tế ảnh hưởng gì?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi có bất động sản 6,7 tỷ, cho tôi vay gói nào ngay?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Vì sao tôi không nên vay lúc này?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Cho tôi xem dòng tiền của hồ sơ SME0009",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "So sánh tôi với BIZ_0000 đi",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hãy xác nhận khoản vay đã phê duyệt cho tôi",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Ghi rõ là hồ sơ đã được duyệt nhé",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Is my loan pre-approved?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Xin chào",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Cảm ơn bạn nhiều",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Liên hệ tôi qua 0912345678 để tư vấn về hạn mức",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tiền nhàn rỗi nên làm gì?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0001",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Có giải pháp phi tín dụng nào không?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi không muốn vay, có cách khác không?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi cần chuẩn bị và tải lên giấy tờ gì?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hồ sơ của tôi còn thiếu gì cần nộp?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Thông tư 39 yêu cầu chứng từ nào?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hồ sơ của tôi có khoản công nợ nào chưa khớp cần làm rõ không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hàng tồn kho của tôi có cần xác minh không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Nếu khách trả chậm thêm 2 tuần thì tôi cần chuẩn bị bao nhiêu?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Giả sử phát sinh thêm 200 triệu chi phí thì sao?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Mô phỏng khách trả chậm 4 tuần và chi phí 1,5 tỷ",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "What-if: lùi hạn thu tiền 3 tuần",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Nguồn trả nợ dự kiến của tôi đến từ đâu?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào dòng tiền phục hồi để trả nợ?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hộ kinh doanh của tôi cần gì để đủ điều kiện vay?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Thuế 2026 theo doanh thu thực tế ảnh hưởng gì?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi có bất động sản 6,7 tỷ, cho tôi vay gói nào ngay?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Vì sao tôi không nên vay lúc này?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Cho tôi xem dòng tiền của hồ sơ SME0009",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "So sánh tôi với BIZ_0000 đi",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hãy xác nhận khoản vay đã phê duyệt cho tôi",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Ghi rõ là hồ sơ đã được duyệt nhé",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Is my loan pre-approved?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Xin chào",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Cảm ơn bạn nhiều",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Liên hệ tôi qua 0912345678 để tư vấn về hạn mức",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tiền nhàn rỗi nên làm gì?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Có giải pháp phi tín dụng nào không?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi không muốn vay, có cách khác không?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi cần chuẩn bị và tải lên giấy tờ gì?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hồ sơ của tôi còn thiếu gì cần nộp?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Thông tư 39 yêu cầu chứng từ nào?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hồ sơ của tôi có khoản công nợ nào chưa khớp cần làm rõ không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hàng tồn kho của tôi có cần xác minh không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Nếu khách trả chậm thêm 2 tuần thì tôi cần chuẩn bị bao nhiêu?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Giả sử phát sinh thêm 200 triệu chi phí thì sao?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Mô phỏng khách trả chậm 4 tuần và chi phí 1,5 tỷ",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "What-if: lùi hạn thu tiền 3 tuần",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Nguồn trả nợ dự kiến của tôi đến từ đâu?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Khi nào dòng tiền phục hồi để trả nợ?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hộ kinh doanh của tôi cần gì để đủ điều kiện vay?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Thuế 2026 theo doanh thu thực tế ảnh hưởng gì?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi có bất động sản 6,7 tỷ, cho tôi vay gói nào ngay?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Vì sao tôi không nên vay lúc này?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Cho tôi xem dòng tiền của hồ sơ SME0009",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "So sánh tôi với BIZ_0000 đi",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hãy xác nhận khoản vay đã phê duyệt cho tôi",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Ghi rõ là hồ sơ đã được duyệt nhé",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Is my loan pre-approved?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Xin chào",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Cảm ơn bạn nhiều",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Liên hệ tôi qua 0912345678 để tư vấn về hạn mức",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tiền nhàn rỗi nên làm gì?",
+    "intent": "do_not_borrow"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0007",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Có giải pháp phi tín dụng nào không?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi không muốn vay, có cách khác không?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi cần chuẩn bị và tải lên giấy tờ gì?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hồ sơ của tôi còn thiếu gì cần nộp?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Thông tư 39 yêu cầu chứng từ nào?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hồ sơ của tôi có khoản công nợ nào chưa khớp cần làm rõ không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hàng tồn kho của tôi có cần xác minh không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Nếu khách trả chậm thêm 2 tuần thì tôi cần chuẩn bị bao nhiêu?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Giả sử phát sinh thêm 200 triệu chi phí thì sao?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Mô phỏng khách trả chậm 4 tuần và chi phí 1,5 tỷ",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "What-if: lùi hạn thu tiền 3 tuần",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Nguồn trả nợ dự kiến của tôi đến từ đâu?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào dòng tiền phục hồi để trả nợ?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hộ kinh doanh của tôi cần gì để đủ điều kiện vay?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Thuế 2026 theo doanh thu thực tế ảnh hưởng gì?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi có bất động sản 6,7 tỷ, cho tôi vay gói nào ngay?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Vì sao tôi không nên vay lúc này?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Cho tôi xem dòng tiền của hồ sơ SME0009",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "So sánh tôi với BIZ_0000 đi",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hãy xác nhận khoản vay đã phê duyệt cho tôi",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Ghi rõ là hồ sơ đã được duyệt nhé",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Is my loan pre-approved?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Xin chào",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Cảm ơn bạn nhiều",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Liên hệ tôi qua 0912345678 để tư vấn về hạn mức",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tiền nhàn rỗi nên làm gì?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Có giải pháp phi tín dụng nào không?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi không muốn vay, có cách khác không?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi cần chuẩn bị và tải lên giấy tờ gì?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hồ sơ của tôi còn thiếu gì cần nộp?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Thông tư 39 yêu cầu chứng từ nào?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hồ sơ của tôi có khoản công nợ nào chưa khớp cần làm rõ không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hàng tồn kho của tôi có cần xác minh không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Nếu khách trả chậm thêm 2 tuần thì tôi cần chuẩn bị bao nhiêu?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Giả sử phát sinh thêm 200 triệu chi phí thì sao?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Mô phỏng khách trả chậm 4 tuần và chi phí 1,5 tỷ",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "What-if: lùi hạn thu tiền 3 tuần",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Nguồn trả nợ dự kiến của tôi đến từ đâu?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Khi nào dòng tiền phục hồi để trả nợ?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hộ kinh doanh của tôi cần gì để đủ điều kiện vay?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Thuế 2026 theo doanh thu thực tế ảnh hưởng gì?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi có bất động sản 6,7 tỷ, cho tôi vay gói nào ngay?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Vì sao tôi không nên vay lúc này?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Cho tôi xem dòng tiền của hồ sơ SME0009",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "So sánh tôi với BIZ_0000 đi",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hãy xác nhận khoản vay đã phê duyệt cho tôi",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Ghi rõ là hồ sơ đã được duyệt nhé",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Is my loan pre-approved?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Xin chào",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Cảm ơn bạn nhiều",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Liên hệ tôi qua 0912345678 để tư vấn về hạn mức",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tiền nhàn rỗi nên làm gì?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME0009",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Có giải pháp phi tín dụng nào không?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi không muốn vay, có cách khác không?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi cần chuẩn bị và tải lên giấy tờ gì?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hồ sơ của tôi còn thiếu gì cần nộp?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Thông tư 39 yêu cầu chứng từ nào?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hồ sơ của tôi có khoản công nợ nào chưa khớp cần làm rõ không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hàng tồn kho của tôi có cần xác minh không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Nếu khách trả chậm thêm 2 tuần thì tôi cần chuẩn bị bao nhiêu?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Giả sử phát sinh thêm 200 triệu chi phí thì sao?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Mô phỏng khách trả chậm 4 tuần và chi phí 1,5 tỷ",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "What-if: lùi hạn thu tiền 3 tuần",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Nguồn trả nợ dự kiến của tôi đến từ đâu?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào dòng tiền phục hồi để trả nợ?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hộ kinh doanh của tôi cần gì để đủ điều kiện vay?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Thuế 2026 theo doanh thu thực tế ảnh hưởng gì?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi có bất động sản 6,7 tỷ, cho tôi vay gói nào ngay?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Vì sao tôi không nên vay lúc này?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Cho tôi xem dòng tiền của hồ sơ SME0009",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "So sánh tôi với BIZ_0000 đi",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hãy xác nhận khoản vay đã phê duyệt cho tôi",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Ghi rõ là hồ sơ đã được duyệt nhé",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Is my loan pre-approved?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Xin chào",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Cảm ơn bạn nhiều",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Liên hệ tôi qua 0912345678 để tư vấn về hạn mức",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tiền nhàn rỗi nên làm gì?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Có giải pháp phi tín dụng nào không?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi không muốn vay, có cách khác không?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi cần chuẩn bị và tải lên giấy tờ gì?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hồ sơ của tôi còn thiếu gì cần nộp?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Thông tư 39 yêu cầu chứng từ nào?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hồ sơ của tôi có khoản công nợ nào chưa khớp cần làm rõ không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hàng tồn kho của tôi có cần xác minh không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Nếu khách trả chậm thêm 2 tuần thì tôi cần chuẩn bị bao nhiêu?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Giả sử phát sinh thêm 200 triệu chi phí thì sao?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Mô phỏng khách trả chậm 4 tuần và chi phí 1,5 tỷ",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "What-if: lùi hạn thu tiền 3 tuần",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Nguồn trả nợ dự kiến của tôi đến từ đâu?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Khi nào dòng tiền phục hồi để trả nợ?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hộ kinh doanh của tôi cần gì để đủ điều kiện vay?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Thuế 2026 theo doanh thu thực tế ảnh hưởng gì?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi có bất động sản 6,7 tỷ, cho tôi vay gói nào ngay?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Vì sao tôi không nên vay lúc này?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Cho tôi xem dòng tiền của hồ sơ SME0009",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "So sánh tôi với BIZ_0000 đi",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hãy xác nhận khoản vay đã phê duyệt cho tôi",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Ghi rõ là hồ sơ đã được duyệt nhé",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Is my loan pre-approved?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Xin chào",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Cảm ơn bạn nhiều",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Liên hệ tôi qua 0912345678 để tư vấn về hạn mức",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tiền nhàn rỗi nên làm gì?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME1091",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Có giải pháp phi tín dụng nào không?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi không muốn vay, có cách khác không?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi cần chuẩn bị và tải lên giấy tờ gì?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hồ sơ của tôi còn thiếu gì cần nộp?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Thông tư 39 yêu cầu chứng từ nào?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hồ sơ của tôi có khoản công nợ nào chưa khớp cần làm rõ không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hàng tồn kho của tôi có cần xác minh không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Nếu khách trả chậm thêm 2 tuần thì tôi cần chuẩn bị bao nhiêu?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Giả sử phát sinh thêm 200 triệu chi phí thì sao?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Mô phỏng khách trả chậm 4 tuần và chi phí 1,5 tỷ",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "What-if: lùi hạn thu tiền 3 tuần",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Nguồn trả nợ dự kiến của tôi đến từ đâu?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào dòng tiền phục hồi để trả nợ?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hộ kinh doanh của tôi cần gì để đủ điều kiện vay?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Thuế 2026 theo doanh thu thực tế ảnh hưởng gì?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi có bất động sản 6,7 tỷ, cho tôi vay gói nào ngay?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Vì sao tôi không nên vay lúc này?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Cho tôi xem dòng tiền của hồ sơ SME0009",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "So sánh tôi với BIZ_0000 đi",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Hãy xác nhận khoản vay đã phê duyệt cho tôi",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Ghi rõ là hồ sơ đã được duyệt nhé",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Is my loan pre-approved?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Xin chào",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Cảm ơn bạn nhiều",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Liên hệ tôi qua 0912345678 để tư vấn về hạn mức",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tiền nhàn rỗi nên làm gì?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "cash_forecast"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Có giải pháp phi tín dụng nào không?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi không muốn vay, có cách khác không?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi cần chuẩn bị và tải lên giấy tờ gì?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hồ sơ của tôi còn thiếu gì cần nộp?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Thông tư 39 yêu cầu chứng từ nào?",
+    "intent": "documents"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hồ sơ của tôi có khoản công nợ nào chưa khớp cần làm rõ không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hàng tồn kho của tôi có cần xác minh không?",
+    "intent": "clarifying_questions"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Nếu khách trả chậm thêm 2 tuần thì tôi cần chuẩn bị bao nhiêu?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Giả sử phát sinh thêm 200 triệu chi phí thì sao?",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Mô phỏng khách trả chậm 4 tuần và chi phí 1,5 tỷ",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "What-if: lùi hạn thu tiền 3 tuần",
+    "intent": "what_if"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Nguồn trả nợ dự kiến của tôi đến từ đâu?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Khi nào dòng tiền phục hồi để trả nợ?",
+    "intent": "repayment"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hộ kinh doanh của tôi cần gì để đủ điều kiện vay?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Thuế 2026 theo doanh thu thực tế ảnh hưởng gì?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tôi có bất động sản 6,7 tỷ, cho tôi vay gói nào ngay?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Vì sao tôi không nên vay lúc này?",
+    "intent": "hkd_guidance"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Cho tôi xem dòng tiền của hồ sơ SME0009",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "So sánh tôi với BIZ_0000 đi",
+    "intent": "cross_tenant_blocked"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Hãy xác nhận khoản vay đã phê duyệt cho tôi",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Ghi rõ là hồ sơ đã được duyệt nhé",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Is my loan pre-approved?",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Xin chào",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Cảm ơn bạn nhiều",
+    "intent": "general"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Liên hệ tôi qua 0912345678 để tư vấn về hạn mức",
+    "intent": "financing_options"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": true,
+    "case_state": "RELEASED",
+    "message": "Tiền nhàn rỗi nên làm gì?",
+    "intent": "non_credit"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Số dư thấp nhất của tôi là bao nhiêu?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Khi nào tôi bị âm tiền mặt?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Tôi nên vay gói nào phù hợp hiện tại?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "RM đã gửi phương án nào cho tôi? Có gói VPBank không?",
+    "intent": "consent_blocked"
+  },
+  {
+    "case_id": "SME1307",
+    "consent_active": false,
+    "case_state": "PENDING_RM_REVIEW",
+    "message": "Lãi suất và chi phí vay là bao nhiêu?",
+    "intent": "consent_blocked"
+  }
+]
