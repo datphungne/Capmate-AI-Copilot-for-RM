@@ -1,7 +1,7 @@
 import { ArrowRight, MessageCircleQuestion } from 'lucide-react'
 import { Link } from 'react-router'
 import { Badge, Button } from '@/components/ui'
-import { businessToken } from '@/data/cases'
+import { businessName } from '@/data/business-names'
 import { CALL_SLOT_LABELS, useAdviceRequestStore } from '@/store/adviceRequestStore'
 import { Panel } from './dashboard-sections'
 
@@ -19,7 +19,7 @@ export function SmeRequestsPanel({ book }: { book: ReadonlySet<string> }) {
         {list.map((r) => (
           <li key={r.caseId} className="space-y-1.5 px-5 py-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-sm font-semibold">{r.token || businessToken(r.caseId)}</span>
+              <span className="text-sm font-semibold">{businessName(r.caseId)}</span>
               <Badge variant="info">
                 <MessageCircleQuestion aria-hidden className="size-3" /> Khách nhờ tư vấn
               </Badge>

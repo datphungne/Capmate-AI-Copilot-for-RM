@@ -1,9 +1,9 @@
+import { businessName } from '@/data/business-names'
 import { ArrowRight, Inbox, SearchX, Lock } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button, EmptyState } from '@/components/ui'
 import { FactChip, StatusBadge } from '@/components/shared'
-import { businessToken } from '@/data/cases'
 import type { AuditEntry } from '@/data/audit'
 import type { Role } from '@/data/roles'
 import { formatDate, formatVnd } from '@/lib/format'
@@ -88,8 +88,8 @@ export function UrgentList({ rows, records, role }: UrgentProps) {
                 <Countdown days={shared ? r.slackDays : null} />
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2">
-                    <Link to={`/app/cases/${r.id}`} className="rounded-badge font-mono text-base font-semibold text-fg hover:text-accent">
-                      {r.token}
+                    <Link to={`/app/cases/${r.id}`} className="rounded-badge text-base font-semibold text-fg hover:text-accent">
+                      {businessName(r.id)}
                     </Link>
                     {r.priority ? <StatusBadge kind="priority" value={r.priority} compact /> : null}
                   </p>
@@ -101,7 +101,7 @@ export function UrgentList({ rows, records, role }: UrgentProps) {
                   <div className="col-start-2 sm:col-start-auto">
                     <p className="flex items-center gap-1.5 whitespace-nowrap text-base font-bold tabular-nums text-fg">
                       {formatVnd(r.need, { compact: true })}
-                      <FactChip fact={{ id: `agg.need.${r.id}`, value: r.need, unit: 'VND', label: `Số vốn cần của ${r.token}`, source: 'Tier A', formula: 'N = max(0, S − min B(k))' }}>ƒ</FactChip>
+                      <FactChip fact={{ id: `agg.need.${r.id}`, value: r.need, unit: 'VND', label: `Số vốn cần của ${businessName(r.id)}`, source: 'Tier A', formula: 'N = max(0, S − min B(k))' }}>ƒ</FactChip>
                     </p>
                     <p className="text-xs text-fg-muted">số vốn cần</p>
                   </div>
@@ -140,7 +140,7 @@ export function PendingList({ records, role, tokens }: { records: Readonly<Recor
           {pending.map((c) => (
             <li key={c.caseId} className="flex items-center gap-3 px-5 py-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-mono text-sm font-semibold">{tokens[c.caseId] ?? businessToken(c.caseId)}</p>
+                <p className="truncate text-sm font-semibold">{tokens[c.caseId] ?? businessName(c.caseId)}</p>
                 <p className="truncate text-xs text-fg-muted">
                   <span className="font-figure tabular-nums">{c.caseId}</span> · {c.edited ? 'RM đã chỉnh bản nháp' : CASE_STATE_LABELS[c.state]}
                 </p>
@@ -184,7 +184,7 @@ export function RecentActivity({ entries, limit = 8 }: { entries: readonly Audit
               </time>
             </p>
             <p className="mt-0.5 line-clamp-2 text-sm text-fg">
-              {e.businessToken ? <span className="mr-1 font-mono text-xs text-fg-muted">{e.businessToken}</span> : null}
+              {e.businessToken ? <span className="mr-1 text-xs font-semibold text-fg-muted">{e.caseId ? businessName(e.caseId, e.businessToken) : e.businessToken}</span> : null}
               {e.action === 'STATE_CHANGE' ? humanize(e.detail) : null}
             </p>
           </li>

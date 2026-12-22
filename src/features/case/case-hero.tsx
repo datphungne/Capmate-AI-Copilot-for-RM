@@ -1,9 +1,9 @@
+import { businessName } from '@/data/business-names'
 import type { ReactNode } from 'react'
 import { FactChip, StatusBadge } from '@/components/shared'
 import { CashTracker, CashTrackerLegend } from '@/components/viz/cash-tracker'
 import { DeadlineRing } from '@/components/viz/deadline-ring'
 import { SmeAvatar } from '@/components/viz/sme-avatar'
-import { businessToken } from '@/data/cases'
 import { fmtDate, weekLabel } from '@/engine/dates'
 import type { CaseAnalysis } from '@/engine/analyze'
 import { formatVnd } from '@/lib/format'
@@ -72,7 +72,7 @@ export function CaseHero({ analysis, state, consentActive, consentRevoked, simul
               {simulated ? <Chip tone="alert">Đang xem kết quả mô phỏng</Chip> : null}
             </div>
             <h1 id="case-title" className="mt-3 flex flex-wrap items-baseline gap-x-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              <span className="font-mono">{businessToken(sme.id)}</span>
+              <span>{businessName(sme.id)}</span>
               <span className="font-mono text-lg font-medium text-white/55">{sme.id}</span>
             </h1>
             <p className="mt-1.5 text-sm text-white/75">

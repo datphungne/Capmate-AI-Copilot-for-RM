@@ -51,22 +51,22 @@ interface PortalHeroProps {
   consentOk: boolean
   state: CaseState
   headline: string
-  token: string
+  name: string
 }
 
 /**
  * The customer's first screen: one sentence, a countdown, the 26-week strip and where the file stands.
  * Until the RM releases advice the figures are labelled as a preliminary estimate (BRD US-08: no advice before review).
  */
-export function PortalHero({ analysis, consentOk, state, headline, token }: PortalHeroProps) {
+export function PortalHero({ analysis, consentOk, state, headline, name }: PortalHeroProps) {
   const f = analysis.forecast
   const released = state === 'RELEASED'
   return (
     <section aria-labelledby="portal-hero-title" className="hero-band rounded-2xl p-5 sm:p-7">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">{token}</span>
+        <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-white">{name}</span>
         <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium', released ? 'bg-[#34d399]/20 text-[#d1fae5]' : 'bg-[#fcd34d]/15 text-[#fef3c7]')}>
-          {released ? 'Chuyên viên đã gửi tư vấn' : 'Ước tính ban đầu · chuyên viên sẽ xác nhận'}
+          {released ? 'Chuyên viên đã gửi tư vấn' : 'Mới là ước tính, chờ chuyên viên xem lại'}
         </span>
       </div>
 

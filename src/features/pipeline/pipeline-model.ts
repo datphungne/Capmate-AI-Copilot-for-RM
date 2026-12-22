@@ -1,4 +1,5 @@
-import { businessToken, isDemoCase } from '@/data/cases'
+import { businessName } from '@/data/business-names'
+import { isDemoCase } from '@/data/cases'
 import type { Portfolio } from '@/data/types'
 import { quickTriage } from '@/engine/analyze'
 import type { Fact, PriorityCode } from '@/engine/types'
@@ -28,7 +29,7 @@ export function pipelineIndex(byCase: Readonly<Record<string, unknown>>, intakes
 }
 
 export function tokenOfCase(caseId: string, intakes: Readonly<Record<string, IntakeCase>>): string {
-  return intakes[caseId]?.businessToken ?? businessToken(caseId)
+  return intakes[caseId]?.businessToken ?? businessName(caseId)
 }
 
 /** Internal staff that a case can be assigned to. */
@@ -123,7 +124,7 @@ export function buildCards(
     const { forecast, triage } = quickTriage(sme)
     out.push({
       caseId: record.caseId,
-      token: businessToken(record.caseId),
+      token: businessName(record.caseId),
       state: record.state,
       priority: triage.priority,
       need: forecast.N,

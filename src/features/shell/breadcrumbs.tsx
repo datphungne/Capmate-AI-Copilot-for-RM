@@ -1,3 +1,4 @@
+import { businessName } from '@/data/business-names'
 import { Fragment } from 'react'
 import { Link, useLocation } from 'react-router'
 import {
@@ -8,7 +9,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui'
-import { businessToken } from '@/data/cases'
 import { isInternalRole, NAV_LABELS } from '@/data/roles'
 import { useAuthStore } from '@/store/authStore'
 import { useCaseStore } from '@/store/caseStore'
@@ -43,8 +43,8 @@ function useCrumbs(): Crumb[] {
       return [...root, { label: NAV_LABELS[section] }]
     case 'cases': {
       const id = a ? decodeURIComponent(a) : ''
-      const token = intakes[id]?.businessToken ?? (id ? businessToken(id) : '')
-      return [...root, { label: 'Hồ sơ', to: '/app/pipeline' }, { label: token || 'Hồ sơ', mono: true }]
+      const token = intakes[id]?.businessToken ?? (id ? businessName(id) : '')
+      return [...root, { label: 'Hồ sơ', to: '/app/pipeline' }, { label: token || 'Hồ sơ' }]
     }
     case 'portal': {
       const sub = a ? PORTAL_LABELS[a] : undefined

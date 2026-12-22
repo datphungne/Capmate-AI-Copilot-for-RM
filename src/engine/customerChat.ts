@@ -55,12 +55,6 @@ const PII_TOKEN = '[ĐÃ_CHE_PII]'
 const NF0 = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 })
 const NF1 = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 1 })
 
-/** "2026-12-23" -> "23/12". */
-function formatDayMonth(iso: string): string {
-  const [, m, d] = iso.split('-')
-  return `${d ?? ''}/${m ?? ''}`
-}
-
 /** "2026-12-23" -> "23/12/2026". */
 function formatIso(iso: string): string {
   const [y, m, d] = iso.split('-')
@@ -208,20 +202,20 @@ export function buildWelcomeMessage(ctx: CustomerChatContext): CustomerChatReply
 
   const f = analysis.forecast
   const lines: string[] = [
-    `Xin chào ${profile.token}. Tôi có thể giải thích dòng tiền 26 tuần tới, thử tình huống, kiểm tra giấy tờ và gợi ý cách không cần vay. Tôi chỉ dùng dữ liệu của riêng bạn.`,
+    `Chào ${profile.token}! Bạn cứ hỏi tôi về dòng tiền, giấy tờ cần gửi hay những cách chưa cần vay. Tôi chỉ dùng số liệu của bạn.`,
   ]
 
   if (analysis.p08.triggered) {
     lines.push(
-      `Lưu ý: lúc này bạn chưa nên vay thêm. Tôi có thể gợi ý những cách không cần vay.`,
+      `Lúc này bạn chưa nên vay thêm. Tôi có thể chỉ bạn những việc nên làm trước.`,
     )
   } else if (f.N > 0) {
     const due = f.criticalDate ? ` trước ngày ${formatIso(f.criticalDate)}` : ''
     lines.push(
-      `Tóm tắt nhanh: bạn cần chuẩn bị khoảng ${plainMoney(f.nCeil)}${due}. ${
+      `Sắp tới bạn cần chuẩn bị khoảng ${plainMoney(f.nCeil)}${due}. ${
         caseState === 'RELEASED'
-          ? 'Chuyên viên đã gửi tư vấn cho bạn, bạn có thể hỏi chi tiết ngay bên dưới.'
-          : 'Chuyên viên đang xem phương án phù hợp. Trong lúc chờ, bạn có thể xem dự báo, thử tình huống hoặc kiểm tra giấy tờ.'
+          ? 'Chuyên viên đã gửi tư vấn, chỗ nào chưa rõ bạn hỏi tôi nhé.'
+          : 'Chuyên viên đang tìm cách phù hợp cho bạn. Trong lúc chờ, bạn hỏi tôi trước cũng được.'
       }`,
     )
   } else {
@@ -266,7 +260,7 @@ function buildCrossTenantReply(otherRef: string, ctx: CustomerChatContext): Cust
     factIds: [],
     guardrails: ['NFR-04: Cô lập hồ sơ'],
     quickReplies: defaultQuickReplies(ctx),
-    text: `Tôi chỉ xem được dữ liệu của riêng bạn (${ctx.profile.token}), không tra cứu hay so sánh với khách khác (${otherRef}).`,
+    text: `Tôi chỉ xem được hồ sơ của bạn (${ctx.profile.token}), không xem được hồ sơ của khách khác (${otherRef}).`,
   })
 }
 
@@ -301,10 +295,9 @@ function buildDoNotBorrowReply(ctx: CustomerChatContext): CustomerChatReply {
   const { sme } = ctx.profile
   const { forecast: f, p08 } = ctx.analysis
   const levers = nonCreditLevers(sme)
-  const marginPp = (p08.marginGap * 100).toFixed(2).replace('.', ',')
   const collateralNote =
     sme.colv > 0
-      ? `Dù bạn đang có tài sản bảo đảm khoảng ${plainMoney(toVnd(sme.colv))}, đem thế chấp để vay lúc này là rủi ro, vì việc kinh doanh đang lỗ và bạn có thể mất tài sản đó.`
+      ? `Bạn có tài sản khoảng ${plainMoney(toVnd(sme.colv))}, nhưng đang lỗ mà đem thế chấp thì có thể mất luôn tài sản đó.`
       : 'Vay thêm khi đang lỗ chỉ làm tăng tiền lãi phải trả, chưa giải quyết được lý do thiếu tiền.'
 
   const leverLines: string[] = []
@@ -313,23 +306,23 @@ function buildDoNotBorrowReply(ctx: CustomerChatContext): CustomerChatReply {
     if (!l) continue
     const impact =
       l.oneOffEffect > 0
-        ? `thu hồi một lần khoảng ${plainMoney(l.oneOffEffect)}`
+        ? `thu về khoảng ${plainMoney(l.oneOffEffect)}`
         : l.monthlyEffect > 0
-          ? `ước tính cải thiện dòng tiền khoảng ${plainMoney(l.monthlyEffect)}/tháng (kịch bản tham khảo)`
+          ? `mỗi tháng thêm khoảng ${plainMoney(l.monthlyEffect)}`
           : ''
     leverLines.push(`${i + 1}. ${l.title}: ${l.description}${impact ? ` (${impact})` : ''}`)
   }
 
   if (leverLines.length < 3) {
-    leverLines.push(`${leverLines.length + 1}. Thương lượng giãn hạn trả với nhà cung cấp thêm 2–3 tuần cho các khoản rơi vào tuần căng tiền.`)
+    leverLines.push(`${leverLines.length + 1}. Xin nhà cung cấp cho trả chậm 2–3 tuần với các khoản rơi vào tuần thiếu tiền.`)
   }
 
   const lines = [
     `Lúc này bạn không nên vay thêm.`,
-    `Lãi gộp trừ chi phí vận hành đang là ${marginPp} điểm phần trăm (lãi gộp ${pct(sme.gm)} so với chi phí vận hành ${pct(sme.oxr)}), trong khi số tiền cần thêm (${plainMoney(f.nCeil)}) lớn hơn chi phí vận hành 1 tháng (${plainMoney(p08.opexMonthly)}). ${collateralNote}`,
+    `Cứ 100 đồng doanh thu, bạn lãi gộp ${pct(sme.gm).replace('%', '')} đồng nhưng chi phí vận hành hết ${pct(sme.oxr).replace('%', '')} đồng, tức là đang lỗ. ${collateralNote}`,
     'Vì vậy CapMate không gợi ý gói vay nào. Bạn nên làm những việc này trước:',
     ...leverLines,
-    'Bạn nên trao đổi trực tiếp với chuyên viên để cải thiện lãi trước, rồi mới tính lại chuyện vay.',
+    'Bạn trao đổi với chuyên viên để có lãi trở lại trước, rồi hãy tính chuyện vay.',
   ]
 
   return finalizeReply(ctx, {
@@ -380,19 +373,19 @@ function buildWhatIfReply(userMessage: string, ctx: CustomerChatContext): Custom
   const deltaN = sim.forecast.N - base.forecast.N
   const deltaText =
     deltaN > 0
-      ? `tăng thêm ${plainMoney(deltaN)}`
+      ? `nhiều hơn bây giờ ${plainMoney(deltaN)}`
       : deltaN < 0
-        ? `giảm ${plainMoney(-deltaN)}`
-        : 'không đổi'
+        ? `ít hơn bây giờ ${plainMoney(-deltaN)}`
+        : 'bằng với bây giờ'
 
   const simWeekRange = formatRange(weekStart(sim.forecast.minWeek), weekEnd(sim.forecast.minWeek))
 
   const lines = [
-    `Nếu ${scenarioParts.join(' và ')}, bạn cần chuẩn bị khoảng ${plainMoney(sim.forecast.nCeil)}, ${deltaText} so với hiện tại.`,
-    `- Hiện tại: cần ${plainMoney(base.forecast.nCeil)}.`,
-    `- Trong tình huống này: cần ${plainMoney(sim.forecast.nCeil)} (${vndFull(sim.forecast.N)}).`,
-    `- Lúc tiền thấp nhất: ${vndFull(sim.forecast.minB)}, vào tuần ${simWeekRange}.`,
-    'Đây là kết quả mô phỏng để bạn tham khảo, số liệu gốc của bạn không thay đổi.',
+    `Nếu ${scenarioParts.join(' và ')}, bạn cần chuẩn bị khoảng ${plainMoney(sim.forecast.nCeil)}, ${deltaText}.`,
+    `- Bây giờ: cần ${plainMoney(base.forecast.nCeil)}.`,
+    `- Nếu xảy ra: cần ${plainMoney(sim.forecast.nCeil)} (${vndFull(sim.forecast.N)}).`,
+    sim.forecast.minB < 0 ? `- Hụt nhất là tuần ${simWeekRange}, thiếu ${plainMoney(-sim.forecast.minB)}.` : `- Ít tiền nhất là tuần ${simWeekRange}, còn ${plainMoney(sim.forecast.minB)}.`,
+    'Đây chỉ là mô phỏng, số liệu thật của bạn vẫn giữ nguyên.',
   ]
 
   return finalizeReply(ctx, {
@@ -547,7 +540,7 @@ function buildDocumentsReply(ctx: CustomerChatContext): CustomerChatReply {
     lines.push('- Bạn cần gửi: giấy tờ chính đã đủ; bạn có thể bổ sung thêm hợp đồng hoặc xác nhận công nợ nếu có đơn hàng mới.')
   }
 
-  lines.push('Bạn có thể chụp ảnh bằng điện thoại hoặc tải tệp PDF tại mục Giấy tờ để chuyên viên kiểm tra nhanh hơn.')
+  lines.push('Bạn chụp bằng điện thoại rồi gửi ở mục Giấy tờ là được.')
 
   return finalizeReply(ctx, {
     intent: 'documents',
@@ -573,7 +566,7 @@ function buildNonCreditReply(ctx: CustomerChatContext): CustomerChatReply {
   const freeLimit = toVnd(sme.limf)
   if (freeLimit > 0) {
     bullets.push(
-      `1. Tận dụng hạn mức sẵn có tại ${sme.bank}: bạn còn ${plainMoney(freeLimit)} hạn mức chưa dùng, nên dùng phần này trước khi vay mới.`,
+      `1. Dùng hạn mức còn trống ở ${sme.bank}: còn ${plainMoney(freeLimit)}, nên dùng trước khi vay mới.`,
     )
   }
 
@@ -589,13 +582,13 @@ function buildNonCreditReply(ctx: CustomerChatContext): CustomerChatReply {
   if (apTotal > 0) {
     const first = [...apSoon].sort((a, b) => a.d.localeCompare(b.d))[0]
     bullets.push(
-      `${bullets.length + 1}. Thương lượng giãn hạn trả nhà cung cấp: bạn có ${plainMoney(apTotal)} sắp đến hạn (${apSoon.length} khoản${first ? `, gần nhất ${formatIso(first.d)}` : ''}); lùi 2–3 tuần sẽ đỡ căng tiền hơn.`,
+      `${bullets.length + 1}. Xin nhà cung cấp cho trả chậm: bạn có ${plainMoney(apTotal)} sắp đến hạn (${apSoon.length} khoản${first ? `, gần nhất ${formatIso(first.d)}` : ''}); lùi được 2–3 tuần là đỡ nhiều.`,
     )
   }
 
   if (f.F > 0) {
     bullets.push(
-      `${bullets.length + 1}. Tạm góp thêm vốn của chủ: phần thiếu thật là ${plainMoney(f.F)}; góp được một phần thì tiền lãi vay cũng giảm theo.`,
+      `${bullets.length + 1}. Chủ góp thêm vốn: đang thiếu ${plainMoney(f.F)}, góp được bao nhiêu thì đỡ tiền lãi bấy nhiêu.`,
     )
   }
 
@@ -613,7 +606,7 @@ function buildNonCreditReply(ctx: CustomerChatContext): CustomerChatReply {
   const lines = [
     `Những cách không cần vay, tính theo số liệu của bạn:`,
     ...bullets,
-    'Muốn biết mỗi cách giúp được bao nhiêu, bạn cứ hỏi thử ngay tại đây.',
+    'Muốn biết cách nào đỡ được bao nhiêu, bạn cứ hỏi tôi.',
   ]
 
   return finalizeReply(ctx, {
@@ -641,14 +634,14 @@ function buildFinancingOptionsReply(ctx: CustomerChatContext): CustomerChatReply
     const due = f.criticalDate ? ` trước ngày ${formatIso(f.criticalDate)} (còn ${f.slackDays ?? 0} ngày)` : ''
     const needLine =
       f.N > 0
-        ? `Theo dự báo 26 tuần, bạn cần khoảng ${plainMoney(f.nCeil)} (gồm phần thiếu thật ${plainMoney(f.F)} và mức an toàn ${plainMoney(f.S)})${due}.`
+        ? `Theo dự báo 26 tuần, bạn cần khoảng ${plainMoney(f.nCeil)} (thiếu ${plainMoney(f.F)}, cộng ${plainMoney(f.S)} để dự phòng)${due}.`
         : `Theo dự báo 26 tuần, tiền của bạn đủ dùng, chưa cần vay.`
 
     const lines = [
-      `Chuyên viên (RM) đang xem hồ sơ của bạn nên tôi chưa thể nêu gói vay cụ thể.`,
+      `Chuyên viên (RM) đang xem hồ sơ của bạn, nên tôi chưa nói trước gói vay nào được.`,
       needLine,
       analysis.docs.missing.length > 0 || id === 'SME0001'
-        ? 'Bạn có thể bổ sung giấy tờ còn thiếu ở mục Giấy tờ hoặc xem các cách không cần vay trong lúc chờ chuyên viên gửi phương án chính thức.'
+        ? 'Trong lúc chờ, bạn gửi thêm giấy tờ ở mục Giấy tờ, hoặc hỏi tôi về những cách không cần vay.'
         : 'Chuyên viên sẽ kiểm tra điều kiện và nguồn trả nợ, rồi gửi phương án cho bạn ngay tại đây.',
     ]
 
@@ -681,7 +674,7 @@ function buildFinancingOptionsReply(ctx: CustomerChatContext): CustomerChatReply
   const headComponents = (analysis.headline?.components ?? []).filter((c) => allowedProduct(c.productId))
   const extraFactIds: (string | null | undefined)[] = [f.factIds.N, `F-${id}-HEAD-Q`, `F-${id}-HEAD-COST`]
   const lines: string[] = [
-    `Phương án tham khảo chuyên viên đã gửi cho ${token} (phạm vi ${vpbankOnly ? 'tư vấn VPBank' : 'nhiều ngân hàng'}):`,
+    `Chuyên viên đã gửi cho ${token} các cách sau (${vpbankOnly ? 'sản phẩm VPBank' : 'so nhiều ngân hàng'}):`,
   ]
 
   if (f.N <= 0) {
@@ -696,10 +689,10 @@ function buildFinancingOptionsReply(ctx: CustomerChatContext): CustomerChatReply
         for (const fid of evalRow.factIds.slice(0, 3)) extraFactIds.push(fid)
       }
       const repay = evalRow?.sizing?.datedRepayment
-        ? `; nguồn trả nợ dự kiến: ${evalRow.sizing.datedRepayment.label} (${formatIso(evalRow.sizing.datedRepayment.date)})`
+        ? `; trả nợ bằng tiền ${evalRow.sizing.datedRepayment.label}`
         : ''
       lines.push(
-        `${i + 1}. ${prod?.name ?? comp.productId} (${comp.productId} — ${prod?.lender ?? ''}): số tiền tham khảo ${plainMoney(comp.q)}, chi phí ước tính ${plainMoney(comp.cost)}${repay}.`,
+        `${i + 1}. ${prod?.name ?? comp.productId} (${prod?.lender ?? comp.productId}): vay khoảng ${plainMoney(comp.q)}, chi phí khoảng ${plainMoney(comp.cost)}${repay}.`,
       )
     }
   } else {
@@ -708,7 +701,7 @@ function buildFinancingOptionsReply(ctx: CustomerChatContext): CustomerChatReply
       for (const r of fallbackPlans) {
         for (const fid of r.factIds.slice(0, 2)) extraFactIds.push(fid)
         lines.push(
-          `- ${r.name} (${r.productId} — ${r.lender}): số tiền tham khảo ${r.sizing ? plainMoney(r.sizing.q) : 'theo thẩm định'}, chi phí ước tính ${r.sizing ? plainMoney(r.sizing.cost) : 'theo biểu phí'}.`,
+          `- ${r.name} (${r.lender}): vay khoảng ${r.sizing ? plainMoney(r.sizing.q) : 'theo thẩm định'}, chi phí khoảng ${r.sizing ? plainMoney(r.sizing.cost) : 'theo biểu phí'}.`,
         )
       }
     } else {
@@ -721,9 +714,9 @@ function buildFinancingOptionsReply(ctx: CustomerChatContext): CustomerChatReply
     const alt = analysis.vpbankAlt.plan
     if (alt && allowedProduct(alt.productId)) {
       for (const fid of alt.factIds.slice(0, 2)) extraFactIds.push(fid)
-      const deltaNote = analysis.vpbankAlt.scoreDelta !== null ? ` (chênh ${analysis.vpbankAlt.scoreDelta.toFixed(2)} điểm so với #1)` : ''
+      const deltaNote = analysis.vpbankAlt.scoreDelta !== null ? ` (kém cách đứng đầu ${Math.abs(analysis.vpbankAlt.scoreDelta).toFixed(1).replace('.', ',')} điểm)` : ''
       lines.push(
-        `Lựa chọn tại VPBank: ${alt.name} (${alt.productId}), số tiền tham khảo ${alt.sizing ? plainMoney(alt.sizing.q) : 'theo hạn mức'}, chi phí ước tính ${alt.sizing ? plainMoney(alt.sizing.cost) : '—'}${deltaNote}.`,
+        `Lựa chọn tại VPBank: ${alt.name}, vay khoảng ${alt.sizing ? plainMoney(alt.sizing.q) : 'theo hạn mức'}, chi phí khoảng ${alt.sizing ? plainMoney(alt.sizing.cost) : '—'}${deltaNote}.`,
       )
     } else if (analysis.vpbankAlt.blockedBy) {
       lines.push(`Phương án thay thế tại VPBank hiện chưa khả dụng do: ${analysis.vpbankAlt.blockedBy}.`)
@@ -790,28 +783,28 @@ function buildCashForecastReply(ctx: CustomerChatContext): CustomerChatReply {
 
   const lines: string[] = [
     `Dòng tiền 26 tuần tới của bạn, tính từ ${formatIso(ASOF)}:`,
-    `- Tiền đang có: ${vndFull(f.B[0] ?? 0)} (${plainMoney(f.B[0] ?? 0)}).`,
-    `- Số dư thấp nhất: ${vndFull(f.minB)} vào tuần ${f.minWeek} (${troughRange}).`,
-    `- Mức an toàn (đủ chi 14 ngày): ${vndFull(f.S)} (${plainMoney(f.S)}).`,
+    `- Đang có: ${plainMoney(f.B[0] ?? 0)}.`,
+    f.minB < 0 ? `- Hụt nhất: tuần ${troughRange}, thiếu ${plainMoney(-f.minB)}.` : `- Ít tiền nhất: tuần ${troughRange}, còn ${plainMoney(f.minB)}.`,
+    `- Nên để dự phòng: ${plainMoney(f.S)}, đủ chi 14 ngày.`,
   ]
 
   if (f.N > 0) {
     lines.push(
-      `- Thiếu thật: ${vndFull(f.F)} (${plainMoney(f.F)}). Tổng cần chuẩn bị, gồm cả mức an toàn: ${plainMoney(f.nCeil)} (chính xác ${vndFull(f.N)}).`,
+      `- Tổng cần chuẩn bị, gồm cả dự phòng: ${plainMoney(f.nCeil)} (chính xác ${vndFull(f.N)}).`,
     )
     if (firstNegRange) {
-      lines.push(`- Thời điểm bắt đầu căng tiền: tuần ${f.firstNegWeek} (${firstNegRange}), tổng cộng ${f.negWeeks} tuần số dư âm.`)
+      lines.push(`- Bắt đầu thiếu từ tuần ${firstNegRange}, kéo dài ${f.negWeeks} tuần.`)
     }
   } else {
-    lines.push('- Tin vui: dòng tiền không bị thiếu hụt trong 26 tuần tới.')
+    lines.push('- Tin vui: 26 tuần tới không thiếu tiền.')
   }
 
   if (f.criticalDate) {
     const slackText = f.slackDays !== null && f.slackDays >= 0 ? `còn ${f.slackDays} ngày` : 'đã đến hạn'
-    lines.push(`- Hạn trả: ngày ${formatIso(f.criticalDate)} (${formatDayMonth(f.criticalDate)}, ${slackText}).`)
+    lines.push(`- Hạn trả gần nhất cần lo: ${formatIso(f.criticalDate)} (${slackText}).`)
   }
   if (f.recoveryWeek !== null) {
-    lines.push(`- Dự kiến trở lại mức an toàn từ tuần ${f.recoveryWeek} (${formatRange(weekStart(f.recoveryWeek), weekEnd(f.recoveryWeek))}).`)
+    lines.push(`- Đủ tiền trở lại từ tuần ${formatRange(weekStart(f.recoveryWeek), weekEnd(f.recoveryWeek))}.`)
   }
 
   return finalizeReply(ctx, {
@@ -843,7 +836,7 @@ function buildGeneralReply(ctx: CustomerChatContext): CustomerChatReply {
     factIds: [f.factIds.B0, f.factIds.N, f.factIds.S, ctx.analysis.p08.triggered ? ctx.analysis.p08.factId : null, `F-${id}-E`],
     guardrails: ['NFR-01: Truy vết FactStore'],
     quickReplies: defaultQuickReplies(ctx),
-    text: `${summary}\nBạn có thể hỏi tôi về: dự báo dòng tiền 26 tuần, thử tình huống (khách trả chậm/chi phí phát sinh), giấy tờ cần tải lên theo Thông tư 39, các cách không cần vay hoặc phương án từ chuyên viên.`,
+    text: `${summary}\nBạn có thể hỏi: sắp tới có thiếu tiền không, khách trả chậm thì sao, cần gửi giấy tờ gì, có cách nào khỏi vay không.`,
   })
 }
 

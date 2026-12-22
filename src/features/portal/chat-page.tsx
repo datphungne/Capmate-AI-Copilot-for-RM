@@ -1,3 +1,4 @@
+import { businessName, withBusinessName } from '@/data/business-names'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
 import { ArrowRight, Bot, Eye, RotateCcw, Send, ShieldAlert, ShieldCheck, Sparkles, User } from 'lucide-react'
@@ -46,6 +47,9 @@ const GUARDRAIL_TEXT: readonly (readonly [RegExp, string])[] = [
   [/^BR-SCOPE-01: Chỉ/, 'Chỉ sản phẩm VPBank'],
   [/^BR-SCOPE-01/, 'So sánh nhiều ngân hàng'],
   [/^BR-ADVISORY/, 'Ưu tiên cách không cần vay'],
+  [/^FR-12/, 'Ngân hàng tự lấy được thì không hỏi bạn'],
+  [/^NFR-01/, 'Số nào cũng xem được nguồn'],
+  [/^NFR-04/, 'Chỉ xem hồ sơ của bạn'],
 ]
 
 /** Rule codes stay in the audit log; customers read the plain meaning. */
@@ -165,7 +169,7 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
   return (
     <div className="min-w-0 space-y-5">
       <Card className="min-w-0 p-4 sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-2">
             <div className="flex items-center gap-2">
               <Sparkles className="size-5 shrink-0 text-accent" aria-hidden="true" />
@@ -174,11 +178,11 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant="outline" className="font-mono">
-                {profile.token}
+              <Badge variant="outline" className="max-sm:hidden">
+                {businessName(profile.id)}
               </Badge>
-              <Badge variant="secondary">{scopeLabel}</Badge>
-              <Badge variant={consentOk ? 'success' : 'danger'}>
+              <Badge variant="secondary" className="max-sm:hidden">{scopeLabel}</Badge>
+              <Badge variant={consentOk ? 'success' : 'danger'} className="max-sm:hidden">
                 <ShieldCheck className="size-3.5" aria-hidden="true" />
                 {consentOk ? 'Đã bật chia sẻ dữ liệu' : 'Chưa bật chia sẻ dữ liệu'}
               </Badge>
@@ -193,7 +197,7 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
             size="sm"
             disabled={persistedMessages.length === 0}
             onClick={() => clearConversation(profile.id)}
-            className="w-full shrink-0 sm:w-auto"
+            className="shrink-0"
           >
             <RotateCcw className="size-4" aria-hidden="true" />
             Làm mới
@@ -209,7 +213,7 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
           <Eye className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>
             Chế độ xem trước của {config?.shortLabel ?? 'nhân viên'}: mô phỏng hội thoại góc nhìn khách hàng cho hồ sơ{' '}
-            <strong className="font-mono text-fg">{profile.token}</strong>. Bạn có thể gửi câu hỏi thử nghiệm ngay bên dưới.
+            <strong className="text-fg">{businessName(profile.id)}</strong>. Bạn có thể gửi câu hỏi thử nghiệm ngay bên dưới.
           </span>
         </p>
       ) : null}
@@ -238,7 +242,7 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
           role="log"
           aria-live="polite"
           aria-label="Hội thoại với trợ lý AI"
-          className="max-h-[34rem] space-y-4 overflow-y-auto p-4 sm:p-5"
+          className="max-h-[26rem] space-y-4 sm:max-h-[34rem] overflow-y-auto p-4 sm:p-5"
         >
           {displayMessages.map((msg) => {
             const isUser = msg.role === 'customer'
@@ -261,7 +265,7 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
                     {isUser ? (
                       <>
                         <User className="size-3.5 shrink-0" aria-hidden="true" />
-                        <span>Bạn ({profile.token})</span>
+                        <span>Bạn</span>
                       </>
                     ) : (
                       <>
@@ -276,7 +280,7 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
                     ) : null}
                   </div>
 
-                  <p className="whitespace-pre-line break-words">{msg.text}</p>
+                  <p className="whitespace-pre-line break-words">{withBusinessName(msg.text, profile.id)}</p>
 
                   {!isUser && msg.guardrails.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5 pt-0.5">
@@ -289,8 +293,9 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
                   ) : null}
 
                   {!isUser && msg.factIds.length > 0 ? (
-                    <div className="flex flex-wrap items-center gap-1.5 border-t border-border-subtle pt-2">
-                      <span className="text-xs font-medium text-fg-muted">Nguồn số liệu:</span>
+                    <details className="border-t border-border-subtle pt-2">
+                      <summary className="cursor-pointer text-xs font-medium text-fg-muted">Xem nguồn của {msg.factIds.length} con số</summary>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       {msg.factIds.map((fid) => (
                         <FactChip
                           key={fid}
@@ -300,7 +305,8 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
                           className="max-w-full break-all"
                         />
                       ))}
-                    </div>
+                      </div>
+                    </details>
                   ) : null}
 
                   {!isUser && msg.suggestedAction && msg.suggestedAction.to ? (
@@ -323,13 +329,13 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
         {latestQuickReplies.length > 0 ? (
           <div className="border-t border-border-subtle bg-surface-raised px-4 py-3 sm:px-5">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-fg-muted">Câu hỏi gợi ý</p>
-            <div className="flex flex-wrap gap-2">
+            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0">
               {latestQuickReplies.map((suggestion) => (
                 <button
                   key={suggestion}
                   type="button"
                   onClick={() => submitText(suggestion)}
-                  className="min-h-9 max-w-full rounded-full border border-border-default bg-surface-sunken px-3 py-1.5 text-left text-sm font-medium text-fg transition-colors hover:border-accent-line hover:bg-accent-soft hover:text-accent-soft-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="min-h-9 w-max max-w-64 shrink-0 sm:w-auto sm:max-w-full sm:shrink rounded-full border border-border-default bg-surface-sunken px-3 py-1.5 text-left text-sm font-medium text-fg transition-colors hover:border-accent-line hover:bg-accent-soft hover:text-accent-soft-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {suggestion}
                 </button>
@@ -359,7 +365,7 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
               Gửi
             </Button>
           </div>
-          <Helper>Nhấn Enter để gửi, Shift+Enter để xuống dòng. Mọi thông tin cá nhân (SĐT, MST, email) được che trước khi lưu nhật ký.</Helper>
+          <Helper>Số điện thoại, mã số thuế, email bạn gõ vào đây sẽ được che đi.</Helper>
         </form>
       </Card>
 

@@ -1,3 +1,4 @@
+import { withBusinessName } from '@/data/business-names'
 import { Bell, BellOff, CheckCheck } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -71,7 +72,7 @@ export function NotificationsPopover() {
                       <span>{NOTIFICATION_KIND_LABELS[n.kind]}</span>
                       <span className="font-figure tabular-nums">{stamp(n.at)}</span>
                     </span>
-                    <span className={cn('mt-0.5 block text-sm', n.read ? 'text-fg-muted' : 'font-semibold text-fg')}>{n.title}</span>
+                    <span className={cn('mt-0.5 block text-sm', n.read ? 'text-fg-muted' : 'font-semibold text-fg')}>{withBusinessName(n.title, n.caseId)}</span>
                     <span className="mt-0.5 line-clamp-2 block text-xs text-fg-muted">{n.body}</span>
                     {n.read ? null : <span className="sr-only">Chưa đọc</span>}
                   </span>

@@ -1,3 +1,4 @@
+import { businessName } from '@/data/business-names'
 import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ArrowDownAZ, ArrowUpAZ, ChevronLeft, ChevronRight, PackageSearch } from 'lucide-react'
@@ -29,7 +30,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui'
-import { DEMO_CASE_IDS, businessToken, type DemoCaseId } from '@/data/cases'
+import { DEMO_CASE_IDS, type DemoCaseId } from '@/data/cases'
 import { CATALOGUE, groupLabel } from '@/data/catalogue'
 import type { CollateralRequirement, FundingSource, Product, TargetSegment } from '@/data/types'
 import { analyzeCase } from '@/engine/analyze'
@@ -127,7 +128,7 @@ function ProductSheet({ product, onClose }: { product: Product | null; onClose: 
       if (!ev) continue
       out.push({
         caseId: id,
-        token: businessToken(id),
+        token: businessName(id),
         inScope: ev.inScope,
         rank: ev.rank,
         note: !ev.inScope ? 'Ngoài phạm vi tư vấn của hồ sơ' : ev.rank !== null ? `Xếp hạng ${ev.rank}` : ev.overall === 'FAIL' ? `Không đủ điều kiện: ${ev.block?.reason ?? 'xem chi tiết hồ sơ'}` : 'Chưa xếp hạng',
@@ -203,7 +204,7 @@ function ProductSheet({ product, onClose }: { product: Product | null; onClose: 
                           <Link to={`/app/cases/${u.caseId}?tab=evaluate`} state={{ from: '/app/queue' }} className="font-mono font-semibold text-accent underline-offset-4 hover:underline">
                             {u.caseId}
                           </Link>
-                          <span className="ml-2 font-mono text-2xs text-fg-muted">{u.token}</span>
+                          <span className="ml-2 text-2xs text-fg-muted">{u.token}</span>
                           <p className="truncate text-xs text-fg-muted" title={u.note}>
                             {u.note}
                           </p>

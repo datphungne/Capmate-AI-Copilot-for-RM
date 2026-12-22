@@ -108,7 +108,7 @@ export function Toaster() {
   const errors = toasts.filter((t) => t.variant === 'error')
   const rest = toasts.filter((t) => t.variant !== 'error')
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] flex flex-col items-end p-4 sm:p-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] flex flex-col items-end p-4 max-sm:pb-20 sm:p-6">
       <ul aria-live="polite" aria-atomic="false" role="status" className="flex w-full max-w-sm flex-col gap-2">
         {rest.map((t) => (
           <ToastView key={t.id} item={t} />

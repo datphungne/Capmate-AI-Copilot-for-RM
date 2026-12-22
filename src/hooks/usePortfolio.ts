@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { loadPortfolio, resetPortfolioCache } from '../data/loader'
 import type { Portfolio } from '../data/types'
+import { registerBusinessNames } from '../data/business-names'
 import { bookConsentPlan } from '../data/book'
 import { useConsentStore } from '../store/consentStore'
 
@@ -19,6 +20,7 @@ export function usePortfolio(): PortfolioState & { retry: () => void } {
     loadPortfolio().then(
       (data) => {
         if (!alive) return
+        registerBusinessNames(data.smes)
         const plan = bookConsentPlan(data.smes)
         useConsentStore.getState().seedBook(plan.granted, plan.revoked)
         setState({ status: 'ready', data })

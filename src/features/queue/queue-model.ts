@@ -1,3 +1,4 @@
+import { businessName } from '@/data/business-names'
 import type { Sme } from '@/data/types'
 import { businessToken } from '@/data/cases'
 import { quickTriage } from '@/engine/analyze'
@@ -155,7 +156,7 @@ export function applyFilters(rows: readonly QueueRow[], f: QueueFilters, book?: 
   const q = f.search.trim().toLowerCase()
   const out = rows.filter((r) => {
     if (f.book === 'mine' && book && !book.has(r.id)) return false
-    if (q && !(r.id.toLowerCase().includes(q) || r.token.toLowerCase().includes(q) || r.industry.toLowerCase().includes(q))) return false
+    if (q && !(r.id.toLowerCase().includes(q) || r.token.toLowerCase().includes(q) || businessName(r.id).toLowerCase().includes(q) || r.industry.toLowerCase().includes(q))) return false
     if (f.priority === 'none' ? r.priority !== null : f.priority !== 'all' && r.priority !== f.priority) return false
     if (f.scope !== 'all' && r.scope !== f.scope) return false
     if (f.segment === 'hkd' && !r.hkd) return false

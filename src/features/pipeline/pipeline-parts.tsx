@@ -147,7 +147,7 @@ export function PipelineCard({ card, perms, roleName, onOpen, onMove }: Pipeline
           className="min-w-0 flex-1 rounded-input text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           aria-label={`Mở chi tiết hồ sơ ${card.token}`}
         >
-          <span className="block font-mono text-sm font-semibold">{card.token}</span>
+          <span className="block text-sm font-semibold">{card.token}</span>
           <span className="block truncate font-mono text-2xs text-fg-muted">{card.caseId}</span>
         </button>
         <WhyDisabled reason={blocked}>
@@ -351,7 +351,7 @@ export function CaseSheet({ card, intake, perms, roleName, onClose, onMove }: Ca
             <>
               <SheetHeader>
                 <SheetTitle className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono">{card.token}</span>
+                  <span>{card.token}</span>
                   <StatusBadge kind="state" value={card.state} />
                 </SheetTitle>
                 <SheetDescription>

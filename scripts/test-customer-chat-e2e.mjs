@@ -80,7 +80,7 @@ try {
     const log = page.getByRole('log')
     await log.waitFor({ timeout: 5000 })
     const initialText = await log.innerText()
-    check(initialText.includes('BIZ_7F3A'), 'Welcome message should reference masked token BIZ_7F3A')
+    check(initialText.includes('Thực phẩm Hương Mộc'), 'Welcome message should greet the client by display name')
 
     // Send forecast question
     await sendChat(page, 'Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?')

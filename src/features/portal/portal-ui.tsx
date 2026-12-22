@@ -80,7 +80,7 @@ export function QuietAdvisory({ className }: { className?: string }) {
   return (
     <p role="note" className={cn('flex items-start gap-2 text-xs leading-normal text-fg-muted', className)}>
       <ShieldCheck className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-      <span>{ADVISORY_NOTICE_TEXT}. Đây chỉ là gợi ý tham khảo.</span>
+      <span>Chỉ để tham khảo, không phải quyết định cho vay. {ADVISORY_NOTICE_TEXT}.</span>
     </p>
   )
 }

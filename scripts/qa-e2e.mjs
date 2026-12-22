@@ -195,7 +195,7 @@ for (const vp of VIEWPORTS) {
     // queue search + drawer
     page.ctx.current = '/app/queue (interactions)'
     await page.goto(base + '/app/queue', { waitUntil: 'networkidle' })
-    const search = page.getByRole('searchbox', { name: /Tìm theo mã hồ sơ/ })
+    const search = page.getByRole('searchbox', { name: /Tìm theo tên/ })
     await search.fill('SME0001')
     await page.waitForTimeout(700)
     const row = page.locator('tr[aria-label="Xem nhanh hồ sơ SME0001"], button[aria-label="Xem nhanh hồ sơ SME0001"]').locator('visible=true').first()

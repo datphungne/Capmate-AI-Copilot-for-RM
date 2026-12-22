@@ -1,3 +1,4 @@
+import { businessName } from '@/data/business-names'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { CartesianGrid, ReferenceArea, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from 'recharts'
@@ -40,7 +41,7 @@ function RunwayTip({ active, payload }: TipProps) {
   return (
     <div className="min-w-48 rounded-md border border-border-subtle bg-surface-raised px-3 py-2 text-xs shadow-lg">
       <p className="flex items-center gap-2">
-        <span className="font-mono text-sm font-semibold text-fg">{d.token}</span>
+        <span className="text-sm font-semibold text-fg">{businessName(d.id)}</span>
         <span className="font-mono text-fg-muted">{d.id}</span>
       </p>
       <p className="mt-1 inline-flex items-center gap-1.5 text-fg-muted">

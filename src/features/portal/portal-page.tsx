@@ -1,3 +1,4 @@
+import { businessName } from '@/data/business-names'
 import { useMemo } from 'react'
 import { FileUp, Home, MessageSquareText, ShieldCheck, Store } from 'lucide-react'
 import { NavLink, Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router'
@@ -45,7 +46,7 @@ function BusinessSwitcher({ profiles, current, onSelect }: { profiles: readonly 
                 selected ? 'border-accent-line bg-accent-soft text-accent-soft-fg' : 'border-border-default bg-surface-raised text-fg hover:bg-surface-sunken',
               )}
             >
-              <span className="block font-mono text-base font-semibold">{p.token}</span>
+              <span className="block text-base font-semibold">{businessName(p.id)}</span>
               <span className={cn('block text-sm', selected ? 'text-accent-soft-fg' : 'text-fg-muted')}>{p.caption}</span>
             </button>
           )
@@ -58,21 +59,22 @@ function BusinessSwitcher({ profiles, current, onSelect }: { profiles: readonly 
 function PortalNav({ showHkd }: { showHkd: boolean }) {
   const { search } = useLocation()
   return (
-    <nav aria-label="Các mục của cổng khách hàng" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="flex min-w-max gap-1 w-fit rounded-card border border-border-subtle bg-surface-raised p-1">
+    <nav aria-label="Các mục của cổng khách hàng" className="fixed inset-x-0 bottom-0 z-30 max-sm:m-0! border-t border-border-subtle bg-surface-raised pb-[env(safe-area-inset-bottom)] sm:static sm:overflow-x-auto sm:border-0 sm:bg-transparent sm:pb-0">
+      <ul className="flex w-full px-1 sm:w-fit sm:min-w-max sm:gap-1 sm:rounded-card sm:border sm:border-border-subtle sm:bg-surface-raised sm:p-1">
         {NAV.filter((n) => showHkd || n.to !== '/hkd').map(({ to, label, Icon, end }) => (
-          <li key={label}>
+          <li key={label} className="min-w-0 flex-1 sm:flex-none">
             <NavLink
               to={{ pathname: `/app/portal${to}`, search }}
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-input px-4 text-[15px] font-semibold transition-colors duration-150',
-                  isActive ? 'bg-fg text-canvas' : 'text-fg-muted hover:text-fg',
+                  'flex h-16 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-input text-xs font-semibold transition-colors duration-150 sm:h-11 sm:flex-row sm:gap-2 sm:px-4 sm:text-[15px]',
+                  showHkd && 'max-sm:text-[11px] max-sm:tracking-tight',
+                  isActive ? 'text-accent sm:bg-fg sm:text-canvas' : 'text-fg-muted hover:text-fg',
                 )
               }
             >
-              <Icon className="size-4" aria-hidden="true" />
+              <Icon className="size-5 sm:size-4" aria-hidden="true" />
               {label}
             </NavLink>
           </li>
@@ -107,12 +109,12 @@ export function PortalPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 text-base leading-relaxed">
+    <div className="mx-auto w-full max-w-4xl space-y-4 pb-20 text-base sm:space-y-6 sm:pb-0 leading-relaxed">
       <PageHeader
         eyebrow="Cổng khách hàng"
         title="Dòng tiền của bạn"
-        description={ownId ? `Xem dòng tiền sắp tới, chọn dữ liệu chia sẻ và gửi giấy tờ cho chuyên viên của bạn.` : 'Xem trước cổng khách hàng. Chọn một hồ sơ bên dưới.'}
-        className="pb-5"
+        description={ownId ? `Xem tiền sắp tới có đủ không, hỏi trợ lý AI và gửi giấy tờ cho chuyên viên.` : 'Xem trước cổng khách hàng. Chọn một hồ sơ bên dưới.'}
+        className="max-sm:sr-only sm:pb-5"
       />
 
       {portfolio.status === 'loading' ? <PortalSkeleton /> : null}

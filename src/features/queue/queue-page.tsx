@@ -410,8 +410,8 @@ function QueueLoaded({ data }: { data: Portfolio }) {
         <DataToolbar
           searchValue={filters.search}
           onSearchChange={(v) => patch({ search: v })}
-          searchPlaceholder="Mã hồ sơ, BIZ_xxxx hoặc ngành"
-          searchLabel="Tìm theo mã hồ sơ, token hoặc ngành"
+          searchPlaceholder="Tên, mã hồ sơ hoặc ngành"
+          searchLabel="Tìm theo tên, mã hồ sơ hoặc ngành"
           activeFilterCount={activeCount}
           onClearFilters={reset}
           resultSummary={`${nf.format(filtered.length)} / ${nf.format(filters.book === 'mine' ? book.size : scan.rows.length)} hồ sơ${isDefaultFilters(filters) ? '' : ' (đang lọc)'}${selected.size > 0 ? `, đã chọn ${nf.format(selected.size)}` : ''}`}

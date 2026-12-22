@@ -7,8 +7,10 @@ import { initTheme } from '@/lib/theme'
 import '@/styles/theme.css'
 import { initApiSync } from '@/lib/api-sync'
 import { STATIC_DEMO, initStaticDemo } from '@/lib/static-demo'
+import { initCrossTabSync } from '@/lib/cross-tab-sync'
 
 initTheme()
+initCrossTabSync()
 
 const root = document.getElementById('root')
 if (root)

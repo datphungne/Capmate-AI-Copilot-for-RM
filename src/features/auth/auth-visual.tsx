@@ -46,7 +46,7 @@ export function AuthVisual() {
                         const pr = c.base.triage.priority
                         return (
                           <li key={c.id} className="flex items-center gap-3 rounded-input bg-panel px-3 py-2 text-xs">
-                            <span className="w-16 font-mono font-semibold text-fg">{c.token}</span>
+                            <span className="w-16 font-semibold text-fg">{c.token}</span>
                             <span className="flex flex-1 items-center gap-1 text-fg-muted">
                               <CalendarClock className="size-3.5" aria-hidden />
                               <span className="font-figure tabular-nums">{d ? `${fmtDate(d)} · còn ${daysFromAsof(d)} ngày` : 'Chưa có hạn trả'}</span>
@@ -63,7 +63,7 @@ export function AuthVisual() {
                   <section aria-label="Dự báo dòng tiền" className={CARD}>
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="text-sm font-semibold text-fg">Dòng tiền 26 tuần</h3>
-                      <span className="font-mono text-xs text-fg-muted">{main.token}</span>
+                      <span className="text-xs text-fg-muted">{main.token}</span>
                     </div>
                     <div className="mt-2">
                       <CashChart forecast={main.base.forecast} label={main.token} compact />

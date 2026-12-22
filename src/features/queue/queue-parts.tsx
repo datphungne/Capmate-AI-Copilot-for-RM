@@ -1,3 +1,4 @@
+import { businessName } from '@/data/business-names'
 import { useMemo } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Link } from 'react-router'
@@ -26,7 +27,7 @@ import {
 } from '@/components/ui'
 import { BlurFade, NumberTicker } from '@/components/ui/magic'
 import { cardInteractive, cardVariants } from '@/components/ui/card'
-import { CASES, DEMO_CASE_IDS, type DemoCaseId } from '@/data/cases'
+import { DEMO_CASE_IDS, type DemoCaseId } from '@/data/cases'
 import type { Portfolio } from '@/data/types'
 import { analyzeCase } from '@/engine/analyze'
 import type { PriorityCode, TriggerCode } from '@/engine/types'
@@ -158,11 +159,11 @@ export function DemoRow({ data, rows }: { data: Portfolio; rows: readonly QueueR
                 className={cn(cardInteractive, 'group flex h-full flex-col gap-3 rounded-card border border-border-subtle bg-surface-raised p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring')}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-sm font-semibold">{d.id}</span>
+                  <span className="min-w-0 truncate text-sm font-semibold">{businessName(d.id)}</span>
                   <PriorityBadge priority={d.row?.priority ?? null} />
                 </div>
                 <p className="flex items-center justify-between gap-2 font-mono text-2xs text-fg-muted">
-                  {CASES[d.id].token}
+                  {d.id}
                   <ScopeBadge scope={d.scope} />
                 </p>
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
@@ -263,9 +264,9 @@ export function CaseTable({ rows, onOpen, selection }: { rows: readonly QueueRow
                   <Checkbox checked={selection.selected.has(r.id)} onCheckedChange={() => selection.onToggle(r.id)} aria-label={`Chọn hồ sơ ${r.id}`} />
                 </TableCell>
                 <TableCell>
-                  <span className="font-mono font-medium">{r.id}</span>
+                  <span className="whitespace-nowrap font-semibold">{businessName(r.id)}</span>
                   <span className="block whitespace-nowrap font-mono text-2xs text-fg-muted">
-                    {r.token}
+                    {r.id}
                     {selection.inPipeline.has(r.id) ? ' · đang theo dõi' : ''}
                   </span>
                 </TableCell>
@@ -340,9 +341,9 @@ export function CaseCards({ rows, onOpen, selection }: { rows: readonly QueueRow
                   e.stopPropagation()
                   onOpen(r)
                 }}
-                className="rounded-input font-mono font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="rounded-input font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                {r.id}
+                {businessName(r.id)}
               </button>
               <span className="flex items-center gap-1.5">
                 <PriorityBadge priority={r.priority} />
@@ -350,7 +351,7 @@ export function CaseCards({ rows, onOpen, selection }: { rows: readonly QueueRow
               </span>
             </div>
             <p className="truncate text-xs text-fg-muted">
-              <span className="font-mono">{r.token}</span> · {r.industry}
+              <span className="font-mono">{r.id}</span> · {r.industry}
               {r.hkd ? ' · Hộ kinh doanh' : ''}
             </p>
             <dl className="grid grid-cols-3 gap-2 text-sm">
@@ -428,12 +429,12 @@ export function QuickView({ row, data, pipelineCaseId, canAdd, addReason, onClos
           <>
             <SheetHeader>
               <SheetTitle className="flex flex-wrap items-center gap-2">
-                <span className="font-mono">{row.id}</span>
+                <span>{businessName(row.id)}</span>
                 <PriorityBadge priority={row.priority} />
                 <ScopeBadge scope={row.scope} />
               </SheetTitle>
               <SheetDescription>
-                <span className="font-mono">{row.token}</span> · {row.industry}
+                <span className="font-mono">{row.id}</span> · {row.industry}
                 {row.hkd ? ' · Hộ kinh doanh' : ''}
               </SheetDescription>
             </SheetHeader>

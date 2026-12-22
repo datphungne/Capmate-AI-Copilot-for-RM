@@ -1,3 +1,4 @@
+import { businessName } from '@/data/business-names'
 import { useMemo, useState } from 'react'
 import { CheckCircle2, CircleAlert, Store } from 'lucide-react'
 import { Link } from 'react-router'
@@ -126,7 +127,7 @@ function QuestionForm({ profile, needsStatement }: { profile: PortalProfile; nee
     return (
       <p className="flex items-start gap-2 text-base" role="status">
         <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
-        Cảm ơn bạn. Hồ sơ {profile.token} đã được chuyển cho chuyên viên cùng 3 câu trả lời.
+        Cảm ơn bạn. Hồ sơ {businessName(profile.id)} đã được chuyển cho chuyên viên cùng 3 câu trả lời.
       </p>
     )
 

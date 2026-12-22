@@ -212,7 +212,7 @@ function PipelineLoaded({ data }: { data: Portfolio }) {
       <DataToolbar
         searchValue={filters.search}
         onSearchChange={(v) => setFilters((f) => ({ ...f, search: v }))}
-        searchPlaceholder="Token, mã hồ sơ hoặc ngành"
+        searchPlaceholder="Tên, mã hồ sơ hoặc ngành"
         searchLabel="Tìm hồ sơ đang theo dõi"
         activeFilterCount={activeCount}
         onClearFilters={() => setFilters(INITIAL)}

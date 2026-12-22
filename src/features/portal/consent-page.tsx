@@ -26,15 +26,15 @@ import { Helper, QuietAdvisory, ReadOnlyBanner, ScopeStatusBadge } from './porta
 
 const SCOPE_EXPLAIN: Readonly<Record<ConsentScope, { use: string; not: string }>> = {
   bank_statements: {
-    use: 'xem tiền vào và tiền ra trên tài khoản để dự báo dòng tiền của bạn trong 26 tuần tới.',
+    use: 'tính tiền vào, tiền ra và dự báo 26 tuần tới.',
     not: 'đọc tên người chuyển, số tài khoản của họ hay nội dung chuyển khoản.',
   },
   e_invoices: {
-    use: 'biết ngày, số tiền và tình trạng thanh toán của hoá đơn để đoán khi nào khách trả tiền.',
+    use: 'biết khi nào khách sẽ trả tiền.',
     not: 'đọc tên khách hàng, mã số thuế hay địa chỉ trên hoá đơn.',
   },
   cic: {
-    use: 'kiểm tra bạn có nợ quá hạn không, để biết gói vay nào phù hợp.',
+    use: 'xem bạn có nợ quá hạn không và hợp với gói vay nào.',
     not: 'đọc họ tên, số giấy tờ hay chi tiết từng khoản vay ở nơi khác.',
   },
 }
@@ -179,7 +179,7 @@ export function ConsentPage({ profile }: { profile: PortalProfile }) {
             Tắt tất cả
           </Button>
         </div>
-        <Helper>Bạn có thể đổi ý bất cứ lúc nào. Chưa phải cam kết vay.</Helper>
+        <Helper>Muốn đổi lúc nào cũng được. Đây chưa phải cam kết cho vay.</Helper>
       </div>
 
       <Card variant="deep" className="flex items-start gap-3 p-5">

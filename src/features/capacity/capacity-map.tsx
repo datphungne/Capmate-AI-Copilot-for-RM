@@ -17,13 +17,13 @@ const LAYER: Readonly<Record<CapLayer, { title: Record<Audience, string>; sub: R
   },
   proven: {
     title: { rm: 'Có bằng chứng', sme: 'Đã có giấy tờ chứng minh' },
-    sub: { rm: 'Giấy tờ đã được RM xác nhận', sme: 'Tính vào được' },
+    sub: { rm: 'Giấy tờ đã được RM xác nhận', sme: 'Đã được tính' },
     swatch: 'bg-info',
     Icon: Landmark,
   },
   unlock: {
-    title: { rm: 'Thêm một bước là tính được', sme: 'Thêm một bước là tính được' },
-    sub: { rm: 'Chưa tính vào', sme: 'Chưa tính vào' },
+    title: { rm: 'Thêm một bước là tính được', sme: 'Cần gửi thêm giấy tờ' },
+    sub: { rm: 'Chưa tính vào', sme: 'Chưa được tính' },
     swatch: 'cap-hatch',
     Icon: KeyRound,
   },
@@ -33,7 +33,7 @@ function statusBadge(m: CapacityMapModel, audience: Audience, caution: boolean) 
   if (caution) return <Badge variant="danger">{audience === 'rm' ? 'Không nên vay' : 'Chưa nên vay lúc này'}</Badge>
   if (m.need <= 0) return <Badge variant="success">{audience === 'rm' ? 'Chưa cần vay' : 'Hiện chưa cần vay'}</Badge>
   if (m.firmCovers) return <Badge variant="success">Đủ nguồn cho nhu cầu</Badge>
-  if (m.unlockCovers) return <Badge variant="info">Đủ nếu làm thêm bước bên dưới</Badge>
+  if (m.unlockCovers) return <Badge variant="info">{audience === 'rm' ? 'Đủ nếu làm thêm bước bên dưới' : 'Gửi thêm giấy tờ là đủ'}</Badge>
   return <Badge variant="warning">Nguồn hiện có chưa đủ</Badge>
 }
 
@@ -67,11 +67,11 @@ export function CapacityMapCard({ model: m, audience = 'rm', caution, className 
             <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-secondary-soft text-secondary-soft-fg">
               <MapIcon className="size-4" />
             </span>
-            {sme ? 'Bạn đang có những nguồn vốn nào' : 'Có thể vay từ đâu'}
+            {sme ? 'Bạn có thể lấy tiền từ đâu' : 'Có thể vay từ đâu'}
           </h2>
           <p className="max-w-2xl text-sm text-fg-muted">
             {sme
-              ? 'Mỗi khoản chỉ tính một lần. Phần sọc là phần bạn có thể làm rõ thêm để được tính vào.'
+              ? 'Phần kẻ sọc chưa được tính. Gửi thêm giấy tờ là tính được.'
               : 'Mỗi nguồn chỉ tính một lần; đơn hàng chỉ tính phần chi phí thực hiện. Phần sọc là khoản cần thêm một bước mới tính được.'}
           </p>
         </div>
@@ -110,7 +110,7 @@ export function CapacityMapCard({ model: m, audience = 'rm', caution, className 
             ) : m.firmCovers ? (
               <span className="text-fg-muted">Phần đã chắc chắn ({money(firm)}) đã nhiều hơn số vốn cần, không phải tìm thêm nguồn.</span>
             ) : m.unlockCovers ? (
-              <span className="text-fg-muted">Còn thiếu {money(gap)} so với số cần. Làm các bước bên dưới là đủ.</span>
+              <span className="text-fg-muted">Còn thiếu {money(gap)}. {sme ? 'Gửi thêm giấy tờ bên dưới là đủ.' : 'Làm các bước bên dưới là đủ.'}</span>
             ) : (
               <span className="text-fg-muted">Làm hết các bước vẫn thiếu {money(m.need - total)}. {sme ? 'RM sẽ gợi ý thêm cách không cần vay.' : 'Cân nhắc cách không cần vay hoặc tài sản bảo đảm.'}</span>
             )}

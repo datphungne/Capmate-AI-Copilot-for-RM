@@ -1,3 +1,4 @@
+import { businessName } from '@/data/business-names'
 import { useMemo, useState } from 'react'
 import { FileUp, Lightbulb, MessageSquareText, PiggyBank, RotateCcw, ShieldCheck } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
@@ -33,10 +34,10 @@ function buildConclusion(a: CaseAnalysis, released: boolean): Conclusion {
   }
   const week = f.firstNegWeek ?? f.minWeek
   const range = formatRange(weekStart(week), weekEnd(week))
-  const by = f.criticalDate ? ` trước ngày ${formatDayMonth(f.criticalDate)}` : ''
-  const prepare = released ? ` Bạn nên chuẩn bị khoảng ${plainMoney(f.nCeil)}${by}.` : ` Bạn nên chuẩn bị thêm khoảng ${plainMoney(f.nCeil)}${by}.`
-  if (f.F > 0) return { tone: 'warn', text: `Tuần ${range}, tiền của bạn có thể hơi căng.${prepare}` }
-  return { tone: 'warn', text: `Tiền vẫn đủ chi, chỉ có vài tuần xuống gần mức an toàn (tuần ${range}).${prepare}` }
+  const by = f.criticalDate ? `, chậm nhất ngày ${formatDayMonth(f.criticalDate)}` : ''
+  const prepare = released ? ` Cần chuẩn bị khoảng ${plainMoney(f.nCeil)}${by}.` : ` Cần chuẩn bị khoảng ${plainMoney(f.nCeil)}${by}.`
+  if (f.F > 0) return { tone: 'warn', text: `Tuần ${range} bạn có thể thiếu tiền.${prepare}` }
+  return { tone: 'warn', text: `Tiền vẫn đủ chi, nhưng tuần ${range} còn khá ít.${prepare}` }
 }
 
 function chartSummary(a: CaseAnalysis, sim: CaseAnalysis | null): string {
@@ -56,14 +57,14 @@ function KeyNumbers({ analysis }: { analysis: CaseAnalysis }) {
       <KeyCard
         label="Số tiền cần chuẩn bị"
         value={f.nCeil > 0 ? plainMoney(f.nCeil) : 'Chưa cần'}
-        sub={f.nCeil > 0 ? `Đã gồm khoản dự phòng an toàn ${plainMoney(f.S)}.` : 'Tiền của bạn đủ dùng trong 26 tuần tới.'}
+        sub={f.nCeil > 0 ? `Đã tính ${plainMoney(f.S)} để dự phòng.` : 'Tiền của bạn đủ dùng trong 26 tuần tới.'}
         fact={fact(f.factIds.N)}
         factId={f.factIds.N}
       />
       <KeyCard
-        label={short ? 'Tuần có thể căng tiền' : 'Lúc tiền xuống thấp nhất'}
+        label={short ? 'Tuần dễ thiếu tiền' : 'Lúc tiền xuống thấp nhất'}
         value={range}
-        sub={short ? `Lúc căng nhất cần thêm khoảng ${plainMoney(-f.minB)}.` : `Còn khoảng ${plainMoney(f.minB)}.`}
+        sub={short ? `Lúc hụt nhất, thiếu khoảng ${plainMoney(-f.minB)}.` : `Còn khoảng ${plainMoney(f.minB)}.`}
         tone={short ? 'danger' : 'default'}
         fact={fact(f.factIds.minB)}
         factId={f.factIds.minB}
@@ -89,7 +90,7 @@ function AdviceCard({ profile, analysis }: { profile: PortalProfile; analysis: C
         <Lightbulb className="mt-0.5 size-5 shrink-0 text-fg-muted" aria-hidden="true" />
         <div className="space-y-1">
           <p className="text-base font-semibold">Chuyên viên đang chuẩn bị lời khuyên cho bạn</p>
-          <p className="text-[15px] leading-relaxed text-fg-muted">Chuyên viên của bạn sẽ gửi lời khuyên vào đây. Bạn gửi đủ giấy tờ thì chuyên viên tư vấn được nhanh và sát hơn.</p>
+          <p className="text-[15px] leading-relaxed text-fg-muted">Chuyên viên của bạn sẽ gửi lời khuyên vào đây. Gửi đủ giấy tờ thì được tư vấn nhanh và sát hơn.</p>
         </div>
       </Card>
     )
@@ -106,7 +107,7 @@ function AdviceCard({ profile, analysis }: { profile: PortalProfile; analysis: C
       </div>
       {head ? (
         <p className="text-base leading-relaxed">
-          Chuyên viên gợi ý bạn tham khảo {head.components.length > 1 ? `${head.components.length} cách` : '1 cách'} vay, tổng khoảng <strong className="tabular-nums">{plainMoney(total)}</strong>, chi phí ước tính{' '}
+          Chuyên viên gợi ý {head.components.length > 1 ? `${head.components.length} cách` : '1 cách'} vay, tổng khoảng <strong className="tabular-nums">{plainMoney(total)}</strong>, chi phí khoảng{' '}
           <strong className="tabular-nums">{plainMoney(cost)}</strong>.
         </p>
       ) : (
@@ -164,7 +165,7 @@ function TryScenario({ profile, base, sim, weeks, extra, onWeeks, onExtra }: Try
   if (extra > 0) parts.push(`phát sinh thêm ${plainMoney(extra)} chi phí`)
   const result = sim
     ? `Nếu ${parts.join(' và ')}, bạn cần chuẩn bị khoảng ${plainMoney(sim.forecast.nCeil)} (hiện tại: ${plainMoney(base.forecast.nCeil)}).`
-    : 'Kéo thanh bên dưới để xem tiền có đủ không. Kết quả chỉ để tham khảo, không thay đổi dữ liệu thật.'
+    : 'Kéo thanh để xem tiền có đủ không. Đây chỉ là tính thử, số liệu thật vẫn giữ nguyên.'
 
   return (
     <DisclosureCard title="Thử tình huống" hint="Nếu khách trả chậm hoặc có chi phí bất ngờ thì sao?">
@@ -266,7 +267,7 @@ export function OverviewPage({ profile }: { profile: PortalProfile }) {
         analysis={analysis}
         consentOk={consentOk}
         state={state}
-        token={profile.token}
+        name={businessName(profile.id)}
         headline={consentOk ? conclusion.text : 'Bạn cần bật quyền chia sẻ dữ liệu thì chúng tôi mới dự báo được dòng tiền.'}
       />
 
@@ -294,7 +295,7 @@ export function OverviewPage({ profile }: { profile: PortalProfile }) {
                 </Link>
               </Button>
             )}
-            <Helper>Chưa phải cam kết vay. Bạn có thể thay đổi sau.</Helper>
+            <Helper>Đây chưa phải cam kết cho vay.</Helper>
           </div>
         </>
       ) : (
@@ -334,10 +335,10 @@ export function OverviewPage({ profile }: { profile: PortalProfile }) {
           <div className="min-w-0 space-y-1">
             <h2 className="flex items-center gap-2 text-base font-semibold text-fg">
               <MessageSquareText className="size-5 shrink-0 text-accent" aria-hidden="true" />
-              Hỏi đáp trực tiếp với Trợ lý AI
+              Có gì chưa rõ, hỏi trợ lý AI
             </h2>
             <p className="text-[15px] leading-relaxed text-fg-muted">
-              Hỏi nhanh về dòng tiền 26 tuần, thử tình huống khách trả chậm, kiểm tra giấy tờ cần tải lên hoặc các cách xử lý không cần vay.
+              Khách trả chậm thì sao, cần gửi giấy tờ gì, có cách nào khỏi vay không? Hỏi lúc nào cũng được.
             </p>
           </div>
           <Button asChild variant="outline" size="lg" className="w-full shrink-0 sm:w-auto">
@@ -351,7 +352,7 @@ export function OverviewPage({ profile }: { profile: PortalProfile }) {
 
       <AdviceCard profile={profile} analysis={analysis} />
 
-      {!released ? <AskRmCard profile={profile} /> : null}
+      <AskRmCard profile={profile} released={released} />
 
       {consentOk ? <TryScenario profile={profile} base={analysis} sim={sim} weeks={weeks} extra={extra} onWeeks={setWeeks} onExtra={setExtra} /> : null}
 

@@ -122,7 +122,7 @@ export function buildDocMap(sme: Sme, consentOk: boolean, opts: DocMapOptions = 
   const repay: DocItem[] = [
     ...(sme.einv ? [fetch('einv-ar', 'Hoá đơn đã xuất cho khách hàng', 'Chứng minh khoản tiền sắp thu, ngân hàng tự đối chiếu')] : []),
     ...(sme.so ? [client('po', 'Hợp đồng/đơn hàng đã ký', !!opts.ocrVerified, opts.ocrVerified ? 'Đã nhận, chuyên viên đã xác nhận số liệu' : 'Chụp ảnh là được, CapMate đọc giúp các con số')] : []),
-    ...(sme.conf > 0 || sme.uc.a > 0 ? [client('arconf', 'Xác nhận công nợ của bên mua', sme.uc.a === 0, sme.uc.a > 0 ? 'Bên mua xác nhận thì khoản chưa chắc được tính vào' : 'Đã có')] : []),
+    ...(sme.conf > 0 || sme.uc.a > 0 ? [client('arconf', 'Xác nhận công nợ của bên mua', sme.uc.a === 0, sme.uc.a > 0 ? 'Có xác nhận thì khoản khách nợ này mới được tính' : 'Đã có')] : []),
     ...(sme.expv > 0 ? [client('export', 'Bộ chứng từ xuất khẩu', false, 'Vận đơn, hoá đơn thương mại')] : []),
   ]
 

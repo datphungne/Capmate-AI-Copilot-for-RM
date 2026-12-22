@@ -10,6 +10,7 @@ import { DOC_CIC_AUTH, DOC_STATEMENT, DOC_TAX } from '@/engine/view'
 import { cn } from '@/lib/utils'
 import { newTraceId, useAuditStore } from '@/store/auditStore'
 import { CONSENT_SCOPES, emptyConsent, isConsentActive, useConsentStore } from '@/store/consentStore'
+import { useNotificationStore } from '@/store/notificationStore'
 import { buildDocMap, type DocItem } from '@/features/docs/doc-map'
 import { DocMapCard } from '@/features/docs/doc-map-card'
 import type { PortalProfile } from './portal-data'
@@ -67,13 +68,13 @@ function buildRows(todo: readonly DocItem[]): DocRow[] {
   const rows: DocRow[] = todo.map((i) => ({
     key: i.key === 'po' ? 'contract' : i.key === 'stock' ? 'inventory' : `doc-${i.key}`,
     name: i.label,
-    why: i.key === 'po' ? 'Cho thấy khoản tiền khách sẽ trả, để chuyên viên tính đúng số tiền bạn cần chuẩn bị.' : i.key === 'tax' || i.key === 'fin' ? whyFor(i.key === 'tax' ? DOC_TAX : 'Báo cáo tài chính') : i.hint,
+    why: i.key === 'kyc' ? 'Để ngân hàng biết đúng người đại diện. Chụp hai mặt căn cước là được.' : i.key === 'po' ? 'Để tính đúng số tiền khách sắp trả cho bạn.' : i.key === 'tax' || i.key === 'fin' ? whyFor(i.key === 'tax' ? DOC_TAX : 'Báo cáo tài chính') : i.hint,
     kind: i.key === 'po' ? 'contract' : i.key === 'stock' ? 'inventory' : 'other',
     required: true,
   }))
   if (!rows.some((r) => r.key === 'inventory'))
-    rows.push({ key: 'inventory', name: 'Danh sách hàng tồn kho', why: 'Cho thấy bạn đang có hàng hoá, giúp chuyên viên hiểu rõ hơn việc kinh doanh.', kind: 'inventory', required: false })
-  rows.push({ key: 'other', name: 'Giấy tờ khác', why: 'Bất kỳ giấy tờ nào bạn muốn chuyên viên xem thêm.', kind: 'other', required: false })
+    rows.push({ key: 'inventory', name: 'Danh sách hàng tồn kho', why: 'Để chuyên viên biết bạn còn bao nhiêu hàng.', kind: 'inventory', required: false })
+  rows.push({ key: 'other', name: 'Giấy tờ khác', why: 'Giấy tờ khác mà bạn muốn chuyên viên xem.', kind: 'other', required: false })
   return rows
 }
 
@@ -100,7 +101,7 @@ function OcrFieldRow({ field }: { field: OcrField }) {
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <Badge variant={clear ? 'success' : 'warning'} className="text-sm">
-          {clear ? 'Rõ ràng' : 'Nên kiểm tra lại'}
+          {clear ? 'Đọc rõ' : 'Xem kỹ giúp'}
         </Badge>
         <SourceInfo fact={fact} label="Xem nguồn số liệu" />
       </div>
@@ -125,8 +126,8 @@ function ReviewPanel({ onHandOff }: { onHandOff: (disputed: boolean) => void }) 
   return (
     <div className="space-y-4">
       <div className="space-y-1">
-        <h3 className="text-lg font-semibold tracking-tight">Kiểm tra thông tin chúng tôi đọc được</h3>
-        <p className="text-[15px] leading-relaxed text-fg-muted">Xem từng dòng với hợp đồng của bạn. Nếu đúng hết, bấm “Đúng, gửi cho chuyên viên”.</p>
+        <h3 className="text-lg font-semibold tracking-tight">Bạn xem lại giúp các con số này</h3>
+        <p className="text-[15px] leading-relaxed text-fg-muted">CapMate đọc từ ảnh bạn gửi. Khớp với hợp đồng thì bấm “Đúng, gửi cho chuyên viên”.</p>
       </div>
       <ul className="divide-y divide-border-subtle rounded-card border border-border-subtle bg-surface-raised px-4">
         {OCR_DH_SME0001_01.fields.map((f) => (
@@ -196,7 +197,7 @@ function ReviewPanel({ onHandOff }: { onHandOff: (disputed: boolean) => void }) 
               Có chỗ sai
             </Button>
           </div>
-          <Helper>Chuyên viên sẽ kiểm tra lại trước khi dùng. Chưa phải cam kết vay.</Helper>
+          <Helper>Chuyên viên sẽ kiểm tra lại rồi mới dùng. Đây chưa phải cam kết cho vay.</Helper>
         </div>
       )}
     </div>
@@ -390,6 +391,10 @@ export function UploadPage({ profile }: { profile: PortalProfile }) {
     })
   }
 
+  function notifyRm(title: string, body: string) {
+    useNotificationStore.getState().push({ kind: 'document_uploaded', caseId: profile.id, title: `${profile.token}: ${title}`, body })
+  }
+
   function markSent(key: string, message: string) {
     setSent((s) => ({ ...s, [key]: true }))
     setNotice(message)
@@ -428,6 +433,7 @@ export function UploadPage({ profile }: { profile: PortalProfile }) {
           }, 1500),
         )
       } else {
+        notifyRm(`khách vừa gửi “${name}”`, 'Giấy tờ đã vào hồ sơ, chờ bạn xem.')
         markSent(key, `Đã gửi “${name}” cho chuyên viên. Chuyên viên sẽ xem và liên hệ nếu cần thêm thông tin.`)
         toast.success('Đã gửi cho chuyên viên', 'Chuyên viên sẽ xem giấy tờ và liên hệ nếu cần thêm thông tin.')
       }
@@ -437,11 +443,15 @@ export function UploadPage({ profile }: { profile: PortalProfile }) {
 
   function handOff(disputed: boolean) {
     if (!activeRow) return
+    notifyRm(
+      disputed ? 'khách báo số liệu hợp đồng chưa đúng' : 'khách vừa gửi hợp đồng đã ký',
+      disputed ? 'Bạn gọi khách hỏi lại trước khi dùng số liệu này.' : 'Khách đã xem và xác nhận các con số. Còn chờ bạn kiểm tra lại.',
+    )
     markSent(
       activeRow.key,
-      disputed ? 'Cảm ơn bạn. Chuyên viên sẽ liên hệ để làm rõ chỗ chưa đúng.' : 'Đã gửi cho chuyên viên. Số liệu chỉ được dùng sau khi chuyên viên kiểm tra lại.',
+      disputed ? 'Cảm ơn bạn. Chuyên viên sẽ liên hệ để làm rõ chỗ chưa đúng.' : 'Đã gửi cho chuyên viên. Chuyên viên sẽ kiểm tra lại số liệu trước khi dùng.',
     )
-    toast.success(disputed ? 'Đã gửi góp ý cho chuyên viên' : 'Đã gửi cho chuyên viên', 'Số liệu chỉ được dùng sau khi chuyên viên kiểm tra lại. Chưa phải cam kết vay.')
+    toast.success(disputed ? 'Đã gửi góp ý cho chuyên viên' : 'Đã gửi cho chuyên viên', 'Chuyên viên sẽ kiểm tra lại số liệu trước khi dùng.')
   }
 
   function renderRow(row: DocRow) {
@@ -512,9 +522,9 @@ export function UploadPage({ profile }: { profile: PortalProfile }) {
       <div className="space-y-3">
         <div className="space-y-1">
           <h2 className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
-            {required.length === 0 ? 'Bạn đã gửi đủ giấy tờ cần thiết.' : allSent ? 'Bạn đã gửi đủ giấy tờ. Cảm ơn bạn!' : 'Gửi vài giấy tờ để chuyên viên làm nhanh hơn.'}
+            {required.length === 0 ? 'Bạn đã gửi đủ giấy tờ cần thiết.' : allSent ? 'Bạn đã gửi đủ giấy tờ. Cảm ơn bạn!' : 'Gửi thêm giấy tờ để được tư vấn nhanh hơn'}
           </h2>
-          <p className="text-base leading-relaxed text-fg-muted">Chọn từng giấy tờ bên dưới. Ảnh chụp bằng điện thoại cũng được.</p>
+          <p className="text-base leading-relaxed text-fg-muted">Chụp bằng điện thoại rồi gửi là được.</p>
         </div>
         {required.length > 0 ? (
           <div className="space-y-2">

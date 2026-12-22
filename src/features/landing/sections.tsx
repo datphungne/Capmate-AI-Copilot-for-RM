@@ -77,7 +77,7 @@ function Metric({ value, suffix, label, note }: { value: ReactNode; suffix?: str
 
 const SAFETY = [
   { icon: ShieldCheck, title: 'Chỉ là tư vấn', text: 'Mọi màn hình tư vấn đều ghi rõ đây không phải quyết định duyệt vay.' },
-  { icon: EyeOff, title: 'Giấu danh tính doanh nghiệp', text: 'Doanh nghiệp chỉ hiện bằng mã như BIZ_7F3A. Không có tên, mã số thuế hay số tài khoản.' },
+  { icon: EyeOff, title: 'Giấu danh tính với AI', text: 'AI và nhật ký chỉ thấy mã như BIZ_7F3A, không thấy tên, mã số thuế hay số tài khoản.' },
   { icon: Lock, title: 'Thu hồi là dừng ngay', text: 'Khi bạn rút đồng ý, các phân tích dùng dữ liệu đó dừng lại và được ghi vào hồ sơ.' },
   { icon: FileCheck2, title: 'Mọi thao tác đều có dấu vết', text: 'Việc chuyên viên làm trên hồ sơ được ghi lại, không sửa được, để bộ phận kiểm soát xem lại.' },
 ] as const

@@ -30,7 +30,13 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
  * Second entry door: the client asks for advice themselves. The analysed file goes to the RM
  * with the chosen call time; nothing is sent to the client before the RM answers.
  */
-export function AskRmCard({ profile }: { profile: PortalProfile }) {
+interface AskRmCardProps {
+  profile: PortalProfile
+  /** the RM has already sent signed advice: the card books a follow-up call about it */
+  released?: boolean
+}
+
+export function AskRmCard({ profile, released = false }: AskRmCardProps) {
   const existing = useAdviceRequestStore((s) => s.byCase[profile.id])
   const request = useAdviceRequestStore((s) => s.request)
   const cancel = useAdviceRequestStore((s) => s.cancel)
@@ -61,22 +67,22 @@ export function AskRmCard({ profile }: { profile: PortalProfile }) {
     useNotificationStore.getState().push({
       kind: 'case_update',
       caseId: profile.id,
-      title: `${profile.token}: khách tự nhờ tư vấn`,
-      body: `Muốn gọi ${CALL_SLOT_LABELS[slot].toLowerCase()}. Hồ sơ CapMate đã phân tích đi kèm.`,
+      title: `${profile.token}: khách nhờ gọi tư vấn`,
+      body: `Hẹn ${CALL_SLOT_LABELS[slot].toLowerCase()}. Hồ sơ và phân tích đã có sẵn.`,
     })
-    toast.success('Đã gửi cho chuyên viên', 'Chuyên viên sẽ gọi bạn theo giờ bạn chọn.')
+    toast.success('Đã gửi cho chuyên viên', 'Chuyên viên sẽ gọi bạn đúng giờ đã hẹn.')
   }
 
   if (existing) {
     return (
       <Card className="space-y-3 border-success-line bg-success-soft/60 p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-          <CalendarCheck aria-hidden className="size-5 text-success" /> Chuyên viên đã nhận yêu cầu tư vấn của bạn
+          <CalendarCheck aria-hidden className="size-5 text-success" /> Chuyên viên đã nhận lịch hẹn của bạn
         </h2>
         <p className="text-[15px] leading-relaxed">
-          Giờ gọi bạn chọn: <strong>{CALL_SLOT_LABELS[existing.slot]}</strong>. Bạn muốn hỏi: {existing.topics.join(', ')}.
+          Giờ gọi: <strong>{CALL_SLOT_LABELS[existing.slot]}</strong>. Bạn muốn hỏi: {existing.topics.join(', ')}.
         </p>
-        <p className="text-sm text-fg-muted">Chuyên viên đã có sẵn phân tích dòng tiền của bạn, nên không cần kể lại từ đầu.</p>
+        <p className="text-sm text-fg-muted">Chuyên viên đã có sẵn hồ sơ của bạn, không cần kể lại từ đầu.</p>
         <Button variant="ghost" size="sm" disabled={readOnly} onClick={() => cancel(profile.id)}>
           Đổi giờ hoặc huỷ
         </Button>
@@ -88,9 +94,13 @@ export function AskRmCard({ profile }: { profile: PortalProfile }) {
     <Card className="space-y-4 p-5">
       <div className="space-y-1">
         <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-          <MessageCircleQuestion aria-hidden className="size-5 text-accent" /> Nhờ chuyên viên tư vấn
+          <MessageCircleQuestion aria-hidden className="size-5 text-accent" /> {released ? 'Hẹn gọi với chuyên viên' : 'Nhờ chuyên viên tư vấn'}
         </h2>
-        <p className="text-[15px] leading-relaxed text-fg-muted">Gửi phân tích này cho chuyên viên và chọn giờ tiện gọi. Chuyên viên sẽ trả lời bạn có cần vay không, cần bao nhiêu, và có cách nào không phải vay.</p>
+        <p className="text-[15px] leading-relaxed text-fg-muted">
+          {released
+            ? 'Chọn giờ bạn rảnh, chuyên viên sẽ gọi. Hồ sơ đã có sẵn, bạn không phải kể lại từ đầu.'
+            : 'Chọn giờ bạn rảnh, chuyên viên sẽ gọi và nói rõ: có cần vay không, vay bao nhiêu, có cách nào khỏi vay không.'}
+        </p>
       </div>
       <fieldset className="min-w-0 space-y-2">
         <legend className="text-sm font-semibold">Bạn muốn hỏi điều gì?</legend>
@@ -103,7 +113,7 @@ export function AskRmCard({ profile }: { profile: PortalProfile }) {
         </div>
       </fieldset>
       <fieldset className="min-w-0 space-y-2">
-        <legend className="text-sm font-semibold">Khi nào tiện gọi cho bạn?</legend>
+        <legend className="text-sm font-semibold">Gọi cho bạn lúc nào thì tiện?</legend>
         <div className="flex flex-wrap gap-2">
           {SLOTS.map((s) => (
             <Chip key={s} on={slot === s} onClick={() => setSlot(s)}>

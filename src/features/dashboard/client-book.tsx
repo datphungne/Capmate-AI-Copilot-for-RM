@@ -1,3 +1,4 @@
+import { businessName } from '@/data/business-names'
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
@@ -109,8 +110,8 @@ export function ClientBook({ rows, records }: ClientBookProps) {
                   <SmeAvatar industry={r.industryCode} hkd={r.hkd} />
                   <div className="min-w-0">
                     <p className="flex items-center gap-1.5">
-                      <Link to={`/app/cases/${r.id}`} className="font-mono text-sm font-semibold text-fg hover:text-accent">
-                        {r.token}
+                      <Link to={`/app/cases/${r.id}`} className="text-sm font-semibold text-fg hover:text-accent">
+                        {businessName(r.id)}
                       </Link>
                       {r.priority ? <StatusBadge kind="priority" value={r.priority} compact /> : null}
                     </p>

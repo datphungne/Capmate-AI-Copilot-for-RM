@@ -56,7 +56,7 @@ function QueueTab({ cases, selected, onSelect, urgent }: { cases: readonly DemoA
             >
               <span className="min-w-0">
                 <span className="flex items-center gap-2">
-                  <span className="font-mono text-sm font-semibold text-fg">{c.token}</span>
+                  <span className="text-sm font-semibold text-fg">{c.token}</span>
                   {pr ? <Badge variant={pr.variant}>{pr.label}</Badge> : <span className="text-xs text-fg-subtle">Chưa gấp</span>}
                 </span>
                 <span className="mt-1 block text-xs text-fg-muted">

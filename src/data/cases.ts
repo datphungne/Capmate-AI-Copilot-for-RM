@@ -286,7 +286,7 @@ export function nonCreditLevers(sme: Sme): readonly NonCreditLever[] {
     {
       id: 'LEVER-REPRICE',
       title: 'Điều chỉnh biểu giá dịch vụ',
-      description: `Tăng giá bình quân đủ để nâng biên lãi gộp thêm ${repricePp * 100} điểm phần trăm trên doanh thu bình quân tháng, ưu tiên các tuyến có biên thấp nhất.`,
+      description: `Tăng giá để lãi gộp thêm ${repricePp * 100} điểm phần trăm, bắt đầu từ các tuyến đang lãi thấp nhất.`,
       monthlyEffect: Math.round(monthlyRevenue * repricePp),
       oneOffEffect: 0,
       isScenario: true,
@@ -295,7 +295,7 @@ export function nonCreditLevers(sme: Sme): readonly NonCreditLever[] {
     {
       id: 'LEVER-OVERHEAD',
       title: 'Cắt giảm chi phí chung',
-      description: `Giảm chi phí vận hành ${overheadPp * 100} điểm phần trăm doanh thu (thuê kho, nhiên liệu, hợp đồng dịch vụ trùng lặp) để thu hẹp khoảng cách giữa lãi gộp và chi phí.`,
+      description: `Bớt chi phí ${overheadPp * 100} điểm phần trăm doanh thu: thuê kho, nhiên liệu, các hợp đồng dịch vụ trùng nhau.`,
       monthlyEffect: Math.round(monthlyRevenue * overheadPp),
       oneOffEffect: 0,
       isScenario: true,
@@ -303,8 +303,8 @@ export function nonCreditLevers(sme: Sme): readonly NonCreditLever[] {
     },
     {
       id: 'LEVER-COLLECT',
-      title: 'Thu công nợ quá hạn AR-SME0007-0054',
-      description: 'Thu hồi khoản phải thu quá hạn từ đại lý trong 2 tuần; đây là tiền đã phát sinh, không phải khoản vay mới.',
+      title: 'Thu công nợ quá hạn',
+      description: 'Đòi đại lý trả khoản quá hạn trong 2 tuần. Đây là tiền của bạn, không phải đi vay.',
       monthlyEffect: 0,
       oneOffEffect: toVnd(sme.od.a),
       isScenario: false,

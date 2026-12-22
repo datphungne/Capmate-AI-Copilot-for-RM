@@ -1,3 +1,4 @@
+import { businessName } from '@/data/business-names'
 import { FilePlus2, FolderOpen, LogOut, Moon, RefreshCw, RotateCcw, Search, Sun } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -12,7 +13,7 @@ import {
   CommandShortcut,
   Kbd,
 } from '@/components/ui'
-import { businessToken, DEMO_CASE_IDS } from '@/data/cases'
+import { DEMO_CASE_IDS } from '@/data/cases'
 import { canAccessNav, isInternalRole, NAV_LABELS, NAV_ROUTES, ROLE_CONFIG } from '@/data/roles'
 import { usePermissions } from '@/hooks/usePermissions'
 import { usePortfolio } from '@/hooks/usePortfolio'
@@ -31,7 +32,7 @@ function PortfolioHits({ query, onPick }: { query: string; onPick: (id: string) 
     if (state.status !== 'ready' || q.length < 3) return []
     const out: { id: string; token: string }[] = []
     for (const s of state.data.smes) {
-      const token = businessToken(s.id)
+      const token = businessName(s.id)
       if (s.id.toLowerCase().includes(q) || token.toLowerCase().includes(q)) {
         out.push({ id: s.id, token })
         if (out.length >= MAX_PORTFOLIO_HITS) break
@@ -48,7 +49,7 @@ function PortfolioHits({ query, onPick }: { query: string; onPick: (id: string) 
         <CommandItem key={h.id} forceMount value={`portfolio ${h.id} ${h.token}`} onSelect={() => onPick(h.id)}>
           <Search aria-hidden />
           <span className="font-figure tabular-nums">{h.id}</span>
-          <span className="font-mono text-fg-muted">{h.token}</span>
+          <span className="text-fg-muted">{h.token}</span>
         </CommandItem>
       ))}
     </CommandGroup>
@@ -77,7 +78,7 @@ function PaletteBody() {
   const go = (to: string) => run(() => navigate(to))
 
   const extraCases = Object.keys(byCase).filter((id) => !DEMO_CASE_IDS.some((d) => d === id))
-  const tokenOf = (id: string) => intakes[id]?.businessToken ?? businessToken(id)
+  const tokenOf = (id: string) => intakes[id]?.businessToken ?? businessName(id)
   const dark = resolveTheme(getStoredTheme()) === 'dark'
 
   return (
@@ -102,10 +103,10 @@ function PaletteBody() {
             <CommandSeparator />
             <CommandGroup heading="Hồ sơ demo">
               {DEMO_CASE_IDS.map((id) => (
-                <CommandItem key={id} value={`hồ sơ ${id} ${businessToken(id)}`} onSelect={() => go(`/app/cases/${id}`)}>
+                <CommandItem key={id} value={`hồ sơ ${id} ${businessName(id)}`} onSelect={() => go(`/app/cases/${id}`)}>
                   <FolderOpen aria-hidden />
                   <span className="font-figure tabular-nums">{id}</span>
-                  <span className="font-mono text-fg-muted">{businessToken(id)}</span>
+                  <span className="text-fg-muted">{businessName(id)}</span>
                   <CommandShortcut className="font-sans">{CASE_STATE_LABELS[byCase[id]?.state ?? 'DETECTED']}</CommandShortcut>
                 </CommandItem>
               ))}
@@ -113,7 +114,7 @@ function PaletteBody() {
                 <CommandItem key={id} value={`hồ sơ ${id} ${tokenOf(id)}`} onSelect={() => go(`/app/cases/${id}`)}>
                   <FolderOpen aria-hidden />
                   <span className="font-figure tabular-nums">{id}</span>
-                  <span className="font-mono text-fg-muted">{tokenOf(id)}</span>
+                  <span className="text-fg-muted">{tokenOf(id)}</span>
                   <CommandShortcut className="font-sans">{CASE_STATE_LABELS[byCase[id]?.state ?? 'DETECTED']}</CommandShortcut>
                 </CommandItem>
               ))}

@@ -178,7 +178,7 @@ function LockCell({ c }: { c: DemoAnalysis }) {
           <Lock className="size-5" aria-hidden />
         </span>
         <div className="min-w-0">
-          <p className="font-mono text-xs font-semibold text-fg-muted">{c.token}</p>
+          <p className="text-xs font-semibold text-fg-muted">{c.token}</p>
           <StatusBadge kind="decision" value={a.decision} />
         </div>
       </div>
@@ -207,7 +207,7 @@ function ProvenanceCell({ c }: { c: DemoAnalysis }) {
   return (
     <div className="flex flex-1 flex-col gap-3">
       <p className="rounded-input border border-border-subtle p-4 text-[15px] leading-8 text-fg">
-        Doanh nghiệp <span className="font-mono font-semibold">{c.token}</span> sẽ có số dư thấp nhất{' '}
+        Doanh nghiệp <span className="font-semibold">{c.token}</span> sẽ có số dư thấp nhất{' '}
         <span className="font-figure font-semibold tabular-nums">{vndShort(f.minB)}</span>{' '}
         <FactChip fact={a.facts.get(f.factIds.minB)} id={f.factIds.minB}>Nguồn</FactChip> vào tuần {f.minWeek}, cần chuẩn bị{' '}
         <span className="font-figure font-semibold tabular-nums">{vndShort(f.nCeil)}</span>{' '}
@@ -236,7 +236,7 @@ function TierCell({ c }: { c: DemoAnalysis }) {
   const active = TIERS.find((t) => t.key === sel) ?? TIERS[0]
   return (
     <div className="flex flex-1 flex-col">
-      <p className="mb-2 text-sm text-fg-muted">Số liệu của <span className="font-mono text-fg">{c.token}</span> theo nguồn</p>
+      <p className="mb-2 text-sm text-fg-muted">Số liệu của <span className="text-fg">{c.token}</span> theo nguồn</p>
       <div className="flex h-2 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
         {TIERS.map((t) => (
           <div key={t.key} className={t.bar} style={{ width: `${((counts[t.key] ?? 0) / total) * 100}%` }} />

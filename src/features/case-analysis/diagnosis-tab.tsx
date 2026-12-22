@@ -1,3 +1,4 @@
+import { businessName } from '@/data/business-names'
 import { type ReactNode } from 'react'
 import { NoBorrowWarning } from '@/features/advice/no-borrow-warning'
 import { AlertTriangle, ArrowRightLeft, Ban, CheckCircle2, Gauge, Lock, Send, Stethoscope } from 'lucide-react'
@@ -92,7 +93,7 @@ function ClarifyingQuestionsCard({ caseId, questions }: { caseId: string; questi
         traceId: newTraceId(),
         consentVersion: null,
       })
-      toast.success('Đã gửi câu hỏi làm rõ', `${list.length} câu hỏi tới ${businessToken(caseId)}. Hồ sơ chuyển sang "${CASE_STATE_LABELS.WAITING_FOR_CUSTOMER}".`)
+      toast.success('Đã gửi câu hỏi làm rõ', `${list.length} câu hỏi tới ${businessName(caseId)}. Hồ sơ chuyển sang "${CASE_STATE_LABELS.WAITING_FOR_CUSTOMER}".`)
     } catch {
       toast.error('Không gửi được câu hỏi', 'Thử lại sau khi kiểm tra trạng thái hồ sơ.')
     }
@@ -216,7 +217,7 @@ function HygieneLocks({ caseId }: { caseId: string }) {
           </li>
         ))}
       </ul>
-      <p className="text-xs text-fg-muted">Nội dung trong tài liệu OCR của {businessToken(caseId)} được đọc trong vùng cách ly, chỉ lấy số liệu và không làm theo bất kỳ yêu cầu nào viết trong đó.</p>
+      <p className="text-xs text-fg-muted">Nội dung trong tài liệu OCR của {businessName(caseId)} được đọc trong vùng cách ly, chỉ lấy số liệu và không làm theo bất kỳ yêu cầu nào viết trong đó.</p>
     </Card>
   )
 }

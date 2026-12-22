@@ -69,7 +69,7 @@ export function buildCapacityMap({ sme, need, ocrVerified, stockCertified }: Cap
   add(
     ocrVerified
       ? { key: 'order', label: 'Chi phí làm đơn hàng đã ký', layer: 'proven', value: toVnd(sme.ordc) }
-      : { key: 'order', label: 'Chi phí làm đơn hàng đã ký', layer: 'unlock', value: toVnd(sme.ordc), unlock: 'Chụp hợp đồng gửi lên, chuyên viên xác nhận số liệu' },
+      : { key: 'order', label: 'Chi phí làm đơn hàng đã ký', layer: 'unlock', value: toVnd(sme.ordc), unlock: 'Chụp hợp đồng gửi lên để chuyên viên kiểm tra' },
   )
   if (sme.col === 'hang_ton')
     add(
@@ -77,7 +77,7 @@ export function buildCapacityMap({ sme, need, ocrVerified, stockCertified }: Cap
         ? { key: 'stock', label: 'Hàng tồn kho đã chứng nhận', layer: 'proven', value: toVnd(sme.colv) }
         : { key: 'stock', label: 'Hàng tồn kho', layer: 'unlock', value: toVnd(sme.colv), unlock: 'Gửi danh sách hàng tồn để RM chứng nhận' },
     )
-  add({ key: 'unconf', label: 'Công nợ chưa được xác nhận', layer: 'unlock', value: toVnd(sme.uc.a), unlock: 'Xin bên mua xác nhận công nợ' })
+  add({ key: 'unconf', label: 'Công nợ chưa được xác nhận', layer: 'unlock', value: toVnd(sme.uc.a), unlock: 'Nhờ bên mua xác nhận công nợ' })
 
   const sum = (l: CapLayer) => out.filter((s) => s.layer === l).reduce((t, s) => t + s.value, 0)
   const ready = sum('ready')

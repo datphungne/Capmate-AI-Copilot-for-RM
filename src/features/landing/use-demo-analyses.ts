@@ -1,3 +1,4 @@
+import { businessName } from '@/data/business-names'
 import { useCallback, useEffect, useState } from 'react'
 import { CASES, DEMO_CASE_IDS, type DemoCaseId } from '@/data/cases'
 import { loadDemoSnapshot } from '@/data/loader'
@@ -34,7 +35,7 @@ export function useDemoAnalyses(): { state: DemoAnalysesState; retry: () => void
           const meta = CASES[id]
           cases.push({
             id,
-            token: meta.token,
+            token: businessName(id),
             segment: meta.segment,
             base: analyzeCase(sme),
             urgent: urgentCounterfactual(sme),
