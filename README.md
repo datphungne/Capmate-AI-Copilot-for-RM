@@ -47,6 +47,16 @@ AI_SERVICE_URL=http://ai-ocr:8000 docker compose --profile ocr up -d --build   #
 
 Failed or slow real engines degrade to the mock (`meta.degraded=true`) within the request budget. Details, environment variables and test commands: [ai_service/README.md](ai_service/README.md); design: [docs/ai_service/DESIGN.md](docs/ai_service/DESIGN.md); API: [API specification](docs/api_spec/API_SPEC.md#ai-service).
 
+## Static demo (GitHub Pages)
+
+`.github/workflows/deploy.yml` builds a backend-free demo and publishes it to GitHub Pages on every push to `main` that touches the frontend. Pull requests run the same lint, engine and chat checks and the build, without deploying.
+
+```bash
+BASE_PATH=/<repo>/ VITE_STATIC_DEMO=1 npm run build:pages
+```
+
+With `VITE_STATIC_DEMO=1`, the app reads the snapshot from `public/data/` and the demo accounts from copies of `backend/app/demo_*.json`. State stays in the browser's localStorage. Demo logins are checked in the browser against the same PBKDF2 hashes the backend stores. Registration, password change and password reset need the full stack.
+
 ## Test
 
 ```bash

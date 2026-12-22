@@ -27,3 +27,6 @@ ai_service/**/__pycache__/
 ai_service/.coverage
 ai_service/.ruff_cache/
 ai_service/.pytest_cache/
+
+# static demo data copied from backend/app by scripts/build-static-data.mjs
+public/data/static/

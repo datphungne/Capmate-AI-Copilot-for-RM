@@ -1,48 +1,87 @@
 name: Deploy to GitHub Pages
 
+# Pages hosts the static demo build (VITE_STATIC_DEMO=1): no backend, data from public/data,
+# demo logins verified in the browser. The full stack (backend, AI service) runs with Docker Compose.
+
 on:
   push:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'tsconfig*.json'
+      - 'eslint.config.*'
+      - 'scripts/**'
+      - 'backend/app/demo_*.json'
+      - '.github/workflows/deploy.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'tsconfig*.json'
+      - 'eslint.config.*'
+      - 'scripts/**'
+      - 'backend/app/demo_*.json'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# PR runs replace older runs of the same PR; runs on main queue instead of cancelling a deploy in progress.
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - run: npm run lint
-      - run: npm run build
+      - name: Engine golden values
+        run: npx tsx scripts/verify-engine.ts
+      - name: Customer chat tests
+        run: npx tsx --test scripts/test-customer-chat.ts
+      - name: Build static demo
+        run: npm run build:pages
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_STATIC_DEMO: '1'
       # SPA fallback: Pages serves 404.html for deep links such as /cases/SME0001
       - run: cp dist/index.html dist/404.html
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

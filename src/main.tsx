@@ -6,15 +6,16 @@ import { router } from '@/app/routes'
 import { initTheme } from '@/lib/theme'
 import '@/styles/theme.css'
 import { initApiSync } from '@/lib/api-sync'
+import { STATIC_DEMO, initStaticDemo } from '@/lib/static-demo'
 
 initTheme()
 
 const root = document.getElementById('root')
 if (root)
-  initApiSync().then(() => createRoot(root).render(
+  (STATIC_DEMO ? initStaticDemo() : initApiSync()).then(() => createRoot(root).render(
     <StrictMode>
       <MotionConfig reducedMotion="user">
         <RouterProvider router={router} />
       </MotionConfig>
     </StrictMode>,
-  )).catch((error) => { root.textContent = `API unavailable: ${error instanceof Error ? error.message : String(error)}` })
+  )).catch((error) => { root.textContent = `${STATIC_DEMO ? 'Demo data unavailable' : 'API unavailable'}: ${error instanceof Error ? error.message : String(error)}` })

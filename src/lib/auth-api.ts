@@ -1,4 +1,5 @@
 import { useAuthStore, type AuthResult, type AuthUser, type RegisterPayload } from '@/store/authStore'
+import { STATIC_DEMO, STATIC_UNSUPPORTED, staticLogin } from '@/lib/static-demo'
 
 const api = import.meta.env.VITE_API_URL ?? '/api'
 
@@ -18,15 +19,24 @@ async function request(path: string, body: object): Promise<AuthResult> {
   }
 }
 
-export function loginAccount(email: string, password: string): Promise<AuthResult> {
-  return request('/auth/login', { email, password })
+async function loginStatic(email: string, password: string): Promise<AuthResult> {
+  const user = await staticLogin(email, password)
+  if (!user) return { ok: false, error: 'Email hoặc mật khẩu không đúng' }
+  useAuthStore.setState({ user, role: user.role })
+  return { ok: true, user }
 }
 
-export function registerAccount(payload: RegisterPayload): Promise<AuthResult> {
+export function loginAccount(email: string, password: string): Promise<AuthResult> {
+  return STATIC_DEMO ? loginStatic(email, password) : request('/auth/login', { email, password })
+}
+
+export async function registerAccount(payload: RegisterPayload): Promise<AuthResult> {
+  if (STATIC_DEMO) return { ok: false, error: STATIC_UNSUPPORTED }
   return request('/auth/register', payload)
 }
 
 export async function changePassword(email: string, currentPassword: string, newPassword: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (STATIC_DEMO) return { ok: false, error: STATIC_UNSUPPORTED }
   try {
     const response = await fetch(`${api}/auth/change-password`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -41,6 +51,7 @@ export async function changePassword(email: string, currentPassword: string, new
 }
 
 export async function requestPasswordReset(email: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (STATIC_DEMO) return { ok: false, error: STATIC_UNSUPPORTED }
   try {
     const response = await fetch(`${api}/auth/password-reset-request`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }),
