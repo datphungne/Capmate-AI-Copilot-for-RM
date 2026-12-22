@@ -20,14 +20,14 @@ export function LandingPage() {
                 Biết trước khi tiền cạn, để kịp xoay xở.
               </h1>
               <p className="mt-4 max-w-md text-base leading-relaxed text-fg-muted sm:text-lg">
-                CapMate dự báo dòng tiền 26 tuần của doanh nghiệp nhỏ và gợi ý cách bù khoảng thiếu. Cán bộ ngân hàng xem lại trước khi bạn nhận.
+                CapMate dự báo dòng tiền 26 tuần của doanh nghiệp nhỏ và gợi ý cách bù phần thiếu. Chuyên viên ngân hàng xem lại rồi mới gửi cho bạn.
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <Button asChild size="lg">
                   <Link to="/login">Dùng thử demo</Link>
                 </Button>
                 <Button asChild size="lg" variant="outline">
-                  <a href="#xem-thu">Xem bản xem thử</a>
+                  <a href="#xem-thu">Xem thử sản phẩm</a>
                 </Button>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-fg-subtle">Bản demo dùng dữ liệu mô phỏng · Không cần cài đặt · Chưa phải cam kết cho vay</p>
@@ -41,7 +41,7 @@ export function LandingPage() {
         </section>
 
         <section id="tinh-nang" className={SECTION}>
-          <SectionHead eyebrow="Tính năng" title="Mỗi con số có nguồn, mỗi khuyến nghị có người ký." text="Các khối dưới đây chạy trên dữ liệu demo thật. Bấm thử, bật tắt thử." />
+          <SectionHead eyebrow="Tính năng" title="Con số nào cũng có nguồn, tư vấn nào cũng có người ký." text="Các phần dưới đây bấm thử được, chạy trên dữ liệu mô phỏng." />
           <div className="mt-10">
             <Bento />
           </div>

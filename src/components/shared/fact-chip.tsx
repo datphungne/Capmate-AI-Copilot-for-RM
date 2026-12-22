@@ -41,11 +41,15 @@ interface FactChipProps {
 /** Provenance chip bound to a fact_id Opens a popover with value, source tier and formula. */
 export function FactChip({ fact, id, children, className, showId = false }: FactChipProps) {
   const fid = fact?.id ?? id ?? 'fact'
+  const isMark = !showId && (children === undefined || children === 'ƒ')
   return (
     <Popover.Root>
       <Popover.Trigger
         className={cn(
-          'inline-flex items-center gap-1 rounded-badge border border-border-subtle bg-surface-sunken px-1.5 py-0.5 align-middle font-mono text-2xs text-fg-muted transition-colors hover:border-border-strong hover:text-fg',
+          'inline-flex items-center gap-1 align-middle text-2xs text-fg-muted transition-colors hover:text-fg',
+          isMark
+            ? 'size-5 justify-center rounded-full font-serif text-xs italic hover:bg-accent-soft hover:text-accent-soft-fg'
+            : 'rounded-badge border border-border-subtle bg-surface-sunken px-1.5 py-0.5 font-mono hover:border-border-strong',
           className,
         )}
         aria-label={`Nguồn số liệu ${fid}`}
@@ -66,7 +70,7 @@ export function FactChip({ fact, id, children, className, showId = false }: Fact
               <dt className="sr-only">Nội dung</dt>
               <dd className="font-medium">{fact.label}</dd>
               <dt className="sr-only">Giá trị</dt>
-              <dd className="font-mono text-base tabular-nums">{formatFactValue(fact)}</dd>
+              <dd className="font-figure text-base tabular-nums">{formatFactValue(fact)}</dd>
               {fact.formula ? (
                 <>
                   <dt className="pt-1 text-2xs uppercase tracking-wide text-fg-muted">Công thức</dt>

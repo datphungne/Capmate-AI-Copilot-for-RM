@@ -131,7 +131,7 @@ export const useConsentStore = create<ConsentState>()(
       action: 'CONSENT_REVOKED',
       caseId,
       businessToken: businessToken(caseId),
-      detail: `Thu hồi đồng ý phạm vi ${targets.join(', ')}; dừng ngay công cụ đang chạy và vô hiệu hoá bản nháp chưa phát hành`,
+      detail: `Thu hồi đồng ý phạm vi ${targets.join(', ')}; dừng ngay công cụ đang chạy và vô hiệu hoá bản nháp chưa gửi`,
       traceId: newTraceId(),
       consentVersion: `consent-v${rec.version}`,
     })

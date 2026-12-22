@@ -26,14 +26,14 @@ export type CaseState =
 export const CASE_STATE_LABELS: Readonly<Record<CaseState, string>> = {
   DETECTED: 'Mới phát hiện',
   INVESTIGATING: 'Đang tìm hiểu',
-  WAITING_FOR_CUSTOMER: 'Chờ khách gửi thêm',
-  EVALUATING: 'Đang so sánh phương án',
-  PENDING_RM_REVIEW: 'Tư vấn chờ RM gửi',
-  APPROVED: 'RM đã chốt tư vấn',
-  RELEASED: 'Đã gửi khách hàng',
-  RETURNED: 'Cần làm rõ thêm',
+  WAITING_FOR_CUSTOMER: 'Chờ khách bổ sung',
+  EVALUATING: 'Đang so sánh',
+  PENDING_RM_REVIEW: 'Chờ RM duyệt',
+  APPROVED: 'RM đã ký',
+  RELEASED: 'Đã gửi khách',
+  RETURNED: 'Cần làm rõ',
   CLOSED: 'Đã đóng',
-  REVOKED: 'Đã dừng do thu hồi đồng ý',
+  REVOKED: 'Đã dừng',
 }
 
 export const LIFECYCLE_ORDER: readonly CaseState[] = [
@@ -54,10 +54,10 @@ export interface RiskFlag {
 
 /** Mandatory risk ticks before release. */
 export const RISK_FLAGS: readonly RiskFlag[] = [
-  { id: 'RF-FACTS', label: 'Mọi con số có fact_id hợp lệ', detail: 'Đã đối chiếu số trong bản nháp với kho dữ kiện của hồ sơ.' },
-  { id: 'RF-ELIG', label: 'Không vượt quy tắc điều kiện vay và cảnh báo không nên vay', detail: 'Không có phương án bị chặn bởi quy tắc A01–A10 hay khoá P08 trong nội dung gửi khách.' },
-  { id: 'RF-REPAY', label: 'Nguồn trả nợ có ngày cụ thể', detail: 'Nguồn trả nợ dẫn chiếu invoice_id / order_id có ngày thu.' },
-  { id: 'RF-SCOPE', label: 'Đúng phạm vi tư vấn', detail: 'Market scope không hiện sản phẩm chỉ dành cho VPBank và ngược lại.' },
+  { id: 'RF-FACTS', label: 'Mọi con số đều có nguồn', detail: 'Số trong bản tư vấn khớp với số liệu của hồ sơ.' },
+  { id: 'RF-ELIG', label: 'Khách đủ điều kiện với phương án được nêu', detail: 'Không nêu sản phẩm khách chưa đủ điều kiện, không gợi ý vay khi hệ thống cảnh báo.' },
+  { id: 'RF-REPAY', label: 'Biết rõ trả nợ bằng tiền nào, ngày nào', detail: 'Khoản trả nợ gắn với hoá đơn hoặc hợp đồng có ngày thu.' },
+  { id: 'RF-SCOPE', label: 'Đúng phạm vi tư vấn', detail: 'Không trộn sản phẩm VPBank với sản phẩm ngân hàng khác khi khách chỉ chọn một.' },
   { id: 'RF-PII', label: 'Không lộ thông tin cá nhân', detail: 'Tên, mã số thuế, số tài khoản, số điện thoại đã được che.' },
 ]
 
@@ -244,7 +244,7 @@ export const useCaseStore = create<CaseStoreState>()(
           if (cur.state === to) return { ok: false, reason: 'Hồ sơ đã ở trạng thái này.' }
           if (to === 'RELEASED' || to === 'APPROVED')
             return { ok: false, reason: 'Chỉ có thể gửi khách bằng nút "Ký duyệt và gửi" sau khi qua đủ bước kiểm tra.' }
-          if (to === 'REVOKED') return { ok: false, reason: 'Trạng thái này do hệ thống đặt khi khách thu hồi đồng ý.' }
+          if (to === 'REVOKED') return { ok: false, reason: 'Trạng thái này do hệ thống đặt khi khách ngừng chia sẻ.' }
           if (!ALLOWED_TRANSITIONS[cur.state].includes(to))
             return { ok: false, reason: `Không thể chuyển từ "${CASE_STATE_LABELS[cur.state]}" sang "${CASE_STATE_LABELS[to]}".` }
           if (NEEDS_CONSENT.includes(to) && !useConsentStore.getState().canQuery(caseId))
@@ -275,7 +275,7 @@ export const useCaseStore = create<CaseStoreState>()(
           }
           get().transition(caseId, 'APPROVED')
           get().transition(caseId, 'RELEASED')
-          log(caseId, 'RELEASED', 'Phát hành khuyến nghị tới cổng khách hàng kèm thông báo tư vấn bắt buộc')
+          log(caseId, 'RELEASED', 'gửi khuyến nghị tới cổng khách hàng kèm thông báo tư vấn bắt buộc')
           useNotificationStore.getState().push({
             kind: 'case_update',
             caseId,
@@ -370,5 +370,5 @@ useConsentStore.subscribe((s) => {
   const fresh = s.revocations.slice(seenRevocations)
   seenRevocations = s.revocations.length
   const ids = new Set(fresh.map((r) => r.caseId))
-  for (const id of ids) useCaseStore.getState().invalidate(id, 'Khách thu hồi đồng ý: dừng công cụ và vô hiệu bản nháp chưa phát hành')
+  for (const id of ids) useCaseStore.getState().invalidate(id, 'Khách ngừng chia sẻ: dừng công cụ và vô hiệu bản nháp chưa gửi')
 })

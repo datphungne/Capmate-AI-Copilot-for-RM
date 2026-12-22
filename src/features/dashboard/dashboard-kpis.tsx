@@ -10,7 +10,7 @@ export function aggFact(id: string, label: string, value: number, formula: strin
 }
 
 export const PRIORITY_COLOR: Readonly<Record<PriorityCode, string>> = { P1: 'var(--p1)', P2: 'var(--p2)', P3: 'var(--p3)' }
-export const PRIORITY_NAME: Readonly<Record<PriorityCode, string>> = { P1: 'P1 · Khẩn', P2: 'P2 · Theo dõi', P3: 'P3 · Thấp' }
+export const PRIORITY_NAME: Readonly<Record<PriorityCode, string>> = { P1: 'Gấp', P2: 'Cần sớm', P3: 'Chưa gấp' }
 
 interface TileProps {
   label: string
@@ -32,7 +32,7 @@ export function KpiTile({ label, value, unit, fact, to, tone = 'default', childr
         <p className="text-xs font-semibold text-fg-muted">{label}</p>
         {to ? <ArrowUpRight aria-hidden className="size-4 text-fg-subtle transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" /> : null}
       </div>
-      <p className={cn('mt-1.5 font-mono text-[2rem] font-semibold leading-none tracking-tight tabular-nums', tone === 'alert' ? 'text-p1' : 'text-fg')}>
+      <p className={cn('mt-1.5 font-figure text-[2rem] font-semibold leading-none tracking-tight tabular-nums', tone === 'alert' ? 'text-p1' : 'text-fg')}>
         {value}
         {unit ? <span className="ml-1.5 font-sans text-sm font-medium tracking-normal text-fg-muted">{unit}</span> : null}
       </p>

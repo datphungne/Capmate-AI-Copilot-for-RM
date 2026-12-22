@@ -49,9 +49,9 @@ function RunwayTip({ active, payload }: TipProps) {
       </p>
       <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-fg">
         <dt className="text-fg-muted">Cần vốn</dt>
-        <dd className="text-right font-mono tabular-nums">{formatVnd(d.need, { compact: true })}</dd>
+        <dd className="text-right font-figure tabular-nums">{formatVnd(d.need, { compact: true })}</dd>
         <dt className="text-fg-muted">Hạn trả</dt>
-        <dd className="text-right font-mono tabular-nums">
+        <dd className="text-right font-figure tabular-nums">
           {fmtDate(d.criticalDate)} · còn {d.slack} ngày
         </dd>
       </dl>
@@ -95,15 +95,15 @@ export function RunwayMap({ active }: { active: readonly ScanRow[] }) {
 
   return (
     <Panel
-      title="Bản đồ đường băng thanh khoản"
-      description="Mỗi chấm là một khách: càng sang trái càng gần hạn trả, càng cao càng cần nhiều vốn"
+      title="Ai sắp đến hạn trả tiền?"
+      description="Mỗi chấm là một khách. Bên trái là gấp nhất, phía trên là cần nhiều vốn nhất"
       action={
         <Link to="/app/queue?sort=slack" className="shrink-0 text-xs font-medium text-accent hover:underline">
           Xem dạng bảng
         </Link>
       }
     >
-      <div className="space-y-3 p-4">
+      <div className="space-y-3 px-5 pb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div role="group" aria-label="Lọc theo mức ưu tiên" className="flex flex-wrap gap-1.5">
             {series.map(({ p, dots }) => {
@@ -121,20 +121,20 @@ export function RunwayMap({ active }: { active: readonly ScanRow[] }) {
                 >
                   <span aria-hidden className="size-2.5 rounded-full" style={{ background: PRIORITY_COLOR[p], opacity: on ? 1 : 0.35 }} />
                   {PRIORITY_NAME[p]}
-                  <span className="font-mono tabular-nums text-fg-muted">{dots.length}</span>
+                  <span className="font-figure tabular-nums text-fg-muted">{dots.length}</span>
                 </button>
               )
             })}
           </div>
           <p className="text-xs text-fg-muted">
-            Vùng khẩn ≤ 7 ngày: <strong className="font-mono text-p1 tabular-nums">{urgent.length}</strong> hồ sơ ·{' '}
-            <strong className="font-mono text-fg tabular-nums">{formatVnd(urgentNeed, { compact: true })}</strong>
+            Đến hạn trong 7 ngày: <strong className="font-figure text-p1 tabular-nums">{urgent.length}</strong> hồ sơ ·{' '}
+            <strong className="font-figure text-fg tabular-nums">{formatVnd(urgentNeed, { compact: true })}</strong>
           </p>
         </div>
         <div role="img" aria-label={summary} className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ScatterChart margin={{ top: 8, right: 12, bottom: 18, left: 0 }}>
-              <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="0" />
+              <CartesianGrid stroke="var(--border-subtle)" vertical={false} />
               <ReferenceArea x1={-0.5} x2={7.5} fill="var(--p1)" fillOpacity={0.06} stroke="none" ifOverflow="hidden" />
               <XAxis
                 type="number"
@@ -156,7 +156,7 @@ export function RunwayMap({ active }: { active: readonly ScanRow[] }) {
                 axisLine={false}
                 tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
               />
-              <ZAxis range={[110, 110]} />
+              <ZAxis range={[150, 150]} />
               <Tooltip content={<RunwayTip />} cursor={{ stroke: 'var(--border-strong)', strokeDasharray: '3 3' }} isAnimationActive={false} />
               {series
                 .filter(({ p }) => shown.has(p))
@@ -182,7 +182,7 @@ export function RunwayMap({ active }: { active: readonly ScanRow[] }) {
           </ResponsiveContainer>
         </div>
         <p className="text-xs text-fg-subtle">
-          Dải đỏ nhạt là vùng khẩn 7 ngày. {undated > 0 ? `${undated} hồ sơ chưa có hạn trả cụ thể không hiển thị trên bản đồ.` : ''}
+          Vùng đỏ nhạt: hạn trả trong 7 ngày. {undated > 0 ? `${undated} hồ sơ chưa có hạn trả cụ thể nên không có trên biểu đồ.` : ''}
         </p>
       </div>
     </Panel>

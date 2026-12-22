@@ -13,8 +13,8 @@ export const NAV_KEYS: readonly NavKey[] = ['dashboard', 'queue', 'pipeline', 'p
 
 export const NAV_LABELS: Readonly<Record<NavKey, string>> = {
   dashboard: 'Tổng quan',
-  queue: 'Hàng đợi',
-  pipeline: 'Pipeline',
+  queue: 'Danh sách ưu tiên',
+  pipeline: 'Tiến độ hồ sơ',
   products: 'Sản phẩm',
   audit: 'Nhật ký',
   portal: 'Cổng khách hàng',
@@ -82,7 +82,7 @@ export const ROLE_CONFIG: Readonly<Record<Role, RoleConfig>> = {
     role: 'rm',
     label: 'Chuyên viên QHKH (RM)',
     shortLabel: 'RM',
-    description: 'Phân loại hàng đợi, chẩn đoán thiếu hụt tiền mặt, chạy What-If, chỉnh và ký gửi khuyến nghị cho khách.',
+    description: 'Xem danh sách ưu tiên, chẩn đoán thiếu hụt tiền mặt, thử tình huống, chỉnh và ký gửi khuyến nghị cho khách.',
     landingRoute: '/app',
     nav: ['dashboard', 'queue', 'pipeline', 'products', 'audit', 'portal', 'settings'],
     permissions: {
@@ -101,7 +101,7 @@ export const ROLE_CONFIG: Readonly<Record<Role, RoleConfig>> = {
     role: 'credit',
     label: 'Thẩm định tín dụng',
     shortLabel: 'Thẩm định',
-    description: 'Đọc hồ sơ, xuất bộ hồ sơ sơ bộ và trả lại hồ sơ. Không được gửi khuyến nghị cho khách.',
+    description: 'Đọc hồ sơ, xuất bộ hồ sơ vay và trả lại hồ sơ. Không được gửi khuyến nghị cho khách.',
     landingRoute: '/app/pipeline',
     nav: ['dashboard', 'pipeline', 'products', 'portal', 'settings'],
     permissions: { ...NONE, canReturnCase: true, canExportPack: true, canRunWhatIf: true },
@@ -119,7 +119,7 @@ export const ROLE_CONFIG: Readonly<Record<Role, RoleConfig>> = {
     role: 'sme_owner',
     label: 'Chủ doanh nghiệp',
     shortLabel: 'Doanh nghiệp',
-    description: 'Chỉ thấy doanh nghiệp của mình: đồng ý chia sẻ dữ liệu, tải chứng từ, đọc khuyến nghị đã gửi, What-If đơn giản.',
+    description: 'Chỉ thấy doanh nghiệp của mình: đồng ý chia sẻ dữ liệu, tải chứng từ, đọc khuyến nghị đã gửi, thử tình huống đơn giản.',
     landingRoute: '/app/portal',
     nav: ['portal', 'settings'],
     permissions: { ...NONE, canManageConsent: true, canUploadDocuments: true, canRunWhatIf: true, ownBusinessOnly: true },

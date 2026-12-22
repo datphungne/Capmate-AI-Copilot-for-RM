@@ -70,7 +70,7 @@ function validate(step: number, f: FormState): Errors {
     if (!n || n <= 0) e.need = 'Nhập nhu cầu vốn lớn hơn 0.'
     else if (n > 500_000_000_000) e.need = 'Nhu cầu vốn tối đa 500 tỷ đồng.'
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f.due)) e.due = 'Chọn hạn xử lý hợp lệ.'
-    else if (f.due < SNAPSHOT_DATE) e.due = `Hạn xử lý không được trước ngày snapshot ${formatDate(SNAPSHOT_DATE)}.`
+    else if (f.due < SNAPSHOT_DATE) e.due = `Hạn xử lý không được trước ngày dữ liệu ${formatDate(SNAPSHOT_DATE)}.`
     if (f.note.length > 300) e.note = 'Ghi chú tối đa 300 ký tự.'
   }
   return e
@@ -140,7 +140,7 @@ export function IntakeWizard({ open, onOpenChange, onCreated }: { open: boolean;
       toast.error('Chưa tạo được hồ sơ', res.error)
       return
     }
-    toast.success('Đã tạo hồ sơ', `${res.caseId} đã vào cột "Đã phát hiện".`)
+    toast.success('Đã tạo hồ sơ', `${res.caseId} đã vào cột "Mới phát hiện".`)
     close(false)
     onCreated(res.caseId)
   }
@@ -248,7 +248,7 @@ export function IntakeWizard({ open, onOpenChange, onCreated }: { open: boolean;
                     const n = digits(e.target.value)
                     set('need', n > 0 ? new Intl.NumberFormat('vi-VN').format(n) : '')
                   }}
-                  className="font-mono tabular-nums"
+                  className="font-figure tabular-nums"
                   aria-invalid={errors.need ? true : undefined}
                   aria-describedby={errors.need ? 'in-need-error' : undefined}
                   autoFocus
@@ -272,7 +272,7 @@ export function IntakeWizard({ open, onOpenChange, onCreated }: { open: boolean;
                 </div>
                 <div>
                   <dt className="text-2xs text-fg-muted">Phạm vi</dt>
-                  <dd>{form.scope === 'v' ? 'VPBank' : 'Thị trường'}</dd>
+                  <dd>{form.scope === 'v' ? 'VPBank' : 'Nhiều ngân hàng'}</dd>
                 </div>
                 <div>
                   <dt className="text-2xs text-fg-muted">Nhóm khách hàng</dt>
@@ -284,11 +284,11 @@ export function IntakeWizard({ open, onOpenChange, onCreated }: { open: boolean;
                 </div>
                 <div>
                   <dt className="text-2xs text-fg-muted">Nhu cầu ước tính</dt>
-                  <dd className="font-mono tabular-nums">{formatVnd(needNumber)}</dd>
+                  <dd className="font-figure tabular-nums">{formatVnd(needNumber)}</dd>
                 </div>
                 <div>
                   <dt className="text-2xs text-fg-muted">Hạn xử lý</dt>
-                  <dd className="font-mono tabular-nums">{formatDate(form.due)}</dd>
+                  <dd className="font-figure tabular-nums">{formatDate(form.due)}</dd>
                 </div>
                 {form.note.trim() ? (
                   <div className="col-span-2">

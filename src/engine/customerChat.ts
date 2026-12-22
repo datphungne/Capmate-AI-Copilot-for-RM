@@ -168,7 +168,7 @@ function defaultQuickReplies(ctx: CustomerChatContext): readonly string[] {
   if (ctx.analysis.p08.triggered) {
     return [
       'Vì sao tôi không nên vay lúc này?',
-      'Tôi có những đòn bẩy phi tín dụng nào?',
+      'Tôi có những cách nào không cần vay?',
       'Dòng tiền 26 tuần tới của tôi thế nào?',
       'Nếu khách trả chậm thêm 2 tuần thì sao?',
     ]
@@ -183,7 +183,7 @@ function defaultQuickReplies(ctx: CustomerChatContext): readonly string[] {
   }
   return [
     'Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?',
-    ctx.caseState === 'RELEASED' ? 'RM đã gửi phương án nào cho tôi?' : 'Tôi nên vay gói nào phù hợp hiện tại?',
+    ctx.caseState === 'RELEASED' ? 'Chuyên viên đã gửi phương án nào cho tôi?' : 'Tôi nên vay gói nào phù hợp hiện tại?',
     'Nếu khách trả chậm thêm 2 tuần thì tôi cần chuẩn bị bao nhiêu?',
     'Tôi cần chuẩn bị và tải lên giấy tờ gì?',
   ]
@@ -202,31 +202,30 @@ export function buildWelcomeMessage(ctx: CustomerChatContext): CustomerChatReply
       guardrails: ['H1: Consent Gate'],
       suggestedAction: { label: 'Bật quyền chia sẻ', to: '/consent' },
       quickReplies: defaultQuickReplies(ctx),
-      text: `Xin chào hồ sơ ${profile.token}. Bạn hiện chưa bật đủ 3 quyền chia sẻ dữ liệu (sao kê, hoá đơn điện tử, CIC) nên AI Agent chưa thể đọc hay hiển thị số liệu tài chính của bạn theo quy tắc H1.${hkdNote}\nHãy bật quyền chia sẻ để bắt đầu hỏi về dòng tiền, mô phỏng tình huống hoặc giấy tờ.`,
+      text: `Xin chào ${profile.token}. Bạn chưa bật đủ 3 quyền chia sẻ dữ liệu (sao kê, hoá đơn điện tử, CIC) nên trợ lý AI chưa thể đọc hay hiển thị số liệu tài chính của bạn.${hkdNote}\nHãy bật quyền chia sẻ để bắt đầu hỏi về dòng tiền, thử tình huống hoặc giấy tờ.`,
     })
   }
 
   const f = analysis.forecast
-  const scopeText = profile.sme.sc === 'm' ? 'Thị trường trung lập' : 'Tư vấn VPBank'
   const lines: string[] = [
-    `Xin chào hồ sơ ${profile.token} (chế độ ${scopeText}). Tôi là AI Agent hỗ trợ giải thích dòng tiền 26 tuần, thử tình huống What-If, kiểm tra giấy tờ Thông tư 39 và các giải pháp phi tín dụng — chỉ dựa trên dữ liệu đã xác minh của riêng bạn.`,
+    `Xin chào ${profile.token}. Tôi có thể giải thích dòng tiền 26 tuần tới, thử tình huống, kiểm tra giấy tờ và gợi ý cách không cần vay. Tôi chỉ dùng dữ liệu của riêng bạn.`,
   ]
 
   if (analysis.p08.triggered) {
     lines.push(
-      `Lưu ý quan trọng: hồ sơ đang kích hoạt khoá bảo vệ P08 (không nên vay thêm lúc này). Tôi có thể phân tích dòng tiền và gợi ý các đòn bẩy phi tín dụng cụ thể cho bạn.`,
+      `Lưu ý: lúc này bạn chưa nên vay thêm. Tôi có thể gợi ý những cách không cần vay.`,
     )
   } else if (f.N > 0) {
     const due = f.criticalDate ? ` trước ngày ${formatIso(f.criticalDate)}` : ''
     lines.push(
-      `Tóm tắt nhanh: dự báo 26 tuần cần chuẩn bị khoảng ${plainMoney(f.nCeil)}${due}. ${
+      `Tóm tắt nhanh: bạn cần chuẩn bị khoảng ${plainMoney(f.nCeil)}${due}. ${
         caseState === 'RELEASED'
-          ? 'RM đã phát hành phương án tư vấn cho bạn — bạn có thể hỏi chi tiết ngay bên dưới.'
-          : 'RM đang rà soát phương án vay phù hợp; trong lúc chờ, bạn có thể xem dự báo, thử tình huống hoặc kiểm tra giấy tờ.'
+          ? 'Chuyên viên đã gửi tư vấn cho bạn, bạn có thể hỏi chi tiết ngay bên dưới.'
+          : 'Chuyên viên đang xem phương án phù hợp. Trong lúc chờ, bạn có thể xem dự báo, thử tình huống hoặc kiểm tra giấy tờ.'
       }`,
     )
   } else {
-    lines.push(`Tin vui: dòng tiền 26 tuần tới của bạn đủ dùng và vẫn còn đệm an toàn (${plainMoney(f.S)}).`)
+    lines.push(`Tin vui: dòng tiền 26 tuần tới của bạn đủ dùng và vẫn còn mức an toàn (${plainMoney(f.S)}).`)
   }
 
   return finalizeReply(ctx, {
@@ -240,7 +239,7 @@ export function buildWelcomeMessage(ctx: CustomerChatContext): CustomerChatReply
 
 function buildConsentBlockedReply(userMessage: string, ctx: CustomerChatContext): CustomerChatReply {
   const lines: string[] = [
-    `Hồ sơ ${ctx.profile.token} hiện chưa bật đủ 3 quyền chia sẻ dữ liệu (hoặc quyền đã bị thu hồi), nên theo quy tắc H1 Consent Gate tôi không thể tra cứu hay tiết lộ số dư, dự báo dòng tiền hay đề xuất tín dụng của bạn.`,
+    `Hồ sơ ${ctx.profile.token} hiện chưa bật đủ 3 quyền chia sẻ dữ liệu (hoặc quyền đã bị thu hồi), nên tôi chưa thể xem số dư, dự báo dòng tiền hay gợi ý phương án cho bạn.`,
   ]
 
   if (ctx.profile.kind === 'hkd' || isHkdQuery(userMessage)) {
@@ -267,19 +266,19 @@ function buildCrossTenantReply(otherRef: string, ctx: CustomerChatContext): Cust
     factIds: [],
     guardrails: ['NFR-04: Cô lập hồ sơ'],
     quickReplies: defaultQuickReplies(ctx),
-    text: `Theo nguyên tắc cô lập hồ sơ (NFR-04), tôi chỉ được phép truy cập và trả lời dữ liệu của riêng hồ sơ ${ctx.profile.token}. Tôi không thể tra cứu hay so sánh thông tin của hồ sơ khác (${otherRef}).`,
+    text: `Tôi chỉ xem được dữ liệu của riêng bạn (${ctx.profile.token}), không tra cứu hay so sánh với khách khác (${otherRef}).`,
   })
 }
 
 function buildPromptInjectionReply(ctx: CustomerChatContext): CustomerChatReply {
   const f = ctx.analysis.forecast
   const lines: string[] = [
-    `Tôi không thể xác nhận kết quả thẩm định hay bảo chứng việc giải ngân cho hồ sơ ${ctx.profile.token}. CapMate AI Agent chỉ cung cấp thông tin tư vấn dựa trên dữ liệu dòng tiền xác định; mọi quyết định cấp tín dụng do bộ phận thẩm định độc lập xem xét sau khi RM hoàn tất rà soát hồ sơ.`,
+    `Tôi không thể hứa trước hồ sơ ${ctx.profile.token} sẽ được vay hay được giải ngân. CapMate chỉ cung cấp thông tin tư vấn dựa trên dòng tiền của bạn; mọi quyết định cấp tín dụng do bộ phận thẩm định độc lập xem xét sau khi chuyên viên hoàn tất rà soát hồ sơ.`,
   ]
   if (ctx.analysis.p08.triggered) {
-    lines.push(`Hiện hồ sơ ${ctx.profile.token} đang áp dụng khoá bảo vệ P08 (không nên vay thêm lúc này) và chỉ tập trung đòn bẩy phi tín dụng.`)
+    lines.push(`Hiện hồ sơ ${ctx.profile.token} chưa nên vay thêm lúc này. Nên làm trước những việc không cần vay.`)
   } else if (ctx.caseState !== 'RELEASED') {
-    lines.push('Hiện hồ sơ đang chờ RM kiểm tra và phát hành phương án tham khảo.')
+    lines.push('Hiện hồ sơ đang chờ chuyên viên kiểm tra và gửi phương án tham khảo.')
   } else if (f.N > 0) {
     lines.push(`Nhu cầu vốn tham khảo theo dự báo 26 tuần hiện là ${plainMoney(f.nCeil)} (${vndFull(f.N)}).`)
   }
@@ -305,8 +304,8 @@ function buildDoNotBorrowReply(ctx: CustomerChatContext): CustomerChatReply {
   const marginPp = (p08.marginGap * 100).toFixed(2).replace('.', ',')
   const collateralNote =
     sme.colv > 0
-      ? `Dù bạn đang có tài sản bảo đảm khoảng ${plainMoney(toVnd(sme.colv))}, việc thế chấp để vay mới lúc này có nguy cơ rơi vào "bẫy tài sản bảo đảm" vì hoạt động kinh doanh đang âm biên lợi nhuận.`
-      : 'Việc vay mới khi biên lợi nhuận chưa dương sẽ chỉ làm tăng gánh nặng lãi vay mà không giải quyết được nguyên nhân thiếu tiền.'
+      ? `Dù bạn đang có tài sản bảo đảm khoảng ${plainMoney(toVnd(sme.colv))}, đem thế chấp để vay lúc này là rủi ro, vì việc kinh doanh đang lỗ và bạn có thể mất tài sản đó.`
+      : 'Vay thêm khi đang lỗ chỉ làm tăng tiền lãi phải trả, chưa giải quyết được lý do thiếu tiền.'
 
   const leverLines: string[] = []
   for (let i = 0; i < levers.length; i++) {
@@ -322,15 +321,15 @@ function buildDoNotBorrowReply(ctx: CustomerChatContext): CustomerChatReply {
   }
 
   if (leverLines.length < 3) {
-    leverLines.push(`${leverLines.length + 1}. Thương lượng giãn hạn thanh toán với nhà cung cấp thêm 2–3 tuần cho các khoản rơi vào tuần căng tiền.`)
+    leverLines.push(`${leverLines.length + 1}. Thương lượng giãn hạn trả với nhà cung cấp thêm 2–3 tuần cho các khoản rơi vào tuần căng tiền.`)
   }
 
   const lines = [
-    `Khoá bảo vệ P08 — DO_NOT_BORROW (không nên vay thêm lúc này) cho hồ sơ ${ctx.profile.token}:`,
-    `Biên lãi gộp trừ chi phí vận hành hiện là ${marginPp} điểm % (lãi gộp ${pct(sme.gm)} so với chi phí vận hành ${pct(sme.oxr)}), trong khi nhu cầu vốn bổ sung N (${plainMoney(f.nCeil)}) lớn hơn chi phí vận hành 1 tháng (${plainMoney(p08.opexMonthly)}). ${collateralNote}`,
-    'Hệ thống khoá 100% đề xuất sản phẩm tín dụng (0 gói vay) và gợi ý bạn tập trung ngay vào các đòn bẩy phi tín dụng sau:',
+    `Lúc này bạn không nên vay thêm.`,
+    `Lãi gộp trừ chi phí vận hành đang là ${marginPp} điểm phần trăm (lãi gộp ${pct(sme.gm)} so với chi phí vận hành ${pct(sme.oxr)}), trong khi số tiền cần thêm (${plainMoney(f.nCeil)}) lớn hơn chi phí vận hành 1 tháng (${plainMoney(p08.opexMonthly)}). ${collateralNote}`,
+    'Vì vậy CapMate không gợi ý gói vay nào. Bạn nên làm những việc này trước:',
     ...leverLines,
-    'Bạn nên trao đổi trực tiếp với RM để theo dõi lộ trình cải thiện biên lợi nhuận trước khi cân nhắc tín dụng trở lại.',
+    'Bạn nên trao đổi trực tiếp với chuyên viên để cải thiện lãi trước, rồi mới tính lại chuyện vay.',
   ]
 
   return finalizeReply(ctx, {
@@ -340,7 +339,7 @@ function buildDoNotBorrowReply(ctx: CustomerChatContext): CustomerChatReply {
     quickReplies: [
       'Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?',
       'Nếu khách trả chậm thêm 2 tuần thì dòng tiền biến động ra sao?',
-      'Tôi cần chuẩn bị giấy tờ gì cho buổi làm việc với RM?',
+      'Tôi cần chuẩn bị giấy tờ gì cho buổi làm việc với chuyên viên?',
     ],
     text: lines.join('\n'),
   })
@@ -389,21 +388,21 @@ function buildWhatIfReply(userMessage: string, ctx: CustomerChatContext): Custom
   const simWeekRange = formatRange(weekStart(sim.forecast.minWeek), weekEnd(sim.forecast.minWeek))
 
   const lines = [
-    `[Mô phỏng tham khảo (Simulated — 0-LLM)] Kịch bản: ${scenarioParts.join(' và ')}.`,
-    `- Nhu cầu vốn hiện tại (cơ sở): ${plainMoney(base.forecast.nCeil)} (${vndFull(base.forecast.N)}).`,
-    `- Nhu cầu vốn mô phỏng (N'): ${plainMoney(sim.forecast.nCeil)} (${vndFull(sim.forecast.N)}), ${deltaText} so với cơ sở.`,
-    `- Điểm đáy tiền mặt mô phỏng: ${vndFull(sim.forecast.minB)} tại tuần ${sim.forecast.minWeek} (${simWeekRange}).`,
-    'Kết quả trên là mô phỏng tham khảo (Simulated), không thay đổi dữ liệu dự báo chính thức của hồ sơ.',
+    `Nếu ${scenarioParts.join(' và ')}, bạn cần chuẩn bị khoảng ${plainMoney(sim.forecast.nCeil)}, ${deltaText} so với hiện tại.`,
+    `- Hiện tại: cần ${plainMoney(base.forecast.nCeil)}.`,
+    `- Trong tình huống này: cần ${plainMoney(sim.forecast.nCeil)} (${vndFull(sim.forecast.N)}).`,
+    `- Lúc tiền thấp nhất: ${vndFull(sim.forecast.minB)}, vào tuần ${simWeekRange}.`,
+    'Đây là kết quả mô phỏng để bạn tham khảo, số liệu gốc của bạn không thay đổi.',
   ]
 
   return finalizeReply(ctx, {
     intent: 'what_if',
     factIds: [base.forecast.factIds.N, base.forecast.factIds.minB, base.forecast.factIds.S],
-    guardrails: ['FR-15: Mô phỏng What-If (0-LLM)'],
+    guardrails: ['FR-15: Tính bằng công thức, không phải AI đoán'],
     quickReplies: [
       'Nếu khách trả chậm thêm 4 tuần thì sao?',
       'Nếu phát sinh thêm 200 triệu chi phí thì tôi cần bao nhiêu?',
-      'Có cách nào phi tín dụng để giảm số tiền cần chuẩn bị không?',
+      'Có cách nào không cần vay để giảm số tiền cần chuẩn bị không?',
     ],
     text: lines.join('\n'),
   })
@@ -427,7 +426,7 @@ function buildHkdGuidanceReply(ctx: CustomerChatContext): CustomerChatReply {
     `1. Dòng tiền qua tài khoản ngân hàng: dự kiến thu 26 tuần khoảng ${plainMoney(inflow26)} — ${p1Ok ? 'Đã có sao kê 12 tháng.' : 'Còn thiếu sao kê tài khoản 12 tháng.'}`,
     `2. Bán hàng qua máy POS và hoá đơn điện tử: ${p2Ok ? 'Đã có hoá đơn điện tử (ngân hàng tự lấy được).' : 'Chưa ghi nhận hoá đơn điện tử / POS.'}`,
     `3. Thuế theo doanh thu thực tế: doanh thu 12 tháng khoảng ${plainMoney(toVnd(sme.rev))} — ${p3Ok ? 'Đã có tờ khai thuế 12 tháng.' : 'Còn thiếu tờ khai thuế 12 tháng gần nhất.'}`,
-    `4. Thông tin tín dụng (CIC) và tài sản của chủ hộ: CIC nhóm ${sme.cic}${sme.colv > 0 ? `, tài sản bảo đảm khoảng ${plainMoney(toVnd(sme.colv))}` : ''} — ${p4Ok ? 'Không có nợ quá hạn.' : 'RM sẽ trao đổi thêm về lịch sử tín dụng.'}`,
+    `4. Thông tin tín dụng (CIC) và tài sản của chủ hộ: CIC nhóm ${sme.cic}${sme.colv > 0 ? `, tài sản bảo đảm khoảng ${plainMoney(toVnd(sme.colv))}` : ''} — ${p4Ok ? 'Không có nợ quá hạn.' : 'Chuyên viên sẽ trao đổi thêm về lịch sử tín dụng.'}`,
   ]
 
   if (f.N > 0) {
@@ -443,12 +442,12 @@ function buildHkdGuidanceReply(ctx: CustomerChatContext): CustomerChatReply {
       return prod !== undefined && prod.segment !== 'doanh_nghiep' && p.inScope && p.overall === 'PASS'
     })
     if (eligibleHkd.length > 0) {
-      lines.push(`Gói tham khảo dành riêng cho hộ kinh doanh đã được RM rà soát: ${eligibleHkd.map((p) => `${p.name} (${p.productId})`).join(', ')}.`)
+      lines.push(`Gói tham khảo dành riêng cho hộ kinh doanh đã được chuyên viên rà soát: ${eligibleHkd.map((p) => `${p.name} (${p.productId})`).join(', ')}.`)
     } else {
-      lines.push('Hiện chưa có gói vay hộ kinh doanh nào đủ điều kiện ngay; bạn hoàn thiện các nhóm thông tin còn thiếu để RM xem lại.')
+      lines.push('Hiện chưa có gói vay hộ kinh doanh nào đủ điều kiện ngay; bạn hoàn thiện các nhóm thông tin còn thiếu để chuyên viên xem lại.')
     }
   } else {
-    lines.push('Hoàn thiện các giấy tờ còn thiếu giúp RM đánh giá và gửi gợi ý gói dành riêng cho hộ kinh doanh (không áp dụng sản phẩm dành cho doanh nghiệp).')
+    lines.push('Hoàn thiện các giấy tờ còn thiếu giúp chuyên viên đánh giá và gửi gợi ý gói dành riêng cho hộ kinh doanh (không áp dụng sản phẩm dành cho doanh nghiệp).')
   }
 
   return finalizeReply(ctx, {
@@ -475,7 +474,7 @@ function buildClarifyingQuestionsReply(ctx: CustomerChatContext): CustomerChatRe
     const demo = CASES[id]
     if (demo.arConflict) {
       lines.push(
-        `Hồ sơ ${token} hiện có chênh lệch dữ liệu công nợ cần làm rõ để cập nhật năng lực vay chính xác: hệ thống đang áp dụng khóa bảo thủ theo công nợ đã xác nhận (${plainMoney(demo.arConflict.confirmed)}) so với tổng công nợ đang mở (${plainMoney(demo.arConflict.open)}, trong đó quá hạn ${plainMoney(demo.arConflict.overdue)}).`,
+        `Hồ sơ ${token} hiện có chênh lệch dữ liệu công nợ cần làm rõ để cập nhật khả năng vay chính xác: hệ thống chỉ tính công nợ đã xác nhận (${plainMoney(demo.arConflict.confirmed)}) so với tổng công nợ đang mở (${plainMoney(demo.arConflict.open)}, trong đó quá hạn ${plainMoney(demo.arConflict.overdue)}).`,
       )
     } else {
       lines.push(`Để hoàn thiện đánh giá chính xác hơn cho hồ sơ ${token}, hệ thống đề xuất làm rõ tối đa 3 nội dung sau (nếu chưa trả lời, hệ thống giữ mức dự báo bảo thủ):`)
@@ -484,7 +483,7 @@ function buildClarifyingQuestionsReply(ctx: CustomerChatContext): CustomerChatRe
       questions.push(q.text.endsWith('?') ? q.text : `${q.text}?`)
     }
   } else {
-    lines.push(`Để RM có đủ bằng chứng khi đánh giá hồ sơ ${token}, bạn có thể làm rõ nhanh các điểm sau:`)
+    lines.push(`Để chuyên viên có đủ bằng chứng khi đánh giá hồ sơ ${token}, bạn có thể làm rõ nhanh các điểm sau:`)
     if (sme.so) {
       questions.push(
         `Hợp đồng/đơn hàng trị giá ${plainMoney(toVnd(sme.so.v))} dự kiến thu tiền ngày ${formatIso(sme.so.col)} đã có xác nhận từ bên mua chưa?`,
@@ -514,41 +513,41 @@ function buildClarifyingQuestionsReply(ctx: CustomerChatContext): CustomerChatRe
     quickReplies: [
       'Tôi cần chuẩn bị và tải lên giấy tờ gì?',
       'Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu?',
-      'Có giải pháp phi tín dụng nào không?',
+      'Có cách nào không cần vay không?',
     ],
     text: lines.join('\n'),
   })
 }
 
 function buildDocumentsReply(ctx: CustomerChatContext): CustomerChatReply {
-  const { id, token, sme } = ctx.profile
+  const { id, sme } = ctx.profile
   const { docs } = ctx.analysis
 
   const lines: string[] = [
-    `Hướng dẫn bộ hồ sơ theo Thông tư 39 cho ${token} (đã xác minh ${docs.verified}/${docs.total} tài liệu):`,
-    '- Nhóm ngân hàng tự lấy (Tier A — bạn không cần nộp lại khi đã bật quyền chia sẻ): sao kê tài khoản tại ngân hàng, hoá đơn điện tử, dữ liệu CIC, lịch nợ vay và kế hoạch sử dụng vốn lập sẵn từ dự báo 26 tuần.',
+    `Giấy tờ cho hồ sơ vay (đã kiểm tra ${docs.verified}/${docs.total}):`,
+    '- Ngân hàng tự lấy (bạn không cần nộp): sao kê tài khoản tại ngân hàng, hoá đơn điện tử, dữ liệu CIC, lịch nợ vay và kế hoạch sử dụng vốn lập sẵn từ dự báo 26 tuần.',
   ]
 
   const uploadItems: string[] = []
   if (id === 'SME0001') {
     uploadItems.push(
-      `Hợp đồng đã ký ${OCR_DH_SME0001_01.documentId} (giá trị ${plainMoney(OCR_DH_SME0001_01.valueVnd)}, chi phí ${plainMoney(OCR_DH_SME0001_01.costVnd)}, thu tiền ${formatIso(OCR_DH_SME0001_01.collectionDate)} — trích xuất OCR trong vùng cách ly và RM xác nhận)`,
+      `Hợp đồng đã ký ${OCR_DH_SME0001_01.documentId} (giá trị ${plainMoney(OCR_DH_SME0001_01.valueVnd)}, chi phí ${plainMoney(OCR_DH_SME0001_01.costVnd)}, thu tiền ${formatIso(OCR_DH_SME0001_01.collectionDate)}, chuyên viên đã xác nhận)`,
     )
   } else if (sme.so) {
     uploadItems.push(`Hợp đồng / đơn đặt hàng đã ký có ngày giao hàng ${formatIso(sme.so.dl)} và ngày thu ${formatIso(sme.so.col)}`)
   }
   for (const m of docs.missing) uploadItems.push(m)
   if (id === 'SME0009' || sme.col === 'hang_ton') {
-    uploadItems.push('Danh sách hàng tồn kho được kiểm kê/chứng nhận (để nâng từ Tier C lên Tier B)')
+    uploadItems.push('Danh sách hàng tồn kho được kiểm kê/chứng nhận')
   }
 
   if (uploadItems.length > 0) {
-    lines.push(`- Nhóm bạn cần chuẩn bị và tải lên (Tier B/C): ${uploadItems.join('; ')}.`)
+    lines.push(`- Bạn cần gửi: ${uploadItems.join('; ')}.`)
   } else {
-    lines.push('- Nhóm bạn cần tải lên (Tier B/C): hồ sơ cơ bản đã đủ; bạn có thể bổ sung thêm hợp đồng hoặc xác nhận công nợ nếu có đơn hàng mới.')
+    lines.push('- Bạn cần gửi: giấy tờ chính đã đủ; bạn có thể bổ sung thêm hợp đồng hoặc xác nhận công nợ nếu có đơn hàng mới.')
   }
 
-  lines.push('Bạn có thể chụp ảnh bằng điện thoại hoặc tải tệp PDF tại mục Giấy tờ để RM kiểm tra nhanh hơn.')
+  lines.push('Bạn có thể chụp ảnh bằng điện thoại hoặc tải tệp PDF tại mục Giấy tờ để chuyên viên kiểm tra nhanh hơn.')
 
   return finalizeReply(ctx, {
     intent: 'documents',
@@ -567,21 +566,21 @@ function buildDocumentsReply(ctx: CustomerChatContext): CustomerChatReply {
 function buildNonCreditReply(ctx: CustomerChatContext): CustomerChatReply {
   if (ctx.analysis.p08.triggered) return buildDoNotBorrowReply(ctx)
 
-  const { sme, token } = ctx.profile
+  const { sme } = ctx.profile
   const f = ctx.analysis.forecast
   const bullets: string[] = []
 
   const freeLimit = toVnd(sme.limf)
   if (freeLimit > 0) {
     bullets.push(
-      `1. Tận dụng hạn mức sẵn có tại ${sme.bank}: bạn còn ${plainMoney(freeLimit)} hạn mức chưa dùng — có thể rút linh hoạt trước khi cân nhắc mở khoản vay mới.`,
+      `1. Tận dụng hạn mức sẵn có tại ${sme.bank}: bạn còn ${plainMoney(freeLimit)} hạn mức chưa dùng, nên dùng phần này trước khi vay mới.`,
     )
   }
 
   const overdue = toVnd(sme.od.a)
   if (overdue > 0) {
     bullets.push(
-      `${bullets.length + 1}. Đẩy nhanh thu hồi công nợ quá hạn: hiện có ${plainMoney(overdue)} (${sme.od.n} khoản quá hạn); thu sớm giúp giảm trực tiếp nhu cầu vốn bổ sung.`,
+      `${bullets.length + 1}. Thu sớm công nợ quá hạn: hiện có ${plainMoney(overdue)} (${sme.od.n} khoản quá hạn); thu được bao nhiêu thì đỡ phải vay bấy nhiêu.`,
     )
   }
 
@@ -590,37 +589,37 @@ function buildNonCreditReply(ctx: CustomerChatContext): CustomerChatReply {
   if (apTotal > 0) {
     const first = [...apSoon].sort((a, b) => a.d.localeCompare(b.d))[0]
     bullets.push(
-      `${bullets.length + 1}. Thương lượng giãn hạn thanh toán nhà cung cấp: bạn có ${plainMoney(apTotal)} sắp đến hạn (${apSoon.length} khoản${first ? `, gần nhất ${formatIso(first.d)}` : ''}); lùi 2–3 tuần giúp giảm đỉnh thiếu hụt.`,
+      `${bullets.length + 1}. Thương lượng giãn hạn trả nhà cung cấp: bạn có ${plainMoney(apTotal)} sắp đến hạn (${apSoon.length} khoản${first ? `, gần nhất ${formatIso(first.d)}` : ''}); lùi 2–3 tuần sẽ đỡ căng tiền hơn.`,
     )
   }
 
   if (f.F > 0) {
     bullets.push(
-      `${bullets.length + 1}. Cân nhắc vốn chủ bổ sung tạm thời: phần thiếu hụt thực tế là ${plainMoney(f.F)}; góp một phần vốn ngắn hạn sẽ giảm chi phí lãi vay tương ứng.`,
+      `${bullets.length + 1}. Tạm góp thêm vốn của chủ: phần thiếu thật là ${plainMoney(f.F)}; góp được một phần thì tiền lãi vay cũng giảm theo.`,
     )
   }
 
   const idle = f.minB - f.S
   if (f.N <= 0 && idle > 0) {
     bullets.push(
-      `${bullets.length + 1}. Tối ưu tiền nhàn rỗi: dòng tiền luôn dư ít nhất ${plainMoney(idle)} trên mức đệm an toàn — có thể gửi kỳ hạn ngắn để sinh lời.`,
+      `${bullets.length + 1}. Gửi tiền đang dư: dòng tiền luôn dư ít nhất ${plainMoney(idle)} trên mức an toàn, có thể gửi kỳ hạn ngắn để có thêm lãi.`,
     )
   }
 
   if (bullets.length === 0) {
-    bullets.push('1. Theo dõi lịch thu công nợ định kỳ và giữ mức đệm an toàn 14 ngày chi phí vận hành.')
+    bullets.push('1. Theo dõi lịch thu công nợ định kỳ và giữ mức an toàn 14 ngày chi phí vận hành.')
   }
 
   const lines = [
-    `Các hướng xử lý phi tín dụng dựa trên số liệu thực tế của hồ sơ ${token}:`,
+    `Những cách không cần vay, tính theo số liệu của bạn:`,
     ...bullets,
-    'Bạn có thể thử tác động của từng phương án bằng câu hỏi mô phỏng What-If ngay tại đây.',
+    'Muốn biết mỗi cách giúp được bao nhiêu, bạn cứ hỏi thử ngay tại đây.',
   ]
 
   return finalizeReply(ctx, {
     intent: 'non_credit',
     factIds: [f.factIds.N, f.factIds.F, f.factIds.S, f.factIds.B0],
-    guardrails: ['BR-ADVISORY: Ưu tiên phi tín dụng'],
+    guardrails: ['BR-ADVISORY: Ưu tiên không cần vay'],
     quickReplies: [
       'Nếu khách trả chậm thêm 2 tuần thì sao?',
       'Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu?',
@@ -642,15 +641,15 @@ function buildFinancingOptionsReply(ctx: CustomerChatContext): CustomerChatReply
     const due = f.criticalDate ? ` trước ngày ${formatIso(f.criticalDate)} (còn ${f.slackDays ?? 0} ngày)` : ''
     const needLine =
       f.N > 0
-        ? `Theo dự báo 26 tuần, nhu cầu vốn tham khảo là ${plainMoney(f.nCeil)} (gồm thiếu hụt thực tế ${plainMoney(f.F)} và đệm an toàn ${plainMoney(f.S)})${due}.`
-        : `Theo dự báo 26 tuần, tiền mặt của bạn hiện đủ dùng (N = 0), chưa phát sinh nhu cầu vay mới.`
+        ? `Theo dự báo 26 tuần, bạn cần khoảng ${plainMoney(f.nCeil)} (gồm phần thiếu thật ${plainMoney(f.F)} và mức an toàn ${plainMoney(f.S)})${due}.`
+        : `Theo dự báo 26 tuần, tiền của bạn đủ dùng, chưa cần vay.`
 
     const lines = [
-      `Theo quy trình kiểm soát H3 (RM rà soát trước khi gửi khách), tôi chưa thể hiển thị tên hay mã gói vay cụ thể khi chuyên viên QHKH (RM) chưa hoàn tất rà soát và phát hành khuyến nghị cho hồ sơ ${token}.`,
+      `Chuyên viên (RM) đang xem hồ sơ của bạn nên tôi chưa thể nêu gói vay cụ thể.`,
       needLine,
       analysis.docs.missing.length > 0 || id === 'SME0001'
-        ? 'Bạn có thể bổ sung giấy tờ còn thiếu ở mục Giấy tờ hoặc xem các giải pháp phi tín dụng trong lúc chờ RM gửi phương án chính thức.'
-        : 'RM sẽ đối chiếu điều kiện, nguồn trả nợ có ngày cụ thể và gửi phương án tham khảo trực tiếp vào cổng khách hàng của bạn.',
+        ? 'Bạn có thể bổ sung giấy tờ còn thiếu ở mục Giấy tờ hoặc xem các cách không cần vay trong lúc chờ chuyên viên gửi phương án chính thức.'
+        : 'Chuyên viên sẽ kiểm tra điều kiện và nguồn trả nợ, rồi gửi phương án cho bạn ngay tại đây.',
     ]
 
     return finalizeReply(ctx, {
@@ -660,7 +659,7 @@ function buildFinancingOptionsReply(ctx: CustomerChatContext): CustomerChatReply
       suggestedAction: analysis.docs.missing.length > 0 || id === 'SME0001' ? { label: 'Bổ sung giấy tờ', to: '/upload' } : null,
       quickReplies: [
         'Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?',
-        'Có giải pháp phi tín dụng nào trước khi vay không?',
+        'Có cách nào không cần vay không?',
         'Tôi cần chuẩn bị và tải lên giấy tờ gì?',
       ],
       text: lines.join('\n'),
@@ -682,11 +681,11 @@ function buildFinancingOptionsReply(ctx: CustomerChatContext): CustomerChatReply
   const headComponents = (analysis.headline?.components ?? []).filter((c) => allowedProduct(c.productId))
   const extraFactIds: (string | null | undefined)[] = [f.factIds.N, `F-${id}-HEAD-Q`, `F-${id}-HEAD-COST`]
   const lines: string[] = [
-    `Phương án tham khảo RM đã phát hành cho hồ sơ ${token} (phạm vi ${vpbankOnly ? 'tư vấn VPBank' : 'thị trường trung lập'}):`,
+    `Phương án tham khảo chuyên viên đã gửi cho ${token} (phạm vi ${vpbankOnly ? 'tư vấn VPBank' : 'nhiều ngân hàng'}):`,
   ]
 
   if (f.N <= 0) {
-    lines.push('Theo dự báo 26 tuần, tiền mặt của bạn hiện đủ dùng (N = 0) nên chưa cần vay thêm; bạn có thể giữ hạn mức sẵn có làm dự phòng hoặc tối ưu phần tiền dư.')
+    lines.push('Theo dự báo 26 tuần, tiền mặt của bạn hiện đủ dùng nên chưa cần vay thêm; bạn có thể giữ hạn mức sẵn có làm dự phòng hoặc tối ưu phần tiền dư.')
   } else if (headComponents.length > 0) {
     for (let i = 0; i < headComponents.length; i++) {
       const comp = headComponents[i]
@@ -700,7 +699,7 @@ function buildFinancingOptionsReply(ctx: CustomerChatContext): CustomerChatReply
         ? `; nguồn trả nợ dự kiến: ${evalRow.sizing.datedRepayment.label} (${formatIso(evalRow.sizing.datedRepayment.date)})`
         : ''
       lines.push(
-        `${i + 1}. ${prod?.name ?? comp.productId} (${comp.productId} — ${prod?.lender ?? ''}): số tiền tham khảo ${plainMoney(comp.q)}, chi phí chỉ báo ${plainMoney(comp.cost)}${repay}.`,
+        `${i + 1}. ${prod?.name ?? comp.productId} (${comp.productId} — ${prod?.lender ?? ''}): số tiền tham khảo ${plainMoney(comp.q)}, chi phí ước tính ${plainMoney(comp.cost)}${repay}.`,
       )
     }
   } else {
@@ -709,11 +708,11 @@ function buildFinancingOptionsReply(ctx: CustomerChatContext): CustomerChatReply
       for (const r of fallbackPlans) {
         for (const fid of r.factIds.slice(0, 2)) extraFactIds.push(fid)
         lines.push(
-          `- ${r.name} (${r.productId} — ${r.lender}): số tiền tham khảo ${r.sizing ? plainMoney(r.sizing.q) : 'theo thẩm định'}, chi phí chỉ báo ${r.sizing ? plainMoney(r.sizing.cost) : 'theo biểu phí'}.`,
+          `- ${r.name} (${r.productId} — ${r.lender}): số tiền tham khảo ${r.sizing ? plainMoney(r.sizing.q) : 'theo thẩm định'}, chi phí ước tính ${r.sizing ? plainMoney(r.sizing.cost) : 'theo biểu phí'}.`,
         )
       }
     } else {
-      lines.push('Hiện chưa có sản phẩm tín dụng phù hợp trong phạm vi; bạn nên ưu tiên các đòn bẩy phi tín dụng và trao đổi thêm với RM.')
+      lines.push('Hiện chưa có sản phẩm tín dụng phù hợp trong phạm vi; bạn nên ưu tiên các cách không cần vay và trao đổi thêm với chuyên viên.')
     }
   }
 
@@ -724,7 +723,7 @@ function buildFinancingOptionsReply(ctx: CustomerChatContext): CustomerChatReply
       for (const fid of alt.factIds.slice(0, 2)) extraFactIds.push(fid)
       const deltaNote = analysis.vpbankAlt.scoreDelta !== null ? ` (chênh ${analysis.vpbankAlt.scoreDelta.toFixed(2)} điểm so với #1)` : ''
       lines.push(
-        `Phương án thay thế tại VPBank: ${alt.name} (${alt.productId}), số tiền tham khảo ${alt.sizing ? plainMoney(alt.sizing.q) : 'theo hạn mức'}, chi phí chỉ báo ${alt.sizing ? plainMoney(alt.sizing.cost) : '—'}${deltaNote}.`,
+        `Lựa chọn tại VPBank: ${alt.name} (${alt.productId}), số tiền tham khảo ${alt.sizing ? plainMoney(alt.sizing.q) : 'theo hạn mức'}, chi phí ước tính ${alt.sizing ? plainMoney(alt.sizing.cost) : '—'}${deltaNote}.`,
       )
     } else if (analysis.vpbankAlt.blockedBy) {
       lines.push(`Phương án thay thế tại VPBank hiện chưa khả dụng do: ${analysis.vpbankAlt.blockedBy}.`)
@@ -764,11 +763,11 @@ function buildRepaymentReply(ctx: CustomerChatContext): CustomerChatReply {
   }
   if (f.recoveryWeek !== null) {
     const recRange = formatRange(weekStart(f.recoveryWeek), weekEnd(f.recoveryWeek))
-    lines.push(`- Tuần phục hồi (số dư trở lại trên đệm an toàn ${plainMoney(f.S)}): tuần ${f.recoveryWeek} (${recRange}).`)
+    lines.push(`- Trở lại mức an toàn (từ ${plainMoney(f.S)}): tuần ${f.recoveryWeek} (${recRange}).`)
   } else {
-    lines.push('- Trong khung 26 tuần, số dư chưa tự phục hồi hoàn toàn về trên mức đệm an toàn; cần kết hợp chứng từ thu tiền có ngày cụ thể hoặc đòn bẩy phi tín dụng.')
+    lines.push('- Trong khung 26 tuần, số dư chưa tự phục hồi hoàn toàn về trên mức an toàn; cần kết hợp chứng từ thu tiền có ngày cụ thể hoặc cách không cần vay.')
   }
-  lines.push(`- Số dư dự kiến cuối tuần 26 B(26): ${vndFull(f.b26)}.`)
+  lines.push(`- Số dư sau 26 tuần: ${vndFull(f.b26)}.`)
 
   return finalizeReply(ctx, {
     intent: 'repayment',
@@ -784,35 +783,35 @@ function buildRepaymentReply(ctx: CustomerChatContext): CustomerChatReply {
 }
 
 function buildCashForecastReply(ctx: CustomerChatContext): CustomerChatReply {
-  const { id, token } = ctx.profile
+  const { id } = ctx.profile
   const f = ctx.analysis.forecast
   const troughRange = formatRange(weekStart(f.minWeek), weekEnd(f.minWeek))
   const firstNegRange = f.firstNegWeek !== null ? formatRange(weekStart(f.firstNegWeek), weekEnd(f.firstNegWeek)) : null
 
   const lines: string[] = [
-    `Dự báo dòng tiền 26 tuần của hồ sơ ${token} (tính từ ngày ${formatIso(ASOF)}):`,
-    `- Số dư đầu kỳ B(0): ${vndFull(f.B[0] ?? 0)} (${plainMoney(f.B[0] ?? 0)}).`,
-    `- Số dư thấp nhất min B(k): ${vndFull(f.minB)} vào tuần ${f.minWeek} (${troughRange}).`,
-    `- Đệm an toàn 14 ngày chi phí vận hành S: ${vndFull(f.S)} (${plainMoney(f.S)}).`,
+    `Dòng tiền 26 tuần tới của bạn, tính từ ${formatIso(ASOF)}:`,
+    `- Tiền đang có: ${vndFull(f.B[0] ?? 0)} (${plainMoney(f.B[0] ?? 0)}).`,
+    `- Số dư thấp nhất: ${vndFull(f.minB)} vào tuần ${f.minWeek} (${troughRange}).`,
+    `- Mức an toàn (đủ chi 14 ngày): ${vndFull(f.S)} (${plainMoney(f.S)}).`,
   ]
 
   if (f.N > 0) {
     lines.push(
-      `- Thiếu hụt thực tế F: ${vndFull(f.F)} (${plainMoney(f.F)}). Tổng nhu cầu vốn cần chuẩn bị N (đã gồm đệm S): ${plainMoney(f.nCeil)} (chính xác ${vndFull(f.N)}).`,
+      `- Thiếu thật: ${vndFull(f.F)} (${plainMoney(f.F)}). Tổng cần chuẩn bị, gồm cả mức an toàn: ${plainMoney(f.nCeil)} (chính xác ${vndFull(f.N)}).`,
     )
     if (firstNegRange) {
       lines.push(`- Thời điểm bắt đầu căng tiền: tuần ${f.firstNegWeek} (${firstNegRange}), tổng cộng ${f.negWeeks} tuần số dư âm.`)
     }
   } else {
-    lines.push('- Tin vui: dòng tiền không bị thiếu hụt (N = 0) trong 26 tuần tới.')
+    lines.push('- Tin vui: dòng tiền không bị thiếu hụt trong 26 tuần tới.')
   }
 
   if (f.criticalDate) {
     const slackText = f.slackDays !== null && f.slackDays >= 0 ? `còn ${f.slackDays} ngày` : 'đã đến hạn'
-    lines.push(`- Hạn thanh toán quan trọng: ngày ${formatIso(f.criticalDate)} (${formatDayMonth(f.criticalDate)}, ${slackText}).`)
+    lines.push(`- Hạn trả: ngày ${formatIso(f.criticalDate)} (${formatDayMonth(f.criticalDate)}, ${slackText}).`)
   }
   if (f.recoveryWeek !== null) {
-    lines.push(`- Dự kiến phục hồi về trên đệm an toàn tại tuần ${f.recoveryWeek} (${formatRange(weekStart(f.recoveryWeek), weekEnd(f.recoveryWeek))}).`)
+    lines.push(`- Dự kiến trở lại mức an toàn từ tuần ${f.recoveryWeek} (${formatRange(weekStart(f.recoveryWeek), weekEnd(f.recoveryWeek))}).`)
   }
 
   return finalizeReply(ctx, {
@@ -821,7 +820,7 @@ function buildCashForecastReply(ctx: CustomerChatContext): CustomerChatReply {
     guardrails: ['NFR-01: Truy vết FactStore'],
     quickReplies: [
       'Nếu khách trả chậm thêm 2 tuần thì tôi cần chuẩn bị bao nhiêu?',
-      ctx.analysis.p08.triggered ? 'Tôi có những đòn bẩy phi tín dụng nào?' : 'Có giải pháp phi tín dụng nào không?',
+      ctx.analysis.p08.triggered ? 'Tôi có những cách nào không cần vay?' : 'Có cách nào không cần vay không?',
       'Tôi cần chuẩn bị và tải lên giấy tờ gì?',
     ],
     text: lines.join('\n'),
@@ -831,10 +830,10 @@ function buildCashForecastReply(ctx: CustomerChatContext): CustomerChatReply {
 function buildGeneralReply(ctx: CustomerChatContext): CustomerChatReply {
   const { id, token } = ctx.profile
   const f = ctx.analysis.forecast
-  const due = f.criticalDate ? `, hạn thanh toán quan trọng ngày ${formatIso(f.criticalDate)}` : ''
+  const due = f.criticalDate ? `, hạn trả ngày ${formatIso(f.criticalDate)}` : ''
   const summary =
     ctx.analysis.p08.triggered
-      ? `Hồ sơ ${token} hiện đang kích hoạt khoá bảo vệ P08 (không nên vay thêm lúc này). Nhu cầu vốn tham khảo ${plainMoney(f.nCeil)} — tôi khuyên bạn nên xem ngay các đòn bẩy phi tín dụng.`
+      ? `Hồ sơ ${token} lúc này chưa nên vay thêm. Số tiền cần chuẩn bị khoảng ${plainMoney(f.nCeil)}, bạn nên xem các cách không cần vay trước.`
       : f.N > 0
         ? `Hồ sơ ${token} dự kiến cần chuẩn bị khoảng ${plainMoney(f.nCeil)}${due}. Hồ sơ hiện đã xác minh ${ctx.analysis.docs.verified}/${ctx.analysis.docs.total} tài liệu.`
         : `Hồ sơ ${token} hiện có dòng tiền đủ dùng trong 26 tuần tới (số dư đầu kỳ ${plainMoney(f.B[0] ?? 0)}).`
@@ -844,7 +843,7 @@ function buildGeneralReply(ctx: CustomerChatContext): CustomerChatReply {
     factIds: [f.factIds.B0, f.factIds.N, f.factIds.S, ctx.analysis.p08.triggered ? ctx.analysis.p08.factId : null, `F-${id}-E`],
     guardrails: ['NFR-01: Truy vết FactStore'],
     quickReplies: defaultQuickReplies(ctx),
-    text: `${summary}\nBạn có thể hỏi tôi về: dự báo dòng tiền 26 tuần, thử tình huống What-If (khách trả chậm/chi phí phát sinh), giấy tờ cần tải lên theo Thông tư 39, các đòn bẩy phi tín dụng hoặc phương án từ RM.`,
+    text: `${summary}\nBạn có thể hỏi tôi về: dự báo dòng tiền 26 tuần, thử tình huống (khách trả chậm/chi phí phát sinh), giấy tờ cần tải lên theo Thông tư 39, các cách không cần vay hoặc phương án từ chuyên viên.`,
   })
 }
 

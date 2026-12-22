@@ -61,12 +61,12 @@ export interface PipelineColumn {
 }
 
 export const BOARD_COLUMNS: readonly PipelineColumn[] = [
-  { id: 'DETECTED', title: 'Đã phát hiện', states: ['DETECTED'] },
-  { id: 'INVESTIGATING', title: 'Đang thu thập', states: ['INVESTIGATING'] },
-  { id: 'WAITING_FOR_CUSTOMER', title: 'Chờ khách hàng', states: ['WAITING_FOR_CUSTOMER'] },
-  { id: 'EVALUATING', title: 'Đang đánh giá', states: ['EVALUATING'] },
+  { id: 'DETECTED', title: 'Mới phát hiện', states: ['DETECTED'] },
+  { id: 'INVESTIGATING', title: 'Đang tìm hiểu', states: ['INVESTIGATING'] },
+  { id: 'WAITING_FOR_CUSTOMER', title: 'Chờ khách bổ sung', states: ['WAITING_FOR_CUSTOMER'] },
+  { id: 'EVALUATING', title: 'Đang so sánh', states: ['EVALUATING'] },
   { id: 'PENDING_RM_REVIEW', title: 'Chờ RM duyệt', states: ['PENDING_RM_REVIEW'] },
-  { id: 'RELEASED', title: 'Đã gửi khách hàng', states: ['APPROVED', 'RELEASED'] },
+  { id: 'RELEASED', title: 'Đã gửi khách', states: ['APPROVED', 'RELEASED'] },
 ]
 
 export const CLOSED_COLUMN: PipelineColumn = { id: 'CLOSED', title: 'Trả lại / Đóng / Dừng', states: ['RETURNED', 'CLOSED', 'REVOKED'] }
@@ -127,7 +127,7 @@ export function buildCards(
       state: record.state,
       priority: triage.priority,
       need: forecast.N,
-      needFact: { id: forecast.factIds.N, value: forecast.N, unit: 'VND', label: 'Nhu cầu vốn N', source: 'Tier A', formula: 'N = max(0, S − min B(k))' },
+      needFact: { id: forecast.factIds.N, value: forecast.N, unit: 'VND', label: 'Số vốn cần', source: 'Tier A', formula: 'N = max(0, S − min B(k))' },
       due: forecast.criticalDate,
       assignee: record.assignee,
       notesCount: record.notes.length,

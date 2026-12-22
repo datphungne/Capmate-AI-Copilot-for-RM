@@ -34,14 +34,14 @@ export function RouteMixPanel({ stats }: { stats: PortfolioStats }) {
   const { advisory, nonCredit, doNotBorrow } = stats.routes
   const total = Math.max(1, advisory + nonCredit + doNotBorrow)
   const rows: RouteRow[] = [
-    { key: 'adv', label: 'Tư vấn thu xếp vốn', hint: 'So sánh phương án, cần RM chốt', count: advisory, color: 'var(--accent)', icon: HandCoins, to: '/app/queue?sort=slack' },
-    { key: 'nc', label: 'Tư vấn không cần vay', hint: 'Đang có nợ cần xử lý, hỗ trợ dòng tiền trước', count: nonCredit, color: 'var(--info)', icon: LifeBuoy, to: '/app/queue?noncredit=1' },
-    { key: 'dnb', label: 'Không nên vay', hint: 'Vay chỉ bù lỗ, tư vấn cải thiện lãi', count: doNotBorrow, color: 'var(--warning)', icon: Ban },
+    { key: 'adv', label: 'Tư vấn thu xếp vốn', hint: 'So sánh các phương án vay', count: advisory, color: 'var(--accent)', icon: HandCoins, to: '/app/queue?sort=slack' },
+    { key: 'nc', label: 'Tư vấn không cần vay', hint: 'Xử lý nợ cũ và dòng tiền trước', count: nonCredit, color: 'var(--info)', icon: LifeBuoy, to: '/app/queue?noncredit=1' },
+    { key: 'dnb', label: 'Không nên vay', hint: 'Đang lỗ, cần cải thiện lãi trước', count: doNotBorrow, color: 'var(--warning)', icon: Ban },
   ]
   const label = rows.map((r) => `${r.label} ${r.count}`).join(', ')
   return (
-    <Panel title="Hướng xử lý của hàng đợi" description={`${nf.format(stats.active.length)} hồ sơ cần vốn hôm nay`}>
-      <div className="space-y-4 p-4">
+    <Panel title="Nên tư vấn theo hướng nào" description={`${nf.format(stats.active.length)} hồ sơ cần vốn hôm nay`}>
+      <div className="space-y-4 px-5 pb-4">
         <div role="img" aria-label={label} className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full">
           {rows.map((r) => (
             <span key={r.key} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${Math.max((r.count / total) * 100, r.count > 0 ? 1.5 : 0)}%`, background: r.color }} />
@@ -59,8 +59,8 @@ export function RouteMixPanel({ stats }: { stats: PortfolioStats }) {
                   <span className="block truncate text-xs text-fg-muted">{r.hint}</span>
                 </span>
                 <span className="text-right">
-                  <span className="block font-mono text-sm font-semibold tabular-nums text-fg">{nf.format(r.count)}</span>
-                  <span className="block font-mono text-2xs tabular-nums text-fg-muted">{pct.format(r.count / total)}</span>
+                  <span className="block font-figure text-sm font-semibold tabular-nums text-fg">{nf.format(r.count)}</span>
+                  <span className="block font-figure text-2xs tabular-nums text-fg-muted">{pct.format(r.count / total)}</span>
                 </span>
               </RowFrame>
             </li>
@@ -80,25 +80,25 @@ export function LifecyclePanel({ records }: { records: Readonly<Record<string, C
   return (
     <Panel
       title="Hồ sơ đang ở bước nào"
-      description={`${nf.format(tracked)} hồ sơ trong pipeline`}
+      description={`${nf.format(tracked)} hồ sơ đang theo dõi`}
       action={
         <Link to="/app/pipeline" className="shrink-0 text-xs font-medium text-accent hover:underline">
-          Mở pipeline
+          Xem tiến độ
         </Link>
       }
     >
-      <ol className="p-4">
+      <ol className="px-5 pb-4">
         {LIFECYCLE_ORDER.map((s, idx) => {
           const n = counts.get(s) ?? 0
           const review = s === 'PENDING_RM_REVIEW'
           return (
             <li key={s} className="grid grid-cols-[1.25rem_minmax(0,1fr)_5rem_1.5rem] items-center gap-2 py-1 text-xs">
-              <span className="font-mono text-fg-subtle tabular-nums">{idx + 1}</span>
+              <span className="font-figure text-fg-subtle tabular-nums">{idx + 1}</span>
               <span className={`truncate ${n === 0 ? 'text-fg-subtle' : 'font-medium text-fg'}`}>{CASE_STATE_LABELS[s]}</span>
               <span aria-hidden className="h-2 overflow-hidden rounded-full bg-surface-sunken">
                 <span className="block h-full rounded-full" style={{ width: `${(n / max) * 100}%`, background: review ? 'var(--warning)' : 'var(--accent)' }} />
               </span>
-              <span className={`text-right font-mono font-semibold tabular-nums ${n === 0 ? 'text-fg-subtle' : review ? 'text-warning' : 'text-fg'}`}>{n}</span>
+              <span className={`text-right font-figure font-semibold tabular-nums ${n === 0 ? 'text-fg-subtle' : review ? 'text-warning' : 'text-fg'}`}>{n}</span>
             </li>
           )
         })}

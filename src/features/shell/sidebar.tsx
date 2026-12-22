@@ -86,7 +86,7 @@ export function Sidebar({ collapsed, onNavigate, withToggle = false }: SidebarPr
   )
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-panel">
+    <div className="ink-rail flex h-full min-h-0 flex-col bg-panel">
       <div className={cn('flex h-16 shrink-0 items-center', collapsed ? 'justify-center' : 'px-5')}>
         <Link to="/app" onClick={onNavigate} aria-label="CapMate, về tổng quan" className="rounded-input">
           <Brand mark={collapsed} />

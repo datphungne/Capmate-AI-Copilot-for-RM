@@ -11,7 +11,7 @@ export const SelectValue = SelectPrimitive.Value
 export function SelectTrigger({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Trigger>) {
   return (
     <SelectPrimitive.Trigger
-      className={cn(fieldClasses, 'flex h-10 items-center justify-between gap-2 text-left data-[placeholder]:text-fg-muted', className)}
+      className={cn(fieldClasses, 'flex h-10 items-center justify-between gap-2 whitespace-nowrap text-left data-[placeholder]:text-fg-muted', className)}
       {...props}
     >
       {children}

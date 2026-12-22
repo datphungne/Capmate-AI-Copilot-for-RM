@@ -33,14 +33,14 @@ function ForecastCell({ c }: { c: DemoAnalysis }) {
         <div className="rounded-input bg-surface-sunken px-3 py-2.5">
           <dt className="text-xs text-fg-muted">Số tiền cần chuẩn bị</dt>
           <dd className="mt-0.5 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-base font-semibold tabular-nums text-fg">{vndShort(f.nCeil)}</span>
+            <span className="font-figure text-base font-semibold tabular-nums text-fg">{vndShort(f.nCeil)}</span>
             <FactChip fact={c.base.facts.get(f.factIds.N)} id={f.factIds.N}>Nguồn</FactChip>
           </dd>
         </div>
         <div className="rounded-input bg-surface-sunken px-3 py-2.5">
           <dt className="text-xs text-fg-muted">Mức an toàn nên giữ</dt>
           <dd className="mt-0.5 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-base font-semibold tabular-nums text-fg">{vndShort(f.S)}</span>
+            <span className="font-figure text-base font-semibold tabular-nums text-fg">{vndShort(f.S)}</span>
             <FactChip fact={c.base.facts.get(f.factIds.S)} id={f.factIds.S}>Nguồn</FactChip>
           </dd>
         </div>
@@ -54,7 +54,7 @@ function ForecastCell({ c }: { c: DemoAnalysis }) {
 /* ------------------------------ consent ------------------------------ */
 const CONSENT_SCOPES = [
   { id: 'bank', label: 'Sao kê ngân hàng', hint: 'Số dư và giao dịch tài khoản' },
-  { id: 'einv', label: 'Hóa đơn điện tử', hint: 'Tiền khách nợ bạn, tiền bạn nợ nhà cung cấp' },
+  { id: 'einv', label: 'Hoá đơn điện tử', hint: 'Tiền khách nợ bạn, tiền bạn nợ nhà cung cấp' },
   { id: 'cic', label: 'Lịch sử vay nợ', hint: 'Các khoản vay hiện có (CIC)' },
 ] as const
 
@@ -149,7 +149,7 @@ function EligibilityCell({ c }: { c: DemoAnalysis }) {
               className={cn('flex h-11 flex-col items-center justify-center gap-0.5 rounded-input text-xs font-semibold transition-shadow duration-150', m.cls, shown?.rule === r.rule && 'ring-2 ring-ring')}
             >
               <Icon className="size-4" aria-hidden />
-              <span className="font-mono tabular-nums">{ruleNo(r.rule)}</span>
+              <span className="font-figure tabular-nums">{ruleNo(r.rule)}</span>
             </button>
           )
         })}
@@ -185,11 +185,11 @@ function LockCell({ c }: { c: DemoAnalysis }) {
       <dl className="grid grid-cols-2 gap-3">
         <div className="rounded-input bg-surface-sunken px-3 py-2.5">
           <dt className="text-xs text-fg-muted">Lợi nhuận sau chi phí</dt>
-          <dd className="mt-0.5 font-mono text-base font-semibold tabular-nums text-danger">{formatPct(a.p08.marginGap)}</dd>
+          <dd className="mt-0.5 font-figure text-base font-semibold tabular-nums text-danger">{formatPct(a.p08.marginGap)}</dd>
         </div>
         <div className="rounded-input bg-surface-sunken px-3 py-2.5">
           <dt className="text-xs text-fg-muted">Khoảng thiếu cần bù</dt>
-          <dd className="mt-0.5 font-mono text-base font-semibold tabular-nums text-fg">{vndShort(a.forecast.nCeil)}</dd>
+          <dd className="mt-0.5 font-figure text-base font-semibold tabular-nums text-fg">{vndShort(a.forecast.nCeil)}</dd>
         </div>
       </dl>
       <p className="text-sm text-fg-muted">Chi phí đang cao hơn lãi gộp. Vay thêm chỉ kéo dài khoảng thiếu nên CapMate không gợi ý vay, dù có tài sản bảo đảm.</p>
@@ -208,9 +208,9 @@ function ProvenanceCell({ c }: { c: DemoAnalysis }) {
     <div className="flex flex-1 flex-col gap-3">
       <p className="rounded-input border border-border-subtle p-4 text-[15px] leading-8 text-fg">
         Doanh nghiệp <span className="font-mono font-semibold">{c.token}</span> sẽ có số dư thấp nhất{' '}
-        <span className="font-mono font-semibold tabular-nums">{vndShort(f.minB)}</span>{' '}
+        <span className="font-figure font-semibold tabular-nums">{vndShort(f.minB)}</span>{' '}
         <FactChip fact={a.facts.get(f.factIds.minB)} id={f.factIds.minB}>Nguồn</FactChip> vào tuần {f.minWeek}, cần chuẩn bị{' '}
-        <span className="font-mono font-semibold tabular-nums">{vndShort(f.nCeil)}</span>{' '}
+        <span className="font-figure font-semibold tabular-nums">{vndShort(f.nCeil)}</span>{' '}
         <FactChip fact={a.facts.get(f.factIds.N)} id={f.factIds.N}>Nguồn</FactChip>.
       </p>
       <p className="mt-auto text-sm text-fg-muted">Bấm “Nguồn” để xem giá trị, độ tin cậy và cách tính.</p>
@@ -221,7 +221,7 @@ function ProvenanceCell({ c }: { c: DemoAnalysis }) {
 /* ------------------------------ document tiers ------------------------------ */
 const TIERS = [
   { key: 'Tier A', title: 'Ngân hàng tự lấy được', text: 'Sao kê, giao dịch và dư nợ lấy thẳng từ hệ thống. Dùng ngay để tính phương án.', bar: 'bg-tier-a' },
-  { key: 'Tier B', title: 'Đã đối chiếu', text: 'Chứng từ bạn gửi và đã khớp với dữ liệu khác. Dùng khi cán bộ xác nhận.', bar: 'bg-tier-b' },
+  { key: 'Tier B', title: 'Đã đối chiếu', text: 'Chứng từ bạn gửi và đã khớp với dữ liệu khác. Dùng khi chuyên viên xác nhận.', bar: 'bg-tier-b' },
   { key: 'Tier C', title: 'Bạn cần gửi thêm', text: 'Bạn tự khai, chưa có nguồn đối chiếu. Phương án dựa vào đây chỉ mang tính điều kiện.', bar: 'bg-tier-c' },
 ] as const
 
@@ -253,7 +253,7 @@ function TierCell({ c }: { c: DemoAnalysis }) {
             className={cn('min-h-14 rounded-input border px-2 py-2 text-left transition-colors duration-150', sel === t.key ? 'border-accent bg-accent-soft' : 'border-border-subtle hover:border-border-strong')}
           >
             <span className="block text-xs leading-tight text-fg-muted">{t.title}</span>
-            <span className="mt-0.5 block font-mono text-sm font-semibold tabular-nums text-fg">{counts[t.key] ?? 0}</span>
+            <span className="mt-0.5 block font-figure text-sm font-semibold tabular-nums text-fg">{counts[t.key] ?? 0}</span>
           </button>
         ))}
       </div>

@@ -2,6 +2,7 @@ import { ArrowRight, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { StatusBadge } from '@/components/shared'
+import { Button } from '@/components/ui'
 import { CashTracker, CashTrackerLegend } from '@/components/viz/cash-tracker'
 import { SmeAvatar } from '@/components/viz/sme-avatar'
 import { formatVnd } from '@/lib/format'
@@ -12,12 +13,15 @@ import type { ScanRow } from './dashboard-model'
 import { Panel } from './dashboard-sections'
 import { NEXT_TAB } from './labels'
 
+/** Rows shown before the RM asks for the rest. */
+const PREVIEW_ROWS = 8
+
 type BookFilter = 'all' | 'P1' | 'P2' | 'guard' | 'none'
 
 const FILTERS: readonly { id: BookFilter; label: string; test: (r: ScanRow) => boolean }[] = [
   { id: 'all', label: 'Tất cả', test: () => true },
-  { id: 'P1', label: 'P1 · Khẩn', test: (r) => r.priority === 'P1' },
-  { id: 'P2', label: 'P2 · Theo dõi', test: (r) => r.priority === 'P2' && !r.doNotBorrow },
+  { id: 'P1', label: 'Gấp', test: (r) => r.priority === 'P1' },
+  { id: 'P2', label: 'Cần sớm', test: (r) => r.priority === 'P2' && !r.doNotBorrow },
   { id: 'guard', label: 'Tư vấn không cần vay', test: (r) => r.route === 'NON_CREDIT_ONLY' || r.doNotBorrow },
   { id: 'none', label: 'Chưa cần vay', test: (r) => r.need <= 0 || r.priority === null },
 ]
@@ -30,7 +34,7 @@ function urgency(r: ScanRow): number {
 function DeadlinePill({ days }: { days: number | null }) {
   if (days === null) return <span className="text-xs text-fg-subtle">Không có hạn</span>
   const tone = days <= 7 ? 'border-p1-line bg-p1-soft text-p1' : days <= 14 ? 'border-warning-line bg-warning-soft text-warning' : 'border-border-subtle bg-surface-sunken text-fg-muted'
-  return <span className={cn('inline-flex h-6 items-center rounded-full border px-2 font-mono text-xs font-semibold tabular-nums', tone)}>{days <= 0 ? 'Đến hạn' : `${days} ngày`}</span>
+  return <span className={cn('inline-flex h-6 items-center rounded-full border px-2 font-figure text-xs font-semibold tabular-nums', tone)}>{days <= 0 ? 'Đến hạn' : `${days} ngày`}</span>
 }
 
 function guardLabel(r: ScanRow): string | null {
@@ -48,6 +52,7 @@ interface ClientBookProps {
 /** The RM's own clients: one row each, cash health for 26 weeks at a glance, next step one click away. */
 export function ClientBook({ rows, records }: ClientBookProps) {
   const [filter, setFilter] = useState<BookFilter>('all')
+  const [expanded, setExpanded] = useState(false)
   const consents = useConsentStore((s) => s.byCase)
   const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.id, rows.filter(f.test).length])) as Record<BookFilter, number>, [rows])
   const list = useMemo(() => {
@@ -55,9 +60,11 @@ export function ClientBook({ rows, records }: ClientBookProps) {
     return rows.filter(test).sort((a, b) => urgency(a) - urgency(b))
   }, [rows, filter])
 
+  const visible = expanded ? list : list.slice(0, PREVIEW_ROWS)
+
   return (
-    <Panel title="Danh mục khách hàng của bạn" description="Mỗi dải 26 ô là dòng tiền 26 tuần tới của một khách. Sắp theo mức độ gấp." className="scroll-mt-24" id="danh-muc">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-4 py-3">
+    <Panel title="Khách hàng của tôi" description="Mỗi ô màu là một tuần trong 26 tuần tới. Khách gấp nhất ở trên cùng." className="scroll-mt-24" id="danh-muc">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-5 pb-4">
         <div role="tablist" aria-label="Lọc danh mục" className="flex flex-wrap gap-1.5">
           {FILTERS.map((f) => (
             <button
@@ -72,13 +79,13 @@ export function ClientBook({ rows, records }: ClientBookProps) {
               )}
             >
               {f.label}
-              <span className={cn('font-mono tabular-nums', filter === f.id ? 'text-canvas/70' : 'text-fg-subtle')}>{counts[f.id]}</span>
+              <span className={cn('font-figure tabular-nums', filter === f.id ? 'text-canvas/70' : 'text-fg-subtle')}>{counts[f.id]}</span>
             </button>
           ))}
         </div>
         <CashTrackerLegend />
       </div>
-      <div className="hidden grid-cols-[minmax(0,15rem)_minmax(0,1fr)_8rem_5.5rem_8.5rem] gap-4 border-b border-border-subtle bg-surface-sunken/60 px-4 py-2 text-2xs font-semibold uppercase tracking-wide text-fg-muted lg:grid">
+      <div className="hidden grid-cols-[minmax(0,15rem)_minmax(0,1fr)_8rem_5.5rem_8.5rem] gap-4 border-b border-border-subtle bg-surface-sunken/60 px-5 py-2 text-xs font-semibold text-fg-muted lg:grid">
         <span>Khách hàng</span>
         <span>Dòng tiền 26 tuần</span>
         <span className="text-right">Cần vốn</span>
@@ -89,7 +96,7 @@ export function ClientBook({ rows, records }: ClientBookProps) {
         <p className="px-4 py-8 text-center text-sm text-fg-muted">Không có khách nào trong nhóm này.</p>
       ) : (
         <ul className="divide-y divide-border-subtle">
-          {list.map((r) => {
+          {visible.map((r) => {
             const state = records[r.id]?.state
             const next = NEXT_TAB[state ?? 'DETECTED']
             const guard = guardLabel(r)
@@ -97,7 +104,7 @@ export function ClientBook({ rows, records }: ClientBookProps) {
             const shared = isConsentActive(consent)
             const switchedOff = !shared && Object.values(consent?.scopes ?? {}).includes('REVOKED')
             return (
-              <li key={r.id} className="group grid grid-cols-1 items-center gap-x-4 gap-y-3 px-4 py-3 transition-colors hover:bg-surface-sunken/50 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_8rem_5.5rem_8.5rem]">
+              <li key={r.id} className="group grid grid-cols-1 items-center gap-x-4 gap-y-3 px-5 py-3.5 transition-colors hover:bg-surface-sunken/50 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_8rem_5.5rem_8.5rem]">
                 <div className="flex min-w-0 items-center gap-3">
                   <SmeAvatar industry={r.industryCode} hkd={r.hkd} />
                   <div className="min-w-0">
@@ -132,7 +139,7 @@ export function ClientBook({ rows, records }: ClientBookProps) {
                   )}
                 </div>
                 )}
-                <p className="whitespace-nowrap font-mono text-sm font-semibold tabular-nums text-fg lg:text-right">
+                <p className="whitespace-nowrap font-figure text-sm font-semibold tabular-nums text-fg lg:text-right">
                   <span className="mr-2 text-xs font-normal text-fg-muted lg:hidden">Cần vốn</span>
                   {shared && r.need > 0 ? formatVnd(r.need, { compact: true }) : '—'}
                 </p>
@@ -154,6 +161,13 @@ export function ClientBook({ rows, records }: ClientBookProps) {
           })}
         </ul>
       )}
+      {list.length > PREVIEW_ROWS ? (
+        <div className="border-t border-border-subtle p-3 text-center">
+          <Button variant="ghost" size="sm" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
+            {expanded ? 'Thu gọn' : `Xem thêm ${list.length - PREVIEW_ROWS} khách`}
+          </Button>
+        </div>
+      ) : null}
     </Panel>
   )
 }

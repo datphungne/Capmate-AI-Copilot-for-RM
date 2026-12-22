@@ -11,19 +11,19 @@ type Audience = 'rm' | 'sme'
 const LAYER: Readonly<Record<CapLayer, { title: Record<Audience, string>; sub: Record<Audience, string>; swatch: string; Icon: typeof CheckCircle2 }>> = {
   ready: {
     title: { rm: 'Sẵn sàng dùng', sme: 'Dùng được ngay' },
-    sub: { rm: 'Tier A · số liệu ngân hàng', sme: 'Ngân hàng đã có số liệu' },
+    sub: { rm: 'Số liệu ngân hàng', sme: 'Ngân hàng đã có số liệu' },
     swatch: 'bg-success',
     Icon: CheckCircle2,
   },
   proven: {
     title: { rm: 'Có bằng chứng', sme: 'Đã có giấy tờ chứng minh' },
-    sub: { rm: 'Tier B · đã đọc và RM xác nhận', sme: 'Tính vào được' },
+    sub: { rm: 'Giấy tờ đã được RM xác nhận', sme: 'Tính vào được' },
     swatch: 'bg-info',
     Icon: Landmark,
   },
   unlock: {
-    title: { rm: 'Mở khoá được', sme: 'Thêm một bước là tính được' },
-    sub: { rm: 'Tier C · chưa tính, cần thêm 1 bước', sme: 'Chưa tính vào' },
+    title: { rm: 'Thêm một bước là tính được', sme: 'Thêm một bước là tính được' },
+    sub: { rm: 'Chưa tính vào', sme: 'Chưa tính vào' },
     swatch: 'cap-hatch',
     Icon: KeyRound,
   },
@@ -33,7 +33,7 @@ function statusBadge(m: CapacityMapModel, audience: Audience, caution: boolean) 
   if (caution) return <Badge variant="danger">{audience === 'rm' ? 'Không nên vay' : 'Chưa nên vay lúc này'}</Badge>
   if (m.need <= 0) return <Badge variant="success">{audience === 'rm' ? 'Chưa cần vay' : 'Hiện chưa cần vay'}</Badge>
   if (m.firmCovers) return <Badge variant="success">Đủ nguồn cho nhu cầu</Badge>
-  if (m.unlockCovers) return <Badge variant="info">Đủ nếu mở khoá thêm</Badge>
+  if (m.unlockCovers) return <Badge variant="info">Đủ nếu làm thêm bước bên dưới</Badge>
   return <Badge variant="warning">Nguồn hiện có chưa đủ</Badge>
 }
 
@@ -67,12 +67,12 @@ export function CapacityMapCard({ model: m, audience = 'rm', caution, className 
             <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-secondary-soft text-secondary-soft-fg">
               <MapIcon className="size-4" />
             </span>
-            {sme ? 'Bạn đang có những nguồn vốn nào' : 'Bản đồ năng lực vay'}
+            {sme ? 'Bạn đang có những nguồn vốn nào' : 'Có thể vay từ đâu'}
           </h2>
           <p className="max-w-2xl text-sm text-fg-muted">
             {sme
               ? 'Mỗi khoản chỉ tính một lần. Phần sọc là phần bạn có thể làm rõ thêm để được tính vào.'
-              : 'Mỗi nguồn chỉ tính một lần; đơn hàng chỉ tính chi phí thực hiện. Phần sọc là năng lực mở khoá được bằng một bước cụ thể.'}
+              : 'Mỗi nguồn chỉ tính một lần; đơn hàng chỉ tính phần chi phí thực hiện. Phần sọc là khoản cần thêm một bước mới tính được.'}
           </p>
         </div>
         {statusBadge(m, audience, !!caution)}
@@ -87,7 +87,7 @@ export function CapacityMapCard({ model: m, audience = 'rm', caution, className 
           <div className="relative pt-7">
             {m.need > 0 ? (
               <div className="pointer-events-none absolute inset-y-0 z-10 flex flex-col items-center" style={{ left: `${needPos}%`, transform: 'translateX(-50%)' }}>
-                <span className="whitespace-nowrap rounded-full bg-fg px-2 py-0.5 font-mono text-2xs font-semibold text-surface tabular-nums">Cần {money(m.need)}</span>
+                <span className="whitespace-nowrap rounded-full bg-fg px-2 py-0.5 font-figure text-2xs font-semibold text-surface tabular-nums">Cần {money(m.need)}</span>
                 <span className="mt-0.5 w-0.5 flex-1 rounded-full bg-fg" />
               </div>
             ) : null}
@@ -108,11 +108,11 @@ export function CapacityMapCard({ model: m, audience = 'rm', caution, className 
             ) : m.need <= 0 ? (
               <span className="text-fg-muted">{sme ? 'Bạn chưa cần vay. Các nguồn này là lưới an toàn khi cần.' : 'Khách chưa cần vay; các nguồn này là lưới an toàn.'}</span>
             ) : m.firmCovers ? (
-              <span className="text-fg-muted">Phần đã chắc chắn ({money(firm)}) đã vượt nhu cầu, không cần mở khoá thêm nguồn nào.</span>
+              <span className="text-fg-muted">Phần đã chắc chắn ({money(firm)}) đã nhiều hơn số vốn cần, không phải tìm thêm nguồn.</span>
             ) : m.unlockCovers ? (
-              <span className="text-fg-muted">Còn thiếu {money(gap)} so với nhu cầu. Làm các bước mở khoá bên dưới là đủ.</span>
+              <span className="text-fg-muted">Còn thiếu {money(gap)} so với số cần. Làm các bước bên dưới là đủ.</span>
             ) : (
-              <span className="text-fg-muted">Kể cả khi mở khoá hết vẫn thiếu {money(m.need - total)}. {sme ? 'RM sẽ gợi ý thêm cách không cần vay.' : 'Cân nhắc đòn bẩy không tín dụng hoặc tài sản bảo đảm.'}</span>
+              <span className="text-fg-muted">Làm hết các bước vẫn thiếu {money(m.need - total)}. {sme ? 'RM sẽ gợi ý thêm cách không cần vay.' : 'Cân nhắc cách không cần vay hoặc tài sản bảo đảm.'}</span>
             )}
           </figcaption>
         </figure>
@@ -128,7 +128,7 @@ export function CapacityMapCard({ model: m, audience = 'rm', caution, className 
               <div className="flex items-center gap-2">
                 <span aria-hidden className={cn('size-3 shrink-0 rounded-sm', meta.swatch)} />
                 <p className="text-sm font-semibold">{meta.title[audience]}</p>
-                <p className="ml-auto font-mono text-sm font-semibold tabular-nums">{money(v)}</p>
+                <p className="ml-auto font-figure text-sm font-semibold tabular-nums">{money(v)}</p>
               </div>
               <p className="text-2xs text-fg-muted">{meta.sub[audience]}</p>
               {list.length === 0 ? (
@@ -139,7 +139,7 @@ export function CapacityMapCard({ model: m, audience = 'rm', caution, className 
                     <li key={s.key} className="text-sm">
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="min-w-0">{s.label}</span>
-                        <span className="shrink-0 font-mono text-xs tabular-nums text-fg-muted">{money(s.value)}</span>
+                        <span className="shrink-0 font-figure text-xs tabular-nums text-fg-muted">{money(s.value)}</span>
                       </div>
                       {s.unlock ? (
                         <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-accent">
@@ -159,7 +159,7 @@ export function CapacityMapCard({ model: m, audience = 'rm', caution, className 
         <p className="flex flex-wrap items-center gap-2 rounded-lg bg-surface-sunken px-3 py-2 text-sm">
           <Building2 aria-hidden className="size-4 text-fg-muted" />
           <span className="font-medium">Tài sản bảo đảm: {m.collateralLabel}</span>
-          <span className="font-mono tabular-nums">{money(m.collateral)}</span>
+          <span className="font-figure tabular-nums">{money(m.collateral)}</span>
           <span className="text-xs text-fg-muted">{sme ? 'Dùng để bảo đảm khoản vay, không phải tiền mặt.' : 'Hỗ trợ bảo đảm, không cộng vào thanh nguồn tiền.'}</span>
         </p>
       ) : null}

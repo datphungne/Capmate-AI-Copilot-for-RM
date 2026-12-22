@@ -13,7 +13,7 @@ export const CALL_SLOT_LABELS: Readonly<Record<CallSlot, string>> = {
   tomorrow_am: 'Sáng mai, 9:00 - 11:00',
   tomorrow_pm: 'Chiều mai, 14:00 - 16:00',
   this_week: 'Trong tuần này',
-  rm_choose: 'RM chọn giờ giúp tôi',
+  rm_choose: 'Chuyên viên chọn giờ giúp tôi',
 }
 
 export const ASK_TOPICS = ['Có cần vay không', 'Vay bao nhiêu, khi nào', 'Cách không cần vay', 'Giấy tờ cần chuẩn bị'] as const

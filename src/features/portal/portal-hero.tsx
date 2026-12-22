@@ -20,7 +20,7 @@ export function journeySteps(consentOk: boolean, state: CaseState): readonly Jou
   return [
     { label: 'Bật chia sẻ dữ liệu', done: consentOk },
     { label: 'Gửi giấy tờ', done: consentOk && past('EVALUATING') },
-    { label: 'RM chuẩn bị tư vấn', done: consentOk && past('APPROVED') },
+    { label: 'Chuyên viên chuẩn bị tư vấn', done: consentOk && past('APPROVED') },
     { label: 'Nhận lời khuyên', done: consentOk && state === 'RELEASED' },
   ]
 }
@@ -66,20 +66,20 @@ export function PortalHero({ analysis, consentOk, state, headline, token }: Port
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">{token}</span>
         <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium', released ? 'bg-[#34d399]/20 text-[#d1fae5]' : 'bg-[#fcd34d]/15 text-[#fef3c7]')}>
-          {released ? 'RM đã gửi tư vấn' : 'Ước tính ban đầu · RM sẽ xác nhận'}
+          {released ? 'Chuyên viên đã gửi tư vấn' : 'Ước tính ban đầu · chuyên viên sẽ xác nhận'}
         </span>
       </div>
 
       <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <h2 id="portal-hero-title" className="max-w-xl text-xl font-semibold leading-snug tracking-tight text-white sm:text-2xl sm:leading-snug">
+        <h2 id="portal-hero-title" className="max-w-xl text-xl font-bold leading-snug tracking-tight text-white sm:text-[1.75rem] sm:leading-snug">
           {headline}
         </h2>
         {consentOk && f.criticalDate ? (
           <div className="flex shrink-0 items-center gap-3">
             <DeadlineRing days={f.slackDays} onDark size={84} />
             <div className="text-sm">
-              <p className="text-white/60">Hạn thanh toán</p>
-              <p className="font-mono text-lg font-semibold tabular-nums text-white">{formatDayMonth(f.criticalDate)}</p>
+              <p className="text-white/60">Hạn trả</p>
+              <p className="font-figure text-lg font-semibold tabular-nums text-white">{formatDayMonth(f.criticalDate)}</p>
               {f.nCeil > 0 ? <p className="text-xs text-white/60">Cần khoảng {plainMoney(f.nCeil)}</p> : null}
             </div>
           </div>

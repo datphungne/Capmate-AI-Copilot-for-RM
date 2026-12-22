@@ -14,14 +14,14 @@ export function SmeRequestsPanel({ book }: { book: ReadonlySet<string> }) {
     .sort((a, b) => Number(a.seen) - Number(b.seen) || b.at.localeCompare(a.at))
   if (list.length === 0) return null
   return (
-    <Panel title="Khách tự nhờ tư vấn" description="Khách gửi phân tích từ ứng dụng và chọn giờ gọi">
+    <Panel title="Khách nhờ gọi lại" description="Khách gửi yêu cầu từ cổng của họ">
       <ul className="divide-y divide-border-subtle">
         {list.map((r) => (
-          <li key={r.caseId} className="space-y-1.5 px-4 py-3">
+          <li key={r.caseId} className="space-y-1.5 px-5 py-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-sm font-semibold">{r.token || businessToken(r.caseId)}</span>
               <Badge variant="info">
-                <MessageCircleQuestion aria-hidden className="size-3" /> Khách tự nhờ
+                <MessageCircleQuestion aria-hidden className="size-3" /> Khách nhờ tư vấn
               </Badge>
               {!r.seen ? <Badge variant="warning">Mới</Badge> : null}
             </div>
@@ -32,7 +32,7 @@ export function SmeRequestsPanel({ book }: { book: ReadonlySet<string> }) {
             {r.note ? <p className="text-xs italic text-fg-muted">"{r.note}"</p> : null}
             <Button asChild size="sm" variant="outline" className="mt-1">
               <Link to={`/app/cases/${r.caseId}`} onClick={() => markSeen(r.caseId)}>
-                Xem phân tích <ArrowRight aria-hidden />
+                Xem tình hình <ArrowRight aria-hidden />
               </Link>
             </Button>
           </li>

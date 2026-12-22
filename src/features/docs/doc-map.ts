@@ -3,7 +3,7 @@ import { DOC_CIC_AUTH, DOC_STATEMENT, DOC_TAX } from '@/engine/view'
 
 /**
  * "Ngân hàng đã có gì / khách cần nộp gì" — a per-client document map built on the
- * Circular 39 five-pillar split (BRD 3.3). Tier A sources are fetched by the bank and are
+ * Thông tư 39 five-pillar split (BRD 3.3). Tier A sources are fetched by the bank and are
  * never asked of the customer again; the customer only supplies what the bank cannot reach.
  *
  * Presentation layer only: it does not change the engine's evidence score.
@@ -102,7 +102,7 @@ export function buildDocMap(sme: Sme, consentOk: boolean, opts: DocMapOptions = 
   ]
 
   const plan: DocItem[] = [
-    fetch('plan', 'Kế hoạch dùng vốn 26 tuần', 'Mate điền sẵn từ dự báo dòng tiền, bạn chỉ cần xem lại'),
+    fetch('plan', 'Kế hoạch dùng vốn 26 tuần', 'CapMate điền sẵn từ dự báo dòng tiền, bạn chỉ cần xem lại'),
     ...(sme.ap.length > 0 ? [fetch('ap', 'Lịch trả nhà cung cấp', 'Lấy từ sao kê và hoá đơn đầu vào, bạn xác nhận lại')] : []),
   ]
 
@@ -121,7 +121,7 @@ export function buildDocMap(sme: Sme, consentOk: boolean, opts: DocMapOptions = 
 
   const repay: DocItem[] = [
     ...(sme.einv ? [fetch('einv-ar', 'Hoá đơn đã xuất cho khách hàng', 'Chứng minh khoản tiền sắp thu, ngân hàng tự đối chiếu')] : []),
-    ...(sme.so ? [client('po', 'Hợp đồng/đơn hàng đã ký', !!opts.ocrVerified, opts.ocrVerified ? 'Đã nhận, RM đã xác nhận số liệu' : 'Chụp ảnh là được, Mate đọc giúp các con số')] : []),
+    ...(sme.so ? [client('po', 'Hợp đồng/đơn hàng đã ký', !!opts.ocrVerified, opts.ocrVerified ? 'Đã nhận, chuyên viên đã xác nhận số liệu' : 'Chụp ảnh là được, CapMate đọc giúp các con số')] : []),
     ...(sme.conf > 0 || sme.uc.a > 0 ? [client('arconf', 'Xác nhận công nợ của bên mua', sme.uc.a === 0, sme.uc.a > 0 ? 'Bên mua xác nhận thì khoản chưa chắc được tính vào' : 'Đã có')] : []),
     ...(sme.expv > 0 ? [client('export', 'Bộ chứng từ xuất khẩu', false, 'Vận đơn, hoá đơn thương mại')] : []),
   ]
@@ -130,7 +130,7 @@ export function buildDocMap(sme: Sme, consentOk: boolean, opts: DocMapOptions = 
     sme.col === 'khong'
       ? []
       : sme.col === 'hang_ton'
-        ? [client('stock', 'Danh sách hàng tồn kho', !!opts.stockCertified, opts.stockCertified ? 'RM đã chứng nhận' : 'RM đối chiếu và chứng nhận cùng bạn')]
+        ? [client('stock', 'Danh sách hàng tồn kho', !!opts.stockCertified, opts.stockCertified ? 'Chuyên viên đã chứng nhận' : 'Chuyên viên đối chiếu và chứng nhận cùng bạn')]
         : existing
           ? [held('col', 'Hồ sơ tài sản bảo đảm', 'Đang lưu tại VPBank, không cần nộp lại')]
           : [client('col', 'Giấy tờ sở hữu tài sản', false, 'Ngân hàng lo phần định giá')]

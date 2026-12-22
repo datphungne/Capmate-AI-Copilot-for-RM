@@ -47,7 +47,7 @@ function PortfolioHits({ query, onPick }: { query: string; onPick: (id: string) 
       {hits.map((h) => (
         <CommandItem key={h.id} forceMount value={`portfolio ${h.id} ${h.token}`} onSelect={() => onPick(h.id)}>
           <Search aria-hidden />
-          <span className="font-mono tabular-nums">{h.id}</span>
+          <span className="font-figure tabular-nums">{h.id}</span>
           <span className="font-mono text-fg-muted">{h.token}</span>
         </CommandItem>
       ))}
@@ -104,7 +104,7 @@ function PaletteBody() {
               {DEMO_CASE_IDS.map((id) => (
                 <CommandItem key={id} value={`hồ sơ ${id} ${businessToken(id)}`} onSelect={() => go(`/app/cases/${id}`)}>
                   <FolderOpen aria-hidden />
-                  <span className="font-mono tabular-nums">{id}</span>
+                  <span className="font-figure tabular-nums">{id}</span>
                   <span className="font-mono text-fg-muted">{businessToken(id)}</span>
                   <CommandShortcut className="font-sans">{CASE_STATE_LABELS[byCase[id]?.state ?? 'DETECTED']}</CommandShortcut>
                 </CommandItem>
@@ -112,7 +112,7 @@ function PaletteBody() {
               {extraCases.slice(0, 6).map((id) => (
                 <CommandItem key={id} value={`hồ sơ ${id} ${tokenOf(id)}`} onSelect={() => go(`/app/cases/${id}`)}>
                   <FolderOpen aria-hidden />
-                  <span className="font-mono tabular-nums">{id}</span>
+                  <span className="font-figure tabular-nums">{id}</span>
                   <span className="font-mono text-fg-muted">{tokenOf(id)}</span>
                   <CommandShortcut className="font-sans">{CASE_STATE_LABELS[byCase[id]?.state ?? 'DETECTED']}</CommandShortcut>
                 </CommandItem>

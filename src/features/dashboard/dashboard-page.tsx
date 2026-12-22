@@ -62,7 +62,7 @@ function RiskKpis({ asof }: { asof: string }) {
         fact={aggFact('edit_rate', 'Tỷ lệ hồ sơ có RM chỉnh bản nháp', editRate ?? 0, 'hồ sơ có RM_EDIT / hồ sơ có DRAFT_GENERATED', '%')}
       />
       <KpiTile label="Cụm từ cấm bị chặn" value={audit.blocked} unit="lần" to="/app/audit" footnote="Bản nháp bị giữ lại trước khi gửi khách." fact={aggFact('blocked_wording', 'Số lần chặn cụm từ cấm', audit.blocked, 'đếm WORDING_BLOCKED trong nhật ký')} />
-      <KpiTile label="Thay đổi đồng ý hôm nay" value={audit.consent} unit="lượt" to="/app/audit" footnote={`Ngày ${fmtDate(asof)}`} fact={aggFact('consent_today', 'Lượt cấp hoặc thu hồi đồng ý trong ngày', audit.consent, 'đếm CONSENT_GRANTED + CONSENT_REVOKED trong nhật ký')} />
+      <KpiTile label="Thay đổi đồng ý hôm nay" value={audit.consent} unit="lượt" to="/app/audit" footnote={`Ngày ${fmtDate(asof)}`} fact={aggFact('consent_today', 'Lượt cấp hoặc khách ngừng chia sẻ trong ngày', audit.consent, 'đếm CONSENT_GRANTED + CONSENT_REVOKED trong nhật ký')} />
     </div>
   )
 }
@@ -123,6 +123,6 @@ export function DashboardPage() {
   if (scan.status === 'error')
     return <ErrorState title="Chưa tải được danh mục hồ sơ" description={scan.message} onRetry={scan.retry} />
   if (scan.rows.length === 0)
-    return <EmptyState icon={Inbox} title="Danh mục chưa có hồ sơ" description="Chạy quét 06:00 để tạo hàng đợi đầu tiên." actionLabel="Mở hàng đợi" onAction={() => navigate('/app/queue')} />
+    return <EmptyState icon={Inbox} title="Danh mục chưa có hồ sơ" description="Chạy quét 06:00 để tạo danh sách ưu tiên đầu tiên." actionLabel="Mở danh sách ưu tiên" onAction={() => navigate('/app/queue')} />
   return <Content rows={scan.rows} book={scan.book} asof={scan.asof} />
 }

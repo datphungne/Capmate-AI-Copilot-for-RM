@@ -34,7 +34,7 @@ export function MateSuggestionsCard({ analysis, className }: { analysis: CaseAna
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="mate-tips" className="flex items-center gap-2 text-base font-semibold">
           <Sparkles aria-hidden className="size-4 text-accent" />
-          Gợi ý từ Mate cho cuộc gọi tới
+          Gợi ý từ CapMate cho cuộc gọi tới
         </h2>
         <p className="text-xs text-fg-muted">{analysis.p08.triggered ? 'Lúc này chưa nên vay, đây là những gì bạn vẫn có thể giúp' : analysis.forecast.N <= 0 ? 'Khách chưa cần vay, đây là những gì bạn vẫn có thể giúp' : 'Ngoài khoản vay, bạn có thể trao đổi thêm'}</p>
       </div>

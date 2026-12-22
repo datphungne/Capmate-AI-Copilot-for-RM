@@ -40,7 +40,7 @@ function matches(c: PipelineCardData, f: BoardFilters): boolean {
 
 function BoardSkeleton() {
   return (
-    <div className="flex gap-3 overflow-hidden" aria-busy="true" aria-label="Đang tải pipeline">
+    <div className="flex gap-3 overflow-hidden" aria-busy="true" aria-label="Đang tải tiến độ hồ sơ">
       {Array.from({ length: 5 }, (_, i) => (
         <div key={i} className="w-60 shrink-0 space-y-3">
           <Skeleton className="h-8 rounded-input" />
@@ -73,7 +73,7 @@ function Column({ column, cards, dropTarget, collapsed, onToggle, renderCard, on
         <h2 id={headingId} className="text-sm font-semibold">
           {column.title}
         </h2>
-        <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">{cards.length}</p>
+        <p className="mt-1 font-figure text-2xl font-semibold tabular-nums">{cards.length}</p>
         <Button variant="outline" size="sm" className="mt-2 w-full" onClick={onToggle} aria-expanded={false}>
           <ChevronsLeftRight aria-hidden /> Mở rộng
         </Button>
@@ -103,7 +103,7 @@ function Column({ column, cards, dropTarget, collapsed, onToggle, renderCard, on
           {column.title}
         </h2>
         <span className="flex items-center gap-1">
-          <span className="rounded-badge bg-surface-sunken px-2 py-0.5 font-mono text-xs font-semibold tabular-nums" aria-label={`${cards.length} hồ sơ`}>
+          <span className="rounded-badge bg-surface-sunken px-2 py-0.5 font-figure text-xs font-semibold tabular-nums" aria-label={`${cards.length} hồ sơ`}>
             {cards.length}
           </span>
           {onToggle ? (
@@ -172,7 +172,7 @@ function PipelineLoaded({ data }: { data: Portfolio }) {
       const card = cards.find((c) => c.caseId === caseId)
       if (!card || card.state === to) return
       if (!permissions.canManageCases) {
-        toast.error('Không chuyển được hồ sơ', `${roleName} chỉ xem pipeline.`)
+        toast.error('Không chuyển được hồ sơ', `${roleName} chỉ xem tiến độ hồ sơ.`)
         return
       }
       move(card, to)
@@ -192,13 +192,13 @@ function PipelineLoaded({ data }: { data: Portfolio }) {
   )
 
   const assignees = [...new Set([...INTERNAL_ASSIGNEES, ...cards.flatMap((c) => (c.assignee ? [c.assignee] : []))])]
-  const createReason = permissions.canManageCases ? null : `${roleName} chỉ xem pipeline, không có quyền tạo hồ sơ.`
+  const createReason = permissions.canManageCases ? null : `${roleName} chỉ xem tiến độ hồ sơ, không có quyền tạo hồ sơ.`
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Pipeline"
-        title="Pipeline hồ sơ"
+        eyebrow="Theo dõi hồ sơ"
+        title="Tiến độ hồ sơ"
         description="Theo dõi từng hồ sơ từ lúc phát hiện đến khi gửi khách hàng. Dùng menu trên thẻ hoặc kéo thả để chuyển trạng thái."
         actions={
           <WhyDisabled reason={createReason}>
@@ -213,7 +213,7 @@ function PipelineLoaded({ data }: { data: Portfolio }) {
         searchValue={filters.search}
         onSearchChange={(v) => setFilters((f) => ({ ...f, search: v }))}
         searchPlaceholder="Token, mã hồ sơ hoặc ngành"
-        searchLabel="Tìm hồ sơ trong pipeline"
+        searchLabel="Tìm hồ sơ đang theo dõi"
         activeFilterCount={activeCount}
         onClearFilters={() => setFilters(INITIAL)}
         resultSummary={`${filtered.length} / ${cards.length} hồ sơ${isFiltered ? ' (đang lọc)' : ''}`}
@@ -251,15 +251,15 @@ function PipelineLoaded({ data }: { data: Portfolio }) {
 
       {cards.length === 0 ? (
         <EmptyState
-          title="Pipeline chưa có hồ sơ"
-          description="Tạo hồ sơ thủ công hoặc chọn hồ sơ từ hàng đợi 06:00 rồi đưa vào pipeline."
+          title="Chưa theo dõi hồ sơ nào"
+          description="Tạo hồ sơ thủ công hoặc chọn hồ sơ từ danh sách ưu tiên rồi đưa vào theo dõi."
           actionLabel={permissions.canManageCases ? 'Tạo hồ sơ' : undefined}
           onAction={permissions.canManageCases ? () => setParam('new', '1') : undefined}
         />
       ) : filtered.length === 0 ? (
         <EmptyState icon={SearchX} title="Không có hồ sơ phù hợp" description="Không hồ sơ nào khớp bộ lọc hiện tại." actionLabel="Xoá bộ lọc" onAction={() => setFilters(INITIAL)} />
       ) : (
-        <div className="-mx-4 flex snap-x items-start gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0" role="group" aria-label="Bảng pipeline theo trạng thái">
+        <div className="-mx-4 flex snap-x items-start gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0" role="group" aria-label="Bảng tiến độ theo trạng thái">
           {BOARD_COLUMNS.map((col) => (
             <Column key={col.id} column={col} cards={colCards(col)} dropTarget={col.states[0] ?? null} renderCard={renderCard} onDropCase={dropCase} />
           ))}
@@ -308,15 +308,15 @@ export function PipelinePage() {
   if (portfolio.status === 'loading')
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow="Pipeline" title="Pipeline hồ sơ" description="Đang tải hồ sơ." />
+        <PageHeader eyebrow="Theo dõi hồ sơ" title="Tiến độ hồ sơ" description="Đang tải hồ sơ." />
         <BoardSkeleton />
       </div>
     )
   if (portfolio.status === 'error')
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow="Pipeline" title="Pipeline hồ sơ" />
-        <ErrorState title="Không tải được pipeline" description={portfolio.message} onRetry={portfolio.retry} />
+        <PageHeader eyebrow="Theo dõi hồ sơ" title="Tiến độ hồ sơ" />
+        <ErrorState title="Không tải được tiến độ hồ sơ" description={portfolio.message} onRetry={portfolio.retry} />
       </div>
     )
   return <PipelineLoaded data={portfolio.data} />

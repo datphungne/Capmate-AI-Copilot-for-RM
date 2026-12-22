@@ -67,7 +67,7 @@ export function CashTracker({ balances, buffer, interactive = false, size = 'md'
               <span className="block font-semibold">
                 Tuần {i + 1} · {weekLabel(i + 1)}
               </span>
-              <span className="block font-mono tabular-nums">{formatVnd(b, { compact: true })}</span>
+              <span className="block font-figure tabular-nums">{formatVnd(b, { compact: true })}</span>
               <span className="block opacity-80">{HEALTH_LABEL[health[i] ?? 'safe']}</span>
             </TooltipContent>
           </Tooltip>

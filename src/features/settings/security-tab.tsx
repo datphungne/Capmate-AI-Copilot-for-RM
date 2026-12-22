@@ -11,17 +11,17 @@ import { useProfileStore } from './profile-store'
 import { Field, SettingsSection } from './settings-ui'
 
 const PERMISSION_LABELS: Readonly<Record<keyof RolePermissions, string>> = {
-  canTriage: 'Chạy quét và phân loại hàng đợi 06:00',
+  canTriage: 'Chạy quét và phân loại danh sách ưu tiên',
   canManageCases: 'Tạo hồ sơ, chuyển trạng thái, phân công, ghi chú',
   canEditDraft: 'Chỉnh bản nháp khuyến nghị',
   canRelease: 'Ký duyệt và gửi khuyến nghị cho khách',
   canReturnCase: 'Trả lại hồ sơ để làm rõ',
-  canExportPack: 'Xuất bộ hồ sơ sơ bộ',
+  canExportPack: 'Tải bộ hồ sơ vay',
   canSeeAudit: 'Xem nhật ký kiểm toán',
   canEditRules: 'Cấu hình quy tắc',
   canManageConsent: 'Quản lý đồng ý chia sẻ dữ liệu của doanh nghiệp mình',
   canUploadDocuments: 'Tải chứng từ lên',
-  canRunWhatIf: 'Chạy mô phỏng What-If',
+  canRunWhatIf: 'Chạy mô phỏng thử tình huống',
   ownBusinessOnly: 'Chỉ thấy doanh nghiệp của mình',
 }
 
@@ -180,7 +180,7 @@ export function SecurityTab() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-fg">{s.device}</p>
                   <p className="truncate text-xs text-fg-muted">
-                    {s.place} · <span className="font-mono tabular-nums">{s.lastActive}</span>
+                    {s.place} · <span className="font-figure tabular-nums">{s.lastActive}</span>
                   </p>
                 </div>
                 {s.current ? <Badge variant="success">Thiết bị này</Badge> : null}

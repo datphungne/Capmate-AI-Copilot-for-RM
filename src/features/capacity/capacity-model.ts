@@ -69,7 +69,7 @@ export function buildCapacityMap({ sme, need, ocrVerified, stockCertified }: Cap
   add(
     ocrVerified
       ? { key: 'order', label: 'Chi phí làm đơn hàng đã ký', layer: 'proven', value: toVnd(sme.ordc) }
-      : { key: 'order', label: 'Chi phí làm đơn hàng đã ký', layer: 'unlock', value: toVnd(sme.ordc), unlock: 'Chụp hợp đồng gửi lên, RM xác nhận số liệu' },
+      : { key: 'order', label: 'Chi phí làm đơn hàng đã ký', layer: 'unlock', value: toVnd(sme.ordc), unlock: 'Chụp hợp đồng gửi lên, chuyên viên xác nhận số liệu' },
   )
   if (sme.col === 'hang_ton')
     add(

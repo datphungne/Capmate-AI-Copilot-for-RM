@@ -1,3 +1,4 @@
+import { AUDIT_ACTION_LABELS } from '@/features/dashboard/labels'
 import { useEffect, useMemo, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { ChevronLeft, ChevronRight, Download, FileSearch, ListTree, Lock, ShieldAlert, ShieldCheck, Table2 } from 'lucide-react'
@@ -108,13 +109,10 @@ function IntegrityBanner({ brokenSeq, total }: { brokenSeq: number | null; total
 
 function EditRateCard({ entries }: { entries: readonly AuditEntry[] }) {
   const { edits, drafts } = useMemo(() => {
-    let e = 0
-    let d = 0
-    for (const x of entries) {
-      if (x.action === 'RM_EDIT') e += 1
-      if (x.action === 'DRAFT_GENERATED') d += 1
-    }
-    return { edits: e, drafts: d }
+    // Count cases, not edits: one draft edited three times is still one edited draft.
+    const casesWith = (action: AuditEntry['action']) => new Set(entries.filter((x) => x.action === action && x.caseId).map((x) => x.caseId))
+    const drafted = casesWith('DRAFT_GENERATED')
+    return { edits: [...casesWith('RM_EDIT')].filter((id) => drafted.has(id)).length, drafts: drafted.size }
   }, [entries])
   const pct = drafts === 0 ? null : Math.round((edits / drafts) * 100)
 
@@ -123,7 +121,7 @@ function EditRateCard({ entries }: { entries: readonly AuditEntry[] }) {
       <p className="text-xs font-medium text-fg-muted">Tỷ lệ RM chỉnh sửa bản nháp</p>
       <p className="font-figure text-2xl font-semibold tabular-nums">{pct === null ? '—' : `${pct}%`}</p>
       <p className="text-xs text-fg-muted tabular-nums">
-        {edits} lần RM_EDIT trên {drafts} bản nháp DRAFT_GENERATED
+        {edits}/{drafts} hồ sơ có bản nháp đã được RM chỉnh sửa
       </p>
       <p className="text-2xs text-fg-muted">
         Chỉ số giám sát chất lượng bản nháp, không dùng để đánh giá cá nhân RM.
@@ -149,7 +147,7 @@ function EntrySheet({ entry, onClose }: { entry: AuditEntry | null; onClose: () 
           <>
             <SheetHeader>
               <SheetTitle>
-                #{entry.seq} · <span className="font-mono">{entry.action}</span>
+                #{entry.seq} · {AUDIT_ACTION_LABELS[entry.action]}
               </SheetTitle>
               <SheetDescription>Bản ghi chỉ đọc, không thể sửa hoặc xoá. Định danh đã được che.</SheetDescription>
             </SheetHeader>
@@ -159,7 +157,7 @@ function EntrySheet({ entry, onClose }: { entry: AuditEntry | null; onClose: () 
               <DetailRow label="Hồ sơ" value={entry.caseId ? `${entry.caseId} · ${entry.businessToken ?? ''}` : 'Không gắn hồ sơ'} mono />
               <DetailRow label="Nội dung" value={entry.detail} />
               <DetailRow label="trace_id" value={entry.traceId} mono />
-              <DetailRow label="Phiên bản snapshot" value={entry.snapshotVersion} mono />
+              <DetailRow label="Phiên bản dữ liệu" value={entry.snapshotVersion} mono />
               <DetailRow label="Phiên bản đồng ý" value={entry.consentVersion ?? 'Không áp dụng'} mono />
               <DetailRow label="prevHash" value={entry.prevHash} mono />
               <DetailRow label="hash" value={entry.hash} mono />
@@ -215,9 +213,9 @@ function Timeline({ rows, onSelect }: { rows: readonly AuditEntry[]; onSelect: (
           >
             <span className="flex flex-wrap items-center gap-2">
               <Badge variant={ACTOR_VARIANT[e.actorKind]}>{ACTOR_LABEL[e.actorKind]}</Badge>
-              <span className="font-mono text-xs font-semibold">{e.action}</span>
+              <span className="text-sm font-semibold">{AUDIT_ACTION_LABELS[e.action]}</span>
               {e.caseId ? <span className="font-mono text-2xs text-fg-muted">{e.caseId} · {e.businessToken}</span> : null}
-              <span className="ml-auto font-mono text-2xs tabular-nums text-fg-muted">#{e.seq} · {formatTs(e.ts)}</span>
+              <span className="ml-auto font-figure text-2xs tabular-nums text-fg-muted">#{e.seq} · {formatTs(e.ts)}</span>
             </span>
             <span className="line-clamp-2 text-sm text-fg">{e.detail}</span>
           </button>
@@ -310,7 +308,7 @@ function AuditLoaded() {
           <SelectItem value="all">Mọi hành động</SelectItem>
           {actions.map((a) => (
             <SelectItem key={a} value={a}>
-              {a}
+              {AUDIT_ACTION_LABELS[a]}
             </SelectItem>
           ))}
         </SelectContent>
@@ -404,11 +402,11 @@ function AuditLoaded() {
                   )}
                 >
                   <TableCell numeric>{e.seq}</TableCell>
-                  <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums">{formatTs(e.ts)}</TableCell>
+                  <TableCell className="whitespace-nowrap font-figure text-xs tabular-nums">{formatTs(e.ts)}</TableCell>
                   <TableCell>
                     <Badge variant={ACTOR_VARIANT[e.actorKind]}>{ACTOR_LABEL[e.actorKind]}</Badge>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">{e.action}</TableCell>
+                  <TableCell className="text-sm">{AUDIT_ACTION_LABELS[e.action]}</TableCell>
                   <TableCell>
                     {e.caseId ? (
                       <>
@@ -447,7 +445,7 @@ function AuditLoaded() {
             <Button variant="outline" size="sm" disabled={safePage === 0} onClick={() => setPage(safePage - 1)} aria-label="Trang trước">
               <ChevronLeft aria-hidden />
             </Button>
-            <span className="font-mono tabular-nums">
+            <span className="font-figure tabular-nums">
               {safePage + 1} / {pages}
             </span>
             <Button variant="outline" size="sm" disabled={safePage >= pages - 1} onClick={() => setPage(safePage + 1)} aria-label="Trang sau">

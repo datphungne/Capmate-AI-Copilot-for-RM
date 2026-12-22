@@ -83,7 +83,7 @@ export function AppShell() {
       <div data-density={density} className="min-h-dvh bg-surface text-fg">
         <aside
           aria-label="Thanh bên"
-          className={`fixed inset-y-0 left-0 z-40 hidden border-r border-border-subtle lg:block ${collapsed ? 'w-[72px]' : 'w-[248px]'}`}
+          className={`fixed inset-y-0 left-0 z-40 hidden lg:block ${collapsed ? 'w-[72px]' : 'w-[248px]'}`}
         >
           <Sidebar collapsed={collapsed} withToggle />
         </aside>
@@ -98,7 +98,7 @@ export function AppShell() {
 
         <div className={collapsed ? 'lg:pl-[72px]' : 'lg:pl-[248px]'}>
           <Topbar />
-          <main id="main" data-shell-main tabIndex={-1} className="mx-auto w-full max-w-[1320px] px-4 py-6 outline-none sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+          <main id="main" data-shell-main tabIndex={-1} className="mx-auto w-full max-w-[1440px] px-4 py-6 outline-none sm:px-6 sm:py-8 lg:px-10 lg:py-8">
             <motion.div
               key={pageKey}
               initial={{ opacity: reduce ? 1 : 0 }}

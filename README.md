@@ -118,6 +118,12 @@ Use **separate virtual environments** because the backend pins a different FastA
 - The direct AI port `8002` accepts consent and case state in requests and **does not** load policy from PostgreSQL. Only case-scoped calls through backend `/api/ai/*` overwrite those fields from the database. The demo audit state and AI ring buffer are not immutable WORM storage.
 - `BORROW` labels, product rankings, and indicative costs are advisory results based on the current fixtures and rules. An RM must still verify documents, review risk, and approve release. The system does not approve credit automatically.
 
+## Third-party media in the demo video
+
+- Music: "Inspired" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Narration: AI-generated voice from [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) (Apache 2.0).
+- The video records the static demo build of this repository. Data, bank connections, and document reading in it are simulated, as described above.
+
 ## Documentation
 
 [BRD](docs/brd/BRD_Prosper_X_LaTeX_Overleaf__1_-1.pdf) · [Sequence diagrams](docs/sequence_diagram/README.md) · [API specification](docs/api_spec/API_SPEC.md) · [AI service design](docs/ai_service/DESIGN.md) · [Test report](docs/test_report/TEST_REPORT.md)

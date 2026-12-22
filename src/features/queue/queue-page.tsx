@@ -58,14 +58,14 @@ const PAGE_SIZE = 25
 const nf = new Intl.NumberFormat('vi-VN')
 
 const SORT_LABEL: Record<SortKey, string> = {
-  priority: 'Mức ưu tiên',
-  slack: 'Số ngày còn lại',
-  need: 'Nhu cầu vốn N',
-  firstNeg: 'Tuần âm đầu tiên',
+  priority: 'Gấp nhất trước',
+  slack: 'Hạn gần nhất',
+  need: 'Cần vốn nhiều nhất',
+  firstNeg: 'Thiếu tiền sớm nhất',
 }
-const PRIORITY_LABEL: Record<PriorityFilter, string> = { all: 'Mọi mức ưu tiên', P1: 'P1', P2: 'P2', P3: 'P3', none: 'Chỉ theo dõi (N = 0)' }
-const SCOPE_LABEL: Record<ScopeFilter, string> = { all: 'Mọi phạm vi', m: 'Thị trường', v: 'VPBank' }
-const SEGMENT_LABEL: Record<SegmentFilter, string> = { all: 'HKD và SME', hkd: 'Hộ kinh doanh', sme: 'Doanh nghiệp SME' }
+const PRIORITY_LABEL: Record<PriorityFilter, string> = { all: 'Mọi mức ưu tiên', P1: 'Gấp', P2: 'Cần sớm', P3: 'Chưa gấp', none: 'Chưa cần vốn' }
+const SCOPE_LABEL: Record<ScopeFilter, string> = { all: 'Mọi phạm vi', m: 'Nhiều ngân hàng', v: 'VPBank' }
+const SEGMENT_LABEL: Record<SegmentFilter, string> = { all: 'Mọi loại khách', hkd: 'Hộ kinh doanh', sme: 'Doanh nghiệp' }
 
 /* ---------------- presets <-> filters ---------------- */
 
@@ -96,7 +96,7 @@ function csvCell(v: string): string {
 function exportCsv(rows: readonly QueueRow[]) {
   const head = ['ma_ho_so', 'token', 'nganh', 'uu_tien', 'pham_vi', 'trigger', 'con_lai_ngay', 'nhu_cau_N_vnd', 'tuan_am_dau', 'ngay_toi_han']
   const lines = rows.map((r) =>
-    [r.id, r.token, r.industry, r.priority ?? 'Theo dõi', r.scope === 'v' ? 'VPBank' : 'Thị trường', r.triggers.join('|'), r.slackDays === null ? '' : String(r.slackDays), String(Math.round(r.need)), r.firstNegWeek === null ? '' : String(r.firstNegWeek), r.criticalDate ?? '']
+    [r.id, r.token, r.industry, r.priority ?? 'Ổn định', r.scope === 'v' ? 'VPBank' : 'Nhiều ngân hàng', r.triggers.join('|'), r.slackDays === null ? '' : String(r.slackDays), String(Math.round(r.need)), r.firstNegWeek === null ? '' : String(r.firstNegWeek), r.criticalDate ?? '']
       .map(csvCell)
       .join(','),
   )
@@ -116,13 +116,13 @@ function TriggerPicker({ value, onChange }: { value: readonly TriggerCode[]; onC
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" aria-label="Lọc theo trigger">
-          <ListFilter aria-hidden /> Trigger{value.length > 0 ? ` (${value.length})` : ''}
+        <Button variant="outline" size="sm" aria-label="Lọc theo lý do cảnh báo">
+          <ListFilter aria-hidden /> Lý do{value.length > 0 ? ` (${value.length})` : ''}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 space-y-2 p-3">
-        <p className="text-xs font-medium text-fg-muted">Chọn một hoặc nhiều trigger</p>
-        <div role="group" aria-label="Trigger" className="grid grid-cols-2 gap-1.5">
+        <p className="text-xs font-medium text-fg-muted">Chọn một hoặc nhiều lý do</p>
+        <div role="group" aria-label="Lý do cảnh báo" className="grid grid-cols-2 gap-1.5">
           {TRIGGER_CODES.map((code) => {
             const on = value.includes(code)
             return (
@@ -193,7 +193,7 @@ function PresetMenu({ presets, canSave, onApply, onSave, onDelete }: PresetMenuP
 
 function QueueSkeleton() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Đang tải hàng đợi">
+    <div className="space-y-6" aria-busy="true" aria-label="Đang tải danh sách ưu tiên">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {Array.from({ length: 6 }, (_, i) => (
           <Skeleton key={i} className="h-24 rounded-card" />
@@ -263,7 +263,7 @@ function QueueLoaded({ data }: { data: Portfolio }) {
   const selectedRows = useMemo(() => scan.rows.filter((r) => selected.has(r.id)), [scan, selected])
 
   /* pipeline */
-  const addReason = permissions.canManageCases ? null : 'Vai trò của bạn chỉ xem hàng đợi, không có quyền đưa hồ sơ vào pipeline.'
+  const addReason = permissions.canManageCases ? null : 'Vai trò của bạn chỉ xem danh sách ưu tiên, không có quyền đưa hồ sơ vào theo dõi.'
   const addToPipeline = (rows: readonly QueueRow[]) => {
     if (!permissions.canManageCases) return
     let added = 0
@@ -289,9 +289,9 @@ function QueueLoaded({ data }: { data: Portfolio }) {
       })
       if (res.ok) added += 1
     }
-    const extra = [existing > 0 ? `${existing} hồ sơ đã có trong pipeline` : '', noNeed > 0 ? `${noNeed} hồ sơ có N = 0 nên bỏ qua` : ''].filter(Boolean).join('; ')
+    const extra = [existing > 0 ? `${existing} hồ sơ đã được theo dõi` : '', noNeed > 0 ? `${noNeed} hồ sơ chưa cần vốn nên bỏ qua` : ''].filter(Boolean).join('; ')
     if (added > 0) {
-      toast.success(`Đã đưa ${added} hồ sơ vào pipeline`, extra || 'Mở Pipeline để phân công và theo dõi.')
+      toast.success(`Đã đưa ${added} hồ sơ vào theo dõi`, extra || 'Mở Tiến độ hồ sơ để phân công và theo dõi.')
       setSelected(new Set())
     } else {
       toast.warning('Không có hồ sơ nào được thêm', extra || 'Hãy chọn ít nhất một hồ sơ.')
@@ -337,7 +337,7 @@ function QueueLoaded({ data }: { data: Portfolio }) {
       action: 'TRIAGE_SCAN',
       caseId: null,
       businessToken: null,
-      detail: `RM chạy lại quét ${nf.format(result.rows.length)} hồ sơ trong ${result.ms} ms; P1 ${p.P1}, P2 ${p.P2}, P3 ${p.P3}; ${nonCredit} hồ sơ chỉ phi tín dụng`,
+      detail: `RM chạy lại quét ${nf.format(result.rows.length)} hồ sơ trong ${result.ms} ms; P1 ${p.P1}, P2 ${p.P2}, P3 ${p.P3}; ${nonCredit} hồ sơ chỉ không cần vay`,
       traceId: newTraceId(),
       consentVersion: null,
     })
@@ -364,8 +364,8 @@ function QueueLoaded({ data }: { data: Portfolio }) {
   if (filters.priority !== 'all') chips.push({ key: 'priority', label: `Ưu tiên: ${PRIORITY_LABEL[filters.priority]}`, clear: () => patch({ priority: 'all' }) })
   if (filters.scope !== 'all') chips.push({ key: 'scope', label: `Phạm vi: ${SCOPE_LABEL[filters.scope]}`, clear: () => patch({ scope: 'all' }) })
   if (filters.segment !== 'all') chips.push({ key: 'segment', label: `Nhóm: ${SEGMENT_LABEL[filters.segment]}`, clear: () => patch({ segment: 'all' }) })
-  if (filters.triggers.length > 0) chips.push({ key: 'triggers', label: `Trigger: ${filters.triggers.join(', ')}`, clear: () => patch({ triggers: [] }) })
-  if (filters.nonCreditOnly) chips.push({ key: 'nc', label: 'Chỉ phi tín dụng', clear: () => patch({ nonCreditOnly: false }) })
+  if (filters.triggers.length > 0) chips.push({ key: 'triggers', label: `Lý do: ${filters.triggers.map((t) => TRIGGER_HINT[t]).join(', ')}`, clear: () => patch({ triggers: [] }) })
+  if (filters.nonCreditOnly) chips.push({ key: 'nc', label: 'Chỉ tư vấn, không vay', clear: () => patch({ nonCreditOnly: false }) })
 
   const from = filtered.length === 0 ? 0 : safePage * PAGE_SIZE + 1
   const to = Math.min(filtered.length, (safePage + 1) * PAGE_SIZE)
@@ -374,13 +374,13 @@ function QueueLoaded({ data }: { data: Portfolio }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Hàng đợi RM"
-        title="Hàng đợi 06:00"
-        description={`Quét ${nf.format(scan.rows.length)} hồ sơ theo snapshot ${formatDate(data.asof)} trong ${scan.ms} ms. Xếp ưu tiên bằng quy tắc cố định, không dùng LLM.`}
+        eyebrow="Quét lúc 06:00 mỗi sáng"
+        title="Danh sách ưu tiên"
+        description={`Hệ thống đã quét ${nf.format(scan.rows.length)} hồ sơ toàn ngân hàng (${formatDate(data.asof)}, ${scan.ms} ms) và xếp khách của bạn theo mức gấp, bằng quy tắc cố định.`}
         actions={
           <WhyDisabled reason={permissions.canTriage ? null : 'Vai trò của bạn không có quyền chạy lại quét.'}>
             <Button variant="accent" onClick={rerun} disabled={!permissions.canTriage}>
-              <Play aria-hidden /> Chạy lại quét 06:00
+              <Play aria-hidden /> Quét lại
             </Button>
           </WhyDisabled>
         }
@@ -389,9 +389,24 @@ function QueueLoaded({ data }: { data: Portfolio }) {
       <DemoRow data={data} rows={scan.rows} />
 
       <section aria-labelledby="list-heading" className="space-y-3">
-        <h2 id="list-heading" className="text-lg font-semibold tracking-tight">
-          Danh sách hồ sơ
-        </h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="list-heading" className="mr-auto text-xl font-bold tracking-tight">
+            Danh sách hồ sơ
+          </h2>
+          <div role="group" aria-label="Phạm vi danh sách" className="inline-flex rounded-input border border-border-subtle bg-surface-raised p-1">
+            {(['mine', 'all'] as const).map((b) => (
+              <button
+                key={b}
+                type="button"
+                aria-pressed={filters.book === b}
+                onClick={() => patch({ book: b })}
+                className={cn('h-8 rounded-md px-3 text-sm font-medium transition-colors', filters.book === b ? 'bg-fg text-canvas' : 'text-fg-muted hover:text-fg')}
+              >
+                {b === 'mine' ? `Khách của tôi · ${nf.format(book.size)}` : `Toàn ngân hàng · ${nf.format(scan.rows.length)}`}
+              </button>
+            ))}
+          </div>
+        </div>
         <DataToolbar
           searchValue={filters.search}
           onSearchChange={(v) => patch({ search: v })}
@@ -438,31 +453,18 @@ function QueueLoaded({ data }: { data: Portfolio }) {
                   ))}
                 </SelectContent>
               </Select>
-              <div role="group" aria-label="Phạm vi danh sách" className="inline-flex rounded-input bg-surface-sunken p-0.5">
-                {(['mine', 'all'] as const).map((b) => (
-                  <button
-                    key={b}
-                    type="button"
-                    aria-pressed={filters.book === b}
-                    onClick={() => patch({ book: b })}
-                    className={cn('h-8 rounded-[6px] px-3 text-sm font-medium transition-colors', filters.book === b ? 'bg-surface-raised text-fg shadow-sm' : 'text-fg-muted hover:text-fg')}
-                  >
-                    {b === 'mine' ? `Khách của tôi · ${nf.format(book.size)}` : `Toàn ngân hàng · ${nf.format(scan.rows.length)}`}
-                  </button>
-                ))}
-              </div>
               <TriggerPicker value={filters.triggers} onChange={(v) => patch({ triggers: v })} />
               <Button variant={filters.nonCreditOnly ? 'primary' : 'outline'} size="sm" aria-pressed={filters.nonCreditOnly} onClick={() => patch({ nonCreditOnly: !filters.nonCreditOnly })}>
-                Chỉ phi tín dụng
+                Chỉ tư vấn, không vay
               </Button>
               <Select value={filters.sort} onValueChange={(v) => patch({ sort: v as SortKey })}>
-                <SelectTrigger aria-label="Sắp xếp" className="w-52">
+                <SelectTrigger aria-label="Sắp xếp" className="w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {(Object.keys(SORT_LABEL) as SortKey[]).map((k) => (
                     <SelectItem key={k} value={k}>
-                      Sắp xếp: {SORT_LABEL[k]}
+                      {SORT_LABEL[k]}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -473,7 +475,7 @@ function QueueLoaded({ data }: { data: Portfolio }) {
             <>
               <PresetMenu presets={presets} canSave={!isDefaultFilters(filters)} onApply={applyPreset} onSave={() => setSaveOpen(true)} onDelete={setPresetToDelete} />
               <Button variant="outline" size="sm" disabled={filtered.length === 0} onClick={() => exportCsv(filtered)}>
-                <Download aria-hidden /> Xuất CSV ({nf.format(filtered.length)})
+                <Download aria-hidden /> Xuất CSV
               </Button>
             </>
           }
@@ -502,7 +504,7 @@ function QueueLoaded({ data }: { data: Portfolio }) {
             <span className="ml-auto flex flex-wrap items-center gap-2">
               <WhyDisabled reason={addReason}>
                 <Button size="sm" variant="accent" disabled={!permissions.canManageCases} onClick={() => addToPipeline(selectedRows)}>
-                  <KanbanSquare aria-hidden /> Đưa vào pipeline
+                  <KanbanSquare aria-hidden /> Đưa vào theo dõi
                 </Button>
               </WhyDisabled>
               <Button size="sm" variant="outline" onClick={() => exportCsv(selectedRows)}>
@@ -519,7 +521,7 @@ function QueueLoaded({ data }: { data: Portfolio }) {
           <EmptyState
             icon={SearchX}
             title="Không có hồ sơ phù hợp"
-            description="Không hồ sơ nào khớp với bộ lọc hiện tại. Xoá bộ lọc để xem toàn bộ hàng đợi."
+            description="Không hồ sơ nào khớp với bộ lọc hiện tại. Xoá bộ lọc để xem toàn bộ danh sách ưu tiên."
             actionLabel="Xoá bộ lọc"
             onAction={reset}
           />
@@ -535,7 +537,7 @@ function QueueLoaded({ data }: { data: Portfolio }) {
                 <Button variant="outline" size="sm" disabled={safePage === 0} onClick={() => setPage(safePage - 1)} aria-label="Trang trước">
                   <ChevronLeft aria-hidden />
                 </Button>
-                <span className="font-mono tabular-nums">
+                <span className="font-figure tabular-nums">
                   {safePage + 1} / {pages}
                 </span>
                 <Button variant="outline" size="sm" disabled={safePage >= pages - 1} onClick={() => setPage(safePage + 1)} aria-label="Trang sau">
@@ -607,7 +609,7 @@ export function QueuePage() {
   if (state.status === 'loading') {
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow="Hàng đợi RM" title="Hàng đợi 06:00" description="Đang tải snapshot 1.350 hồ sơ." />
+        <PageHeader eyebrow="Quét lúc 06:00 mỗi sáng" title="Danh sách ưu tiên" description="Đang tải dữ liệu." />
         <QueueSkeleton />
       </div>
     )
@@ -615,8 +617,8 @@ export function QueuePage() {
   if (state.status === 'error') {
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow="Hàng đợi RM" title="Hàng đợi 06:00" />
-        <ErrorState title="Không thể tải hàng đợi" description={state.message} onRetry={state.retry} />
+        <PageHeader eyebrow="Quét lúc 06:00 mỗi sáng" title="Danh sách ưu tiên" />
+        <ErrorState title="Không thể tải danh sách ưu tiên" description={state.message} onRetry={state.retry} />
       </div>
     )
   }

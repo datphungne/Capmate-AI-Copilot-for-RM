@@ -43,7 +43,7 @@ const STATUS_VIEW: Readonly<Record<RowStatus, { label: string; variant: 'neutral
   uploading: { label: 'Đang tải', variant: 'info' },
   reading: { label: 'Đang đọc', variant: 'info' },
   review: { label: 'Chờ bạn xác nhận', variant: 'warning' },
-  sent: { label: 'Đã gửi cho RM', variant: 'success' },
+  sent: { label: 'Đã gửi cho chuyên viên', variant: 'success' },
 }
 
 const WHY: Readonly<Record<string, string>> = {
@@ -56,7 +56,7 @@ function whyFor(label: string): string {
   if (WHY[label]) return WHY[label]
   if (label.startsWith('Giấy chứng nhận đăng ký')) return 'Xác nhận việc kinh doanh của bạn là hợp pháp.'
   if (label.startsWith('Báo cáo tài chính')) return 'Cho thấy tình hình kinh doanh gần đây.'
-  return 'RM cần giấy tờ này để hoàn thiện hồ sơ.'
+  return 'Chuyên viên cần giấy tờ này để hoàn thiện hồ sơ.'
 }
 
 /**
@@ -67,13 +67,13 @@ function buildRows(todo: readonly DocItem[]): DocRow[] {
   const rows: DocRow[] = todo.map((i) => ({
     key: i.key === 'po' ? 'contract' : i.key === 'stock' ? 'inventory' : `doc-${i.key}`,
     name: i.label,
-    why: i.key === 'po' ? 'Cho thấy khoản tiền khách sẽ trả, để RM tính đúng số tiền bạn cần chuẩn bị.' : i.key === 'tax' || i.key === 'fin' ? whyFor(i.key === 'tax' ? DOC_TAX : 'Báo cáo tài chính') : i.hint,
+    why: i.key === 'po' ? 'Cho thấy khoản tiền khách sẽ trả, để chuyên viên tính đúng số tiền bạn cần chuẩn bị.' : i.key === 'tax' || i.key === 'fin' ? whyFor(i.key === 'tax' ? DOC_TAX : 'Báo cáo tài chính') : i.hint,
     kind: i.key === 'po' ? 'contract' : i.key === 'stock' ? 'inventory' : 'other',
     required: true,
   }))
   if (!rows.some((r) => r.key === 'inventory'))
-    rows.push({ key: 'inventory', name: 'Danh sách hàng tồn kho', why: 'Cho thấy bạn đang có hàng hoá, giúp RM hiểu rõ hơn việc kinh doanh.', kind: 'inventory', required: false })
-  rows.push({ key: 'other', name: 'Giấy tờ khác', why: 'Bất kỳ giấy tờ nào bạn muốn RM xem thêm.', kind: 'other', required: false })
+    rows.push({ key: 'inventory', name: 'Danh sách hàng tồn kho', why: 'Cho thấy bạn đang có hàng hoá, giúp chuyên viên hiểu rõ hơn việc kinh doanh.', kind: 'inventory', required: false })
+  rows.push({ key: 'other', name: 'Giấy tờ khác', why: 'Bất kỳ giấy tờ nào bạn muốn chuyên viên xem thêm.', kind: 'other', required: false })
   return rows
 }
 
@@ -126,7 +126,7 @@ function ReviewPanel({ onHandOff }: { onHandOff: (disputed: boolean) => void }) 
     <div className="space-y-4">
       <div className="space-y-1">
         <h3 className="text-lg font-semibold tracking-tight">Kiểm tra thông tin chúng tôi đọc được</h3>
-        <p className="text-[15px] leading-relaxed text-fg-muted">Xem từng dòng với hợp đồng của bạn. Nếu đúng hết, bấm “Đúng, gửi cho RM”.</p>
+        <p className="text-[15px] leading-relaxed text-fg-muted">Xem từng dòng với hợp đồng của bạn. Nếu đúng hết, bấm “Đúng, gửi cho chuyên viên”.</p>
       </div>
       <ul className="divide-y divide-border-subtle rounded-card border border-border-subtle bg-surface-raised px-4">
         {OCR_DH_SME0001_01.fields.map((f) => (
@@ -170,7 +170,7 @@ function ReviewPanel({ onHandOff }: { onHandOff: (disputed: boolean) => void }) 
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button type="submit" size="lg" className="w-full sm:w-auto">
-              Gửi góp ý cho RM
+              Gửi góp ý cho chuyên viên
             </Button>
             <Button
               type="button"
@@ -190,13 +190,13 @@ function ReviewPanel({ onHandOff }: { onHandOff: (disputed: boolean) => void }) 
         <div className="space-y-2">
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button size="lg" className="w-full sm:w-auto" onClick={() => onHandOff(false)}>
-              Đúng, gửi cho RM
+              Đúng, gửi cho chuyên viên
             </Button>
             <Button size="lg" variant="outline" className="w-full sm:w-auto" onClick={() => setDispute(true)}>
               Có chỗ sai
             </Button>
           </div>
-          <Helper>RM sẽ kiểm tra lại trước khi dùng. Chưa phải cam kết vay.</Helper>
+          <Helper>Chuyên viên sẽ kiểm tra lại trước khi dùng. Chưa phải cam kết vay.</Helper>
         </div>
       )}
     </div>
@@ -298,13 +298,13 @@ function Picker({ row, file, error, busy, progress, onPick, onClear, onSubmit, o
       <div className="space-y-2">
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button type="submit" size="lg" loading={busy} className="w-full sm:w-auto">
-            Gửi cho RM
+            Gửi cho chuyên viên
           </Button>
           <Button type="button" size="lg" variant="ghost" disabled={busy} onClick={onClose} className="w-full sm:w-auto">
             Để sau
           </Button>
         </div>
-        <Helper>Chỉ RM của bạn xem được. Chưa phải cam kết vay.</Helper>
+        <Helper>Chỉ chuyên viên của bạn xem được. Chưa phải cam kết vay.</Helper>
       </div>
     </form>
   )
@@ -428,8 +428,8 @@ export function UploadPage({ profile }: { profile: PortalProfile }) {
           }, 1500),
         )
       } else {
-        markSent(key, `Đã gửi “${name}” cho RM. RM sẽ xem và liên hệ nếu cần thêm thông tin.`)
-        toast.success('Đã gửi cho RM', 'RM sẽ xem giấy tờ và liên hệ nếu cần thêm thông tin.')
+        markSent(key, `Đã gửi “${name}” cho chuyên viên. Chuyên viên sẽ xem và liên hệ nếu cần thêm thông tin.`)
+        toast.success('Đã gửi cho chuyên viên', 'Chuyên viên sẽ xem giấy tờ và liên hệ nếu cần thêm thông tin.')
       }
     }
     timers.current.push(window.setTimeout(tick, 220))
@@ -439,9 +439,9 @@ export function UploadPage({ profile }: { profile: PortalProfile }) {
     if (!activeRow) return
     markSent(
       activeRow.key,
-      disputed ? 'Cảm ơn bạn. RM sẽ liên hệ để làm rõ chỗ chưa đúng.' : 'Đã gửi cho RM. Số liệu chỉ được dùng sau khi RM kiểm tra lại.',
+      disputed ? 'Cảm ơn bạn. Chuyên viên sẽ liên hệ để làm rõ chỗ chưa đúng.' : 'Đã gửi cho chuyên viên. Số liệu chỉ được dùng sau khi chuyên viên kiểm tra lại.',
     )
-    toast.success(disputed ? 'Đã gửi góp ý cho RM' : 'Đã gửi cho RM', 'Số liệu chỉ được dùng sau khi RM kiểm tra lại. Chưa phải cam kết vay.')
+    toast.success(disputed ? 'Đã gửi góp ý cho chuyên viên' : 'Đã gửi cho chuyên viên', 'Số liệu chỉ được dùng sau khi chuyên viên kiểm tra lại. Chưa phải cam kết vay.')
   }
 
   function renderRow(row: DocRow) {
@@ -512,7 +512,7 @@ export function UploadPage({ profile }: { profile: PortalProfile }) {
       <div className="space-y-3">
         <div className="space-y-1">
           <h2 className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
-            {required.length === 0 ? 'Bạn đã gửi đủ giấy tờ cần thiết.' : allSent ? 'Bạn đã gửi đủ giấy tờ. Cảm ơn bạn!' : 'Gửi vài giấy tờ để RM làm nhanh hơn.'}
+            {required.length === 0 ? 'Bạn đã gửi đủ giấy tờ cần thiết.' : allSent ? 'Bạn đã gửi đủ giấy tờ. Cảm ơn bạn!' : 'Gửi vài giấy tờ để chuyên viên làm nhanh hơn.'}
           </h2>
           <p className="text-base leading-relaxed text-fg-muted">Chọn từng giấy tờ bên dưới. Ảnh chụp bằng điện thoại cũng được.</p>
         </div>

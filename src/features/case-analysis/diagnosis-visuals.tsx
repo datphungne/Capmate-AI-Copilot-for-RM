@@ -27,7 +27,7 @@ function Bar({ label, value, segments, fact, note }: BarProps) {
           <div key={s.title} title={s.title} className={cn('h-full first:rounded-l-md last:rounded-r-md [&:not(:first-child)]:border-l-2 [&:not(:first-child)]:border-surface-raised', s.className)} style={{ width: `${Math.max(0, Math.min(1, s.share)) * 100}%` }} />
         ))}
       </div>
-      <p className="col-start-2 flex items-center gap-1.5 font-mono text-sm font-semibold tabular-nums sm:col-start-auto sm:justify-end">
+      <p className="col-start-2 flex items-center gap-1.5 font-figure text-sm font-semibold tabular-nums sm:col-start-auto sm:justify-end">
         {value}
         {fact ? <FactChip fact={fact} /> : null}
       </p>

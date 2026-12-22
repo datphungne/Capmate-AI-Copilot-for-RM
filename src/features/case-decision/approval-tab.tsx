@@ -30,6 +30,7 @@ import { usePermissions } from '@/hooks/usePermissions'
 import { useAuditStore } from '@/store/auditStore'
 import { CASE_STATE_LABELS, LIFECYCLE_ORDER, RISK_FLAGS, useCaseStore, type CaseState } from '@/store/caseStore'
 import { isConsentRevoked, SCOPE_LABELS, CONSENT_SCOPES, useConsentStore } from '@/store/consentStore'
+import { AUDIT_ACTION_LABELS } from '@/features/dashboard/labels'
 import { renderWithChips, SectionTitle } from './decision-shared'
 
 const BLOCKED_RE = new RegExp(
@@ -119,7 +120,7 @@ export function ApprovalTab() {
     commit(text)
     const res = useCaseStore.getState().release(caseId)
     setReleaseOpen(false)
-    if (res.ok) toast.success('Đã gửi tới khách hàng', 'Khuyến nghị được phát hành kèm thông báo tư vấn bắt buộc và ghi vào nhật ký WORM.')
+    if (res.ok) toast.success('Đã gửi tới khách hàng', 'Khuyến nghị được phát hành kèm thông báo tư vấn bắt buộc và ghi vào nhật ký.')
     else toast.error('Không thể phát hành', res.reasons[0])
   }
 
@@ -127,7 +128,7 @@ export function ApprovalTab() {
     useCaseStore.getState().returnCase(caseId, returnReason.trim())
     setReturnOpen(false)
     setReturnReason('')
-    toast.success('Đã trả lại để làm rõ', 'Lý do được ghi vào nhật ký WORM.')
+    toast.success('Đã trả lại để làm rõ', 'Lý do được ghi vào nhật ký.')
   }
 
   return (
@@ -136,14 +137,14 @@ export function ApprovalTab() {
         <div role="alert" className="flex items-start gap-3 rounded-lg border border-danger bg-danger-soft p-4 text-danger">
           <AlertOctagon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           <div className="text-sm">
-            <strong>Đã dừng: khách hàng thu hồi đồng ý.</strong> Công cụ ngừng chạy và bản nháp chưa phát hành đã bị vô hiệu. Không thể phát hành cho tới khi đồng ý được cấp lại.
+            <strong>Đã dừng: khách hàng khách ngừng chia sẻ.</strong> Công cụ ngừng chạy và bản nháp chưa gửi đã bị vô hiệu. Không thể phát hành cho tới khi đồng ý được cấp lại.
           </div>
         </div>
       ) : null}
 
       <section aria-labelledby="life-h" className="space-y-3">
-        <SectionTitle hint="Vòng đời hồ sơ">
-          <span id="life-h">Cổng duyệt RM</span>
+        <SectionTitle hint="Tiến độ hồ sơ">
+          <span id="life-h">Duyệt và gửi khách</span>
         </SectionTitle>
         <Card variant="flat">
           <CardContent className="space-y-3 pt-5">
@@ -152,7 +153,7 @@ export function ApprovalTab() {
                 const done = i < curIdx || (curIdx === -1 && i <= reachedIdx)
                 const current = s === record.state
                 return (
-                  <li key={s} aria-current={current ? 'step' : undefined} className="flex items-center gap-2">
+                  <li key={s} aria-current={current ? 'step' : undefined} className="flex items-center gap-2 whitespace-nowrap">
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
                         current ? 'bg-accent text-accent-fg' : done ? 'bg-success-soft text-success' : 'bg-surface-sunken text-fg-muted'
@@ -170,10 +171,10 @@ export function ApprovalTab() {
               <Badge variant={record.state === 'REVOKED' ? 'danger' : 'warning'}>Ngoài luồng chính: {CASE_STATE_LABELS[record.state]}</Badge>
             ) : null}
             <p className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
-              <ShieldCheck className="size-4" aria-hidden="true" /> Đồng ý (phiên bản {consent?.version ?? 0}):
+              <ShieldCheck className="size-4" aria-hidden="true" /> Khách cho phép dùng dữ liệu (lần {consent?.version ?? 0}):
               {CONSENT_SCOPES.map((s) => (
                 <Badge key={s} variant={consent?.scopes[s] === 'ACTIVE' ? 'success' : 'danger'}>
-                  {SCOPE_LABELS[s]}: {consent?.scopes[s] ?? 'NONE'}
+                  {SCOPE_LABELS[s]}: {consent?.scopes[s] === 'ACTIVE' ? 'đã đồng ý' : 'chưa đồng ý'}
                 </Badge>
               ))}
             </p>
@@ -183,18 +184,18 @@ export function ApprovalTab() {
 
       {locked ? (
         <p className="rounded-md border border-danger bg-danger-soft px-3 py-2 text-sm text-danger">
-          Lúc này vay thêm chưa giúp được khách, nên bản gửi chỉ gồm tư vấn cải thiện lãi và dòng tiền, không kèm sản phẩm vay (quy tắc P08 khi chi phí vượt biên lãi gộp).
+          Lúc này vay thêm chưa giúp được khách, nên bản gửi chỉ gồm tư vấn cải thiện lãi và dòng tiền, không kèm sản phẩm vay, vì chi phí đang vượt lãi gộp.
         </p>
       ) : null}
 
       <section aria-labelledby="draft-h" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card variant="raised">
           <CardHeader>
-            <CardTitle id="draft-h">Bản nháp gửi khách hàng</CardTitle>
-            <CardDescription>Sửa trực tiếp. Mọi chỉnh sửa của RM được ghi lại và engine xác thực lại số liệu.</CardDescription>
+            <CardTitle id="draft-h">Bản tư vấn gửi khách</CardTitle>
+            <CardDescription>Sửa trực tiếp được. Mọi chỉnh sửa đều được lưu lại và số liệu được kiểm tra lại.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Label htmlFor="draft-text">Nội dung bản nháp</Label>
+            <Label htmlFor="draft-text">Nội dung</Label>
             <Textarea
               id="draft-text"
               value={text}
@@ -204,14 +205,14 @@ export function ApprovalTab() {
                 if (timer.current) clearTimeout(timer.current)
                 commit(text)
               }}
-              className="min-h-56 font-mono text-xs"
+              className="min-h-72 text-sm leading-relaxed"
               aria-invalid={blocked.length > 0}
               aria-describedby="draft-blocked"
             />
             <div className="flex flex-wrap items-center gap-2" id="draft-blocked">
               {blocked.length > 0 ? (
                 <>
-                  <Badge variant="danger">Cụm từ bị chặn: {blocked.join(', ')}</Badge>
+                  <Badge variant="danger">Từ ngữ không được phép: {blocked.join(', ')}</Badge>
                   <WhyDisabled reason={editReason}>
                   <Button
                     size="sm"
@@ -230,7 +231,7 @@ export function ApprovalTab() {
                 </>
               ) : (
                 <Badge variant="success">
-                  <CheckCircle2 className="size-3" aria-hidden="true" /> Không có cụm từ bị chặn
+                  <CheckCircle2 className="size-3" aria-hidden="true" /> Từ ngữ hợp lệ
                 </Badge>
               )}
             </div>
@@ -252,8 +253,8 @@ export function ApprovalTab() {
 
         <Card variant="flat">
           <CardHeader>
-            <CardTitle className="text-base">Xem trước kèm fact_id</CardTitle>
-            <CardDescription>Cụm từ bị chặn được đánh dấu đỏ, gạch lượn.</CardDescription>
+            <CardTitle className="text-base">Khách sẽ thấy</CardTitle>
+            <CardDescription>Bấm ƒ để xem nguồn từng con số. Từ ngữ không được phép sẽ tô đỏ.</CardDescription>
           </CardHeader>
           <CardContent className="whitespace-pre-line text-sm leading-relaxed">{renderWithChips(text, analysis, highlight)}</CardContent>
         </Card>
@@ -287,18 +288,18 @@ export function ApprovalTab() {
 
       <section aria-labelledby="gate-h" className="space-y-3">
         <SectionTitle>
-          <span id="gate-h">Điều kiện phát hành</span>
+          <span id="gate-h">Trước khi gửi</span>
         </SectionTitle>
         <Card variant="flat" className={cn('relative', reasons.length === 0 ? 'border-success' : 'border-warning')}>
           {canRelease ? <BorderBeam size={140} duration={10} /> : null}
           <CardContent className="space-y-4 pt-5">
             {reasons.length === 0 && !stateLocked ? (
               <p role="status" className="flex items-center gap-2 text-sm text-success">
-                <CheckCircle2 className="size-4" aria-hidden="true" /> Đã đủ điều kiện phát hành.
+                <CheckCircle2 className="size-4" aria-hidden="true" /> Đã đủ điều kiện để gửi.
               </p>
             ) : stateLocked && record.state === 'RELEASED' ? (
               <p role="status" className="flex items-center gap-2 text-sm text-success">
-                <CheckCircle2 className="size-4" aria-hidden="true" /> Đã phát hành tới khách hàng. Nội dung đã khoá.
+                <CheckCircle2 className="size-4" aria-hidden="true" /> Đã gửi khách. Nội dung không sửa được nữa.
               </p>
             ) : (
               <ul aria-live="polite" className="space-y-1.5 text-sm">
@@ -313,12 +314,12 @@ export function ApprovalTab() {
             <div className="flex flex-wrap gap-2">
               <WhyDisabled reason={releaseReason}>
                 <Button variant="accent" disabled={!canRelease} onClick={() => setReleaseOpen(true)}>
-                  <Send aria-hidden="true" /> {locked ? 'Gửi tư vấn phi tín dụng cho khách hàng' : 'Ký duyệt và gửi khách hàng'}
+                  <Send aria-hidden="true" /> {locked ? 'Gửi tư vấn không cần vay' : 'Ký và gửi khách'}
                 </Button>
               </WhyDisabled>
               <WhyDisabled reason={returnReason403}>
                 <Button variant="outline" disabled={stateLocked || !permissions.canReturnCase || record.state === 'RETURNED'} onClick={() => setReturnOpen(true)}>
-                  <CornerUpLeft aria-hidden="true" /> Trả lại để làm rõ
+                  <CornerUpLeft aria-hidden="true" /> Yêu cầu làm rõ
                 </Button>
               </WhyDisabled>
             </div>
@@ -328,7 +329,7 @@ export function ApprovalTab() {
 
       <section aria-labelledby="worm-h" className="space-y-3">
         <SectionTitle hint="Chỉ ghi thêm, không sửa, không xoá">
-          <span id="worm-h">Nhật ký WORM của hồ sơ</span>
+          <span id="worm-h">Nhật ký của hồ sơ</span>
         </SectionTitle>
         <Card variant="flat">
           <CardContent className="pt-5">
@@ -340,7 +341,7 @@ export function ApprovalTab() {
                   <li key={e.seq} className="relative text-sm">
                     <span aria-hidden="true" className="absolute -left-[1.4rem] top-1.5 size-2 rounded-full bg-accent" />
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="outline">{e.action}</Badge>
+                      <Badge variant="outline">{AUDIT_ACTION_LABELS[e.action]}</Badge>
                       <span className="font-mono text-2xs text-fg-muted">
                         #{e.seq} · {e.ts} · {e.actor}
                       </span>
@@ -360,7 +361,7 @@ export function ApprovalTab() {
           <DialogHeader>
             <DialogTitle>Xác nhận gửi tới khách hàng</DialogTitle>
             <DialogDescription>
-              Nội dung sẽ hiển thị trong Client Portal kèm thông báo tư vấn bắt buộc. Đây không phải quyết định phê duyệt tín dụng.
+              Nội dung sẽ hiển thị ở trang của khách kèm thông báo tư vấn bắt buộc. Đây không phải quyết định phê duyệt tín dụng.
             </DialogDescription>
           </DialogHeader>
           <AdvisoryNotice compact />
@@ -378,7 +379,7 @@ export function ApprovalTab() {
       <Dialog open={returnOpen} onOpenChange={setReturnOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Trả lại để làm rõ</DialogTitle>
+            <DialogTitle>Yêu cầu làm rõ</DialogTitle>
             <DialogDescription>Ghi lý do để hệ thống gửi câu hỏi làm rõ cho khách hàng hoặc đội phân tích.</DialogDescription>
           </DialogHeader>
           <Label htmlFor="return-reason">Lý do (tối thiểu 10 ký tự)</Label>

@@ -30,15 +30,15 @@ function Fact({ label, value, hint, factId, analysis, tone = 'plain' }: { label:
   return (
     <div className="hero-tile min-w-0 p-3.5">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs text-white/70">{label}</p>
+        <p className="text-sm text-white/75">{label}</p>
         {factId ? (
           <FactChip fact={fact} id={factId} className="border-white/15 bg-white/10 text-white/80 hover:text-white">
             ƒ
           </FactChip>
         ) : null}
       </div>
-      <p className={cn('mt-1 break-words font-mono text-lg font-semibold leading-tight tabular-nums sm:text-xl', tone === 'bad' ? 'text-[#fecaca]' : tone === 'good' ? 'text-[#a7f3d0]' : 'text-white')}>{value}</p>
-      {hint ? <p className="mt-1 line-clamp-2 text-2xs text-white/60">{hint}</p> : null}
+      <p className={cn('mt-1 break-words font-figure text-xl font-bold leading-tight tabular-nums sm:text-2xl', tone === 'bad' ? 'text-[#fecaca]' : tone === 'good' ? 'text-[#a7f3d0]' : 'text-white')}>{value}</p>
+      {hint ? <p className="mt-1 line-clamp-2 text-xs text-white/65">{hint}</p> : null}
     </div>
   )
 }
@@ -66,7 +66,7 @@ export function CaseHero({ analysis, state, consentActive, consentRevoked, simul
             <div className="flex flex-wrap items-center gap-1.5">
               {triage.priority ? <StatusBadge kind="priority" value={triage.priority} /> : null}
               {consentActive ? <StatusBadge kind="decision" value={analysis.decision} /> : null}
-              <Chip>{sme.sc === 'v' ? 'Phạm vi VPBank' : 'Phạm vi thị trường'}</Chip>
+              <Chip>{sme.sc === 'v' ? 'Sản phẩm VPBank' : 'So sánh nhiều ngân hàng'}</Chip>
               <Chip>{CASE_STATE_LABELS[state]}</Chip>
               {!consentActive ? <Chip tone="alert">{consentRevoked ? 'Khách đã tắt chia sẻ' : 'Chưa có đồng ý dữ liệu'}</Chip> : null}
               {simulated ? <Chip tone="alert">Đang xem kết quả mô phỏng</Chip> : null}
@@ -86,7 +86,7 @@ export function CaseHero({ analysis, state, consentActive, consentRevoked, simul
           <DeadlineRing days={f.slackDays} onDark size={96} />
           <div className="text-sm">
             <p className="text-white/60">Hạn trả nhà cung cấp</p>
-            <p className="font-mono text-lg font-semibold text-white tabular-nums">{f.criticalDate ? fmtDate(f.criticalDate) : 'Không có hạn cụ thể'}</p>
+            <p className="font-figure text-lg font-semibold text-white tabular-nums">{f.criticalDate ? fmtDate(f.criticalDate) : 'Không có hạn cụ thể'}</p>
             <p className="text-xs text-white/60">{f.firstNegWeek ? `Bắt đầu thiếu tiền tuần ${f.firstNegWeek} (${weekLabel(f.firstNegWeek)})` : 'Đủ tiền trong 26 tuần'}</p>
           </div>
         </div>
@@ -96,14 +96,14 @@ export function CaseHero({ analysis, state, consentActive, consentRevoked, simul
       {consentActive ? (
         <>
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Fact analysis={analysis} label="Cần vốn (N)" value={formatVnd(f.N, { compact: true })} hint={`Thiếu thật ${formatVnd(f.F, { compact: true })} + dự phòng ${formatVnd(f.S, { compact: true })}`} factId={ids.N} tone={f.N > 0 ? 'bad' : 'good'} />
+        <Fact analysis={analysis} label="Số vốn cần" value={formatVnd(f.N, { compact: true })} hint={`Thiếu thật ${formatVnd(f.F, { compact: true })} + mức an toàn ${formatVnd(f.S, { compact: true })}`} factId={ids.N} tone={f.N > 0 ? 'bad' : 'good'} />
         <Fact analysis={analysis} label={f.minB < 0 ? 'Lúc thiếu nhiều nhất' : 'Lúc tiền thấp nhất'} value={formatVnd(Math.abs(f.minB), { compact: true })} hint={`Tuần ${f.minWeek} · ${weekLabel(f.minWeek)}`} factId={ids.minB} tone={f.minB < 0 ? 'bad' : 'plain'} />
         <Fact analysis={analysis} label="Hạn mức chưa dùng" value={formatVnd(sme.limf * 1000, { compact: true })} hint={`Tại ${sme.bank}, lãi ${pct.format(sme.limr)}/năm`} />
         <Fact
           analysis={analysis}
           label="Lãi gộp so với chi phí"
           value={`${spread >= 0 ? 'Dư' : 'Hụt'} ${Math.abs(spread * 100).toFixed(1).replace('.', ',')} điểm`}
-          hint={p08.triggered ? 'Chi phí cao hơn lãi, ưu tiên cải thiện lãi' : `LN gộp ${pct.format(sme.gm)} · chi phí ${pct.format(sme.oxr)}`}
+          hint={p08.triggered ? 'Chi phí cao hơn lãi, ưu tiên cải thiện lãi' : `Lãi gộp ${pct.format(sme.gm)} · chi phí ${pct.format(sme.oxr)}`}
           factId={p08.factId}
           tone={p08.triggered ? 'bad' : spread >= 0 ? 'good' : 'plain'}
         />

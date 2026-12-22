@@ -31,14 +31,10 @@ import { RULE_IDS, RULE_TITLES } from '@/engine/rules'
 import { REGIMES } from '@/engine/scoring'
 import type { ProductEvaluation, RuleResult } from '@/engine/types'
 import { useCase } from '@/features/case/case-context'
+import { viDecimal } from '@/engine/text'
 import { formatPct, formatVnd } from '@/lib/format'
-import { Chip, derivedFact, Figure, planFact, RuleStateLabel, SectionTitle, Stage1Badge } from './decision-shared'
-
-const KEYS = ['C', 'T', 'R', 'E'] as const
-
-function pct1(r: number): string {
-  return formatPct(r, 1)
-}
+import { Chip, CRITERIA, CRITERION_KEYS, Figure, planFact, REGIME_REASON, RULE_META, RULE_SHORT, RuleStateLabel, SectionTitle } from './decision-shared'
+import { BestPlanCard, PlanRankingTable } from './plan-ranking'
 
 export function EvaluateTab() {
   const { analysis, sme, portfolio, caseId } = useCase()
@@ -54,141 +50,33 @@ export function EvaluateTab() {
   const hidden = analysis.products.length - inScopeProducts.length
   const marketCount = portfolio.prods.filter((p) => p.scope === 'thi_truong').length
   const vpbankCount = portfolio.prods.filter((p) => p.isVpbank).length
-  const byId = new Map(analysis.products.map((p) => [p.productId, p]))
 
   return (
     <div className="space-y-8 pt-6">
-      <section aria-labelledby="scope-h" className="space-y-3">
-        <SectionTitle hint="Market và VPBank không trộn sản phẩm">
-          <span id="scope-h">Phạm vi tư vấn</span>
-        </SectionTitle>
-        <Card variant="flat">
-          <CardContent className="flex flex-wrap items-center gap-3 pt-5 text-sm">
-            <Filter className="size-4 text-fg-muted" aria-hidden="true" />
-            <Badge variant={sme.sc === 'm' ? 'secondary' : 'outline'}>Market: {marketCount} sản phẩm</Badge>
-            <Badge variant={sme.sc === 'v' ? 'secondary' : 'outline'}>VPBank-only: {vpbankCount} sản phẩm</Badge>
-            <span className="text-fg-muted">
-              Hồ sơ này ở chế độ <strong className="text-fg">{sme.sc === 'v' ? 'VPBank-only' : 'Market'}</strong>: hiển thị{' '}
-              <strong className="text-fg">{inScopeProducts.length}</strong> sản phẩm, ẩn <strong className="text-fg">{hidden}</strong> sản phẩm ngoài phạm vi.
-            </span>
-          </CardContent>
-        </Card>
-      </section>
-
-      <RegimeCard analysis={analysis} />
-
       {locked ? (
         <LockedPanel analysis={analysis} />
       ) : (
         <>
           <section aria-labelledby="rank-h" className="space-y-3">
-            <SectionTitle hint="8 tiêu chí Stage 1 + điểm Stage 2 (C/T/R/E)">
+            <SectionTitle hint="Loại sản phẩm không đủ điều kiện trước, rồi mới chấm điểm">
               <span id="rank-h">Bảng xếp hạng phương án</span>
             </SectionTitle>
             {rows.length === 0 ? (
               <EmptyState
-                title="Chưa có phương án nào vượt Phụ lục A"
+                title="Chưa có phương án nào đủ điều kiện"
                 description={analysis.decisionReason}
-                actionLabel="Mở What-If để thử giả định"
+                actionLabel="Thử tình huống khác"
                 onAction={() => setParams((p) => { p.set('tab', 'what-if'); return p }, { replace: true })}
               />
             ) : (
-              <Card variant="raised">
-                <Table>
-                  <caption className="sr-only">Xếp hạng phương án theo điểm Stage 2</caption>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Hạng</TableHead>
-                      <TableHead>Phương án</TableHead>
-                      <TableHead className="text-right">Số rút q</TableHead>
-                      <TableHead className="text-right">% N</TableHead>
-                      <TableHead className="text-right">Lãi + phí</TableHead>
-                      <TableHead className="text-right">Giải ngân</TableHead>
-                      <TableHead className="text-right">Chi phí chỉ báo</TableHead>
-                      <TableHead>Stage 1</TableHead>
-                      <TableHead className="text-right">Điểm</TableHead>
-                      <TableHead className="text-right">C / T / R / E</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {rows.map((r) => {
-                      const ev = byId.get(r.productId)
-                      const supp = r.role === 'SUPPLEMENTARY'
-                      return (
-                        <TableRow key={r.productId} className={supp ? 'bg-surface-sunken/50' : undefined}>
-                          <TableCell>
-                            {supp ? <Badge variant="neutral">Supp.</Badge> : <Badge variant={r.rank === 1 ? 'accent' : 'outline'}>#{r.rank}</Badge>}
-                          </TableCell>
-                          <TableCell>
-                            <div className="font-semibold">{r.productId}</div>
-                            <div className="text-xs text-fg-muted">
-                              {ev?.lender}
-                              {ev?.isVpbank ? ' · VPBank' : ''}
-                              {supp ? ' · Hạn mức/giải ngân bổ sung (P-EXIST, giới hạn)' : ''}
-                            </div>
-                            {r.late ? (
-                              <Badge variant="danger" className="mt-1">
-                                <Timer className="size-3" aria-hidden="true" /> Muộn hơn hạn thanh toán (P06)
-                              </Badge>
-                            ) : null}
-                          </TableCell>
-                          <TableCell numeric>
-                            <Figure fact={planFact(analysis, r.productId, 'Q')}>{formatVnd(r.q)}</Figure>
-                          </TableCell>
-                          <TableCell numeric>
-                            <Figure fact={planFact(analysis, r.productId, 'COVER')}>{pct1(r.coverPct)}</Figure>
-                          </TableCell>
-                          <TableCell numeric>
-                            <Figure fact={planFact(analysis, r.productId, 'RATE')}>{pct1(r.ratePct)}</Figure>
-                            <span className="ml-1 text-xs text-fg-muted">+ phí {formatPct(r.feePct, 2)}</span>
-                          </TableCell>
-                          <TableCell numeric>
-                            <Figure
-                              fact={derivedFact(caseId, `${r.productId}-DISB`, r.disbursementDays, 'days', `${r.productId}: số ngày giải ngân`, 'Tham số danh mục sản phẩm')}
-                            >
-                              {r.disbursementDays} ngày
-                            </Figure>
-                          </TableCell>
-                          <TableCell numeric>
-                            <Figure fact={planFact(analysis, r.productId, 'COST')}>{formatVnd(r.cost)}</Figure>
-                            <div className="text-xs text-fg-muted">{formatPct(r.costPctOfQ, 2)} của q</div>
-                          </TableCell>
-                          <TableCell>
-                            <Stage1Badge state={r.stage1} />
-                          </TableCell>
-                          <TableCell numeric>
-                            <Figure fact={planFact(analysis, r.productId, 'SCORE')}>{r.score.toFixed(2)}</Figure>
-                          </TableCell>
-                          <TableCell numeric>
-                            {ev?.score ? (
-                              <span className="inline-flex flex-wrap justify-end gap-x-2 text-xs">
-                                {KEYS.map((k) => {
-                                  const v = ev.score?.[k] ?? 0
-                                  return (
-                                    <span key={k} className="inline-flex items-center gap-0.5">
-                                      <span className="text-fg-muted">{k}</span>
-                                      <span className="font-figure">{v.toFixed(2)}</span>
-                                      <Chip
-                                        fact={derivedFact(caseId, `${r.productId}-${k}`, v, 'score', `${r.productId}: thành phần ${k}`, 'Thành phần Stage 2 trong [0,1]')}
-                                      />
-                                    </span>
-                                  )
-                                })}
-                              </span>
-                            ) : (
-                              '—'
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      )
-                    })}
-                  </TableBody>
-                </Table>
-              </Card>
+              <div className="space-y-4">
+                <BestPlanCard analysis={analysis} rows={rows} />
+                <PlanRankingTable analysis={analysis} rows={rows} />
+              </div>
             )}
             {rows.some((r) => r.role === 'SUPPLEMENTARY') ? (
               <p className="text-xs text-fg-muted">
-                Dòng Supp. (P-EXIST và các nguồn bổ sung) là khoản rút bổ sung giới hạn theo hạn mức hiện hữu, không tham gia xếp hạng chính.
+                Dòng “Bổ sung” là nguồn dùng thêm cho đủ tiền, không tham gia xếp hạng chính.
               </p>
             ) : null}
             {analysis.ranking.some((r) => r.stage1Notes.length > 0) ? (
@@ -207,20 +95,20 @@ export function EvaluateTab() {
           <VpbankAltCard analysis={analysis} />
 
           <section aria-labelledby="cf-h" className="space-y-3">
-            <SectionTitle hint="Dời ngày thanh toán quan trọng sớm 10 ngày (regime Urgent)">
-              <span id="cf-h">So sánh kịch bản Urgent</span>
+            <SectionTitle hint="Thử xem thứ hạng có thay đổi không">
+              <span id="cf-h">Nếu hạn trả đến sớm hơn 10 ngày?</span>
             </SectionTitle>
             <Card variant="flat">
               <CardContent className="space-y-4 pt-5">
                 <div className="flex items-center gap-3">
-                  <Switch id="cf-toggle" checked={counterfactual} onCheckedChange={setCounterfactual} aria-label="So sánh với kịch bản Urgent 10 ngày" />
+                  <Switch id="cf-toggle" checked={counterfactual} onCheckedChange={setCounterfactual} aria-label="Thử với hạn trả sớm hơn 10 ngày" />
                   <label htmlFor="cf-toggle" className="text-sm font-medium">
-                    So sánh với kịch bản Urgent 10 ngày
+                    Thử với hạn trả sớm hơn 10 ngày
                   </label>
                 </div>
-                {urgent ? <CounterfactualTable base={analysis} urgent={urgent} /> : <p className="text-sm text-fg-muted">Bật công tắc để xem thứ hạng thay đổi khi hạn thanh toán gần hơn 10 ngày.</p>}
+                {urgent ? <CounterfactualTable base={analysis} urgent={urgent} /> : <p className="text-sm text-fg-muted">Bật để so sánh thứ hạng hiện tại với khi hạn trả đến sớm hơn 10 ngày.</p>}
                 {urgent && caseId === 'SME0001' ? (
-                  <p className="text-xs text-fg-muted">Thứ tự tham chiếu: {SME0001_URGENT_ORDER.join(' → ')}.</p>
+                  <p className="text-xs text-fg-muted">Thứ tự khi gấp: {SME0001_URGENT_ORDER.join(' → ')}.</p>
                 ) : null}
               </CardContent>
             </Card>
@@ -228,19 +116,38 @@ export function EvaluateTab() {
         </>
       )}
 
+      {locked ? null : <RegimeCard analysis={analysis} />}
+
+      <section aria-labelledby="scope-h" className="space-y-3">
+        <SectionTitle hint="Mỗi hồ sơ chỉ dùng một phạm vi, không trộn">
+          <span id="scope-h">So sánh trong phạm vi nào?</span>
+        </SectionTitle>
+        <Card variant="flat">
+          <CardContent className="flex flex-wrap items-center gap-3 pt-5 text-sm">
+            <Filter className="size-4 text-fg-muted" aria-hidden="true" />
+            <Badge variant={sme.sc === 'm' ? 'secondary' : 'outline'}>Nhiều ngân hàng: {marketCount} sản phẩm</Badge>
+            <Badge variant={sme.sc === 'v' ? 'secondary' : 'outline'}>Chỉ VPBank: {vpbankCount} sản phẩm</Badge>
+            <span className="text-fg-muted">
+              Hồ sơ này so sánh <strong className="text-fg">{sme.sc === 'v' ? 'chỉ sản phẩm VPBank' : 'sản phẩm của nhiều ngân hàng'}</strong>: xét{' '}
+              <strong className="text-fg">{inScopeProducts.length}</strong> sản phẩm, bỏ qua <strong className="text-fg">{hidden}</strong> sản phẩm ngoài phạm vi.
+            </span>
+          </CardContent>
+        </Card>
+      </section>
+
       <section aria-labelledby="mx-h" className="space-y-3">
-        <SectionTitle hint="Chọn ô FAIL hoặc UNKNOWN để xem lý do và cách khắc phục">
-          <span id="mx-h">Ma trận Phụ lục A (A01-A10)</span>
+        <SectionTitle hint="Bấm vào ô “Không đạt” hoặc “Chưa rõ” để xem lý do và cách khắc phục">
+          <span id="mx-h">Vì sao sản phẩm được chọn hoặc bị loại</span>
         </SectionTitle>
         <Card variant="raised">
           <Table>
-            <caption className="sr-only">Kết quả quy tắc Phụ lục A theo sản phẩm</caption>
+            <caption className="sr-only">Kết quả kiểm tra điều kiện theo sản phẩm</caption>
             <TableHeader>
               <TableRow>
                 <TableHead>Sản phẩm</TableHead>
                 {RULE_IDS.map((id) => (
-                  <TableHead key={id} title={RULE_TITLES[id]} className="text-center">
-                    {id}
+                  <TableHead key={id} title={`${id}: ${RULE_TITLES[id]}`} className="text-center">
+                    {RULE_SHORT[id]}
                   </TableHead>
                 ))}
               </TableRow>
@@ -259,7 +166,7 @@ export function EvaluateTab() {
                           <button
                             type="button"
                             onClick={() => setSelected({ product: p, rule })}
-                            aria-label={`${p.productId} ${id} ${rule.state}: xem lý do`}
+                            aria-label={`${p.productId} ${RULE_SHORT[id]}, ${RULE_META[rule.state].text}: xem lý do`}
                             className="rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
                           >
                             <RuleStateLabel state={rule.state} />
@@ -275,7 +182,7 @@ export function EvaluateTab() {
             </TableBody>
           </Table>
         </Card>
-        <p className="text-xs text-fg-muted">{hidden} sản phẩm ngoài phạm vi không hiển thị trong ma trận.</p>
+        <p className="text-xs text-fg-muted">{hidden} sản phẩm ngoài phạm vi không hiển thị trong bảng.</p>
       </section>
 
       <Dialog open={selected !== null} onOpenChange={(o) => { if (!o) setSelected(null) }}>
@@ -319,27 +226,27 @@ function RegimeCard({ analysis }: { analysis: CaseAnalysis }) {
   const f = analysis.forecast
   return (
     <section aria-labelledby="reg-h" className="space-y-3">
-      <SectionTitle hint="Trọng số thích ứng theo tình huống">
-        <span id="reg-h">Chế độ trọng số đang áp dụng</span>
+      <SectionTitle hint="Cách chấm điểm tự đổi theo tình huống của khách">
+        <span id="reg-h">Điểm được chấm thế nào?</span>
       </SectionTitle>
       <Card variant="raised">
         <CardHeader>
           <CardTitle className="flex flex-wrap items-center gap-2">
-            {analysis.regime.labelVi} <span className="text-fg-muted">({analysis.regime.label})</span>
+            {analysis.regime.labelVi}
             <Chip fact={analysis.facts.get(`F-${analysis.caseId}-REGIME`)} />
-            {analysis.simulated ? <Badge variant="info">Mô phỏng What-If</Badge> : null}
+            {analysis.simulated ? <Badge variant="info">Đang thử tình huống</Badge> : null}
           </CardTitle>
           <CardDescription>
-            Lý do kích hoạt: {analysis.regime.trigger}. Slack hiện tại:{' '}
-            {f.slackDays === null ? 'không có hạn thanh toán quan trọng' : <Figure fact={analysis.facts.get(f.factIds.slack)}>{f.slackDays} ngày</Figure>}; thiếu{' '}
+            {REGIME_REASON[analysis.regime.id]} Còn lại:{' '}
+            {f.slackDays === null ? 'không có khoản lớn đến hạn' : <Figure fact={analysis.facts.get(f.factIds.slack)}>{f.slackDays} ngày</Figure>}; thiếu{' '}
             {analysis.docs.missing.length} giấy tờ.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {KEYS.map((k) => (
+            {CRITERION_KEYS.map((k) => (
               <div key={k} className="rounded-lg bg-surface-sunken p-3">
-                <dt className="text-xs text-fg-muted">w_{k}</dt>
+                <dt className="text-sm text-fg-muted">{CRITERIA[k].label}</dt>
                 <dd className="font-figure text-xl">
                   <Figure fact={analysis.facts.get(`F-${analysis.caseId}-W-${k}`)}>{formatPct(analysis.weights[k], 0)}</Figure>
                 </dd>
@@ -353,7 +260,7 @@ function RegimeCard({ analysis }: { analysis: CaseAnalysis }) {
               return (
                 <li key={id} className={`rounded-md border p-2 ${active ? 'border-accent bg-accent-soft text-accent-soft-fg' : 'border-border-subtle text-fg-muted'}`}>
                   <strong>{r.labelVi}</strong>
-                  {active ? ' (đang dùng)' : ''}: C {formatPct(r.weights.C, 0)} · T {formatPct(r.weights.T, 0)} · R {formatPct(r.weights.R, 0)} · E {formatPct(r.weights.E, 0)}
+                  {active ? ' (đang dùng)' : ''}: {CRITERION_KEYS.map((k) => `${CRITERIA[k].short} ${formatPct(r.weights[k], 0)}`).join(' · ')}
                 </li>
               )
             })}
@@ -372,18 +279,18 @@ function VpbankAltCard({ analysis }: { analysis: CaseAnalysis }) {
   return (
     <section aria-labelledby="alt-h" className="space-y-3">
       <SectionTitle>
-        <span id="alt-h">Phương án thay thế VPBank</span>
+        <span id="alt-h">Lựa chọn tại VPBank</span>
       </SectionTitle>
       <Card variant="raised">
         <CardContent className="space-y-2 pt-5 text-sm">
           {plan ? (
             <>
               <p>
-                <strong>{plan.productId}</strong> (hạng #{plan.rank}) so với <strong>{top?.productId}</strong> (hạng #1): chênh điểm{' '}
-                <Figure fact={planFact(analysis, plan.productId, 'SCORE')}>{alt.scoreDelta === null ? '—' : alt.scoreDelta.toFixed(2)}</Figure> điểm
+                <strong>{plan.productId}</strong> đứng hạng {plan.rank}, so với <strong>{top?.productId}</strong> ở hạng 1: thấp hơn{' '}
+                <Figure fact={planFact(analysis, plan.productId, 'SCORE')}>{alt.scoreDelta === null ? '—' : viDecimal(Math.abs(alt.scoreDelta), 2)}</Figure> điểm
                 {plan.sizing ? (
                   <>
-                    , rút <Figure fact={planFact(analysis, plan.productId, 'Q')}>{formatVnd(plan.sizing.q)}</Figure>, chi phí{' '}
+                    . Vay được <Figure fact={planFact(analysis, plan.productId, 'Q')}>{formatVnd(plan.sizing.q)}</Figure>, chi phí{' '}
                     <Figure fact={planFact(analysis, plan.productId, 'COST')}>{formatVnd(plan.sizing.cost)}</Figure>
                   </>
                 ) : null}
@@ -391,16 +298,16 @@ function VpbankAltCard({ analysis }: { analysis: CaseAnalysis }) {
               </p>
               {plan.stage1Notes.length > 0 ? (
                 <p className="text-fg-muted">
-                  <strong className="text-fg">Lộ trình mở khoá:</strong> {plan.stage1Notes.join('; ')}. Bổ sung bằng chứng tương ứng trong tab What-If để nâng trạng thái Stage 1.
+                  <strong className="text-fg">Để đủ điều kiện:</strong> {plan.stage1Notes.join('; ')}. Có thể thử trước ở tab Thử tình huống.
                 </p>
               ) : (
-                <p className="text-fg-muted">Phương án VPBank đã Complete, không cần mở khoá thêm.</p>
+                <p className="text-fg-muted">Phương án VPBank đã đủ điều kiện, không cần bổ sung gì thêm.</p>
               )}
             </>
           ) : (
             <p>
               Chưa có phương án VPBank khả dụng. {alt.blockedBy ? <>Bị chặn bởi {alt.blockedBy}. </> : null}
-              Mở khoá bằng cách xử lý điều kiện bị chặn trong ma trận Phụ lục A bên dưới.
+              Xem điều kiện chưa đạt ở bảng bên dưới.
             </p>
           )}
         </CardContent>
@@ -420,10 +327,10 @@ function CounterfactualTable({ base, urgent }: { base: CaseAnalysis; urgent: Cas
         <ArrowRightLeft className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         {flipped ? (
           <span>
-            Thứ hạng đảo: <strong>{bt.productId}</strong> (#1 hiện tại) xuống, <strong>{ut.productId}</strong> lên #1 trong kịch bản Urgent (regime {urgent.regime.labelVi}).
+            Thứ hạng đảo: <strong>{bt.productId}</strong> đang đứng đầu, nhưng khi gấp thì <strong>{ut.productId}</strong> lên hạng 1.
           </span>
         ) : (
-          <span>Không đổi vị trí #1 trong kịch bản Urgent (regime {urgent.regime.labelVi}).</span>
+          <span>Hạng 1 không đổi khi hạn trả gấp hơn.</span>
         )}
       </p>
       <Table>
@@ -432,8 +339,8 @@ function CounterfactualTable({ base, urgent }: { base: CaseAnalysis; urgent: Cas
             <TableHead>Phương án</TableHead>
             <TableHead className="text-right">Hạng hiện tại</TableHead>
             <TableHead className="text-right">Điểm hiện tại</TableHead>
-            <TableHead className="text-right">Hạng Urgent</TableHead>
-            <TableHead className="text-right">Điểm Urgent</TableHead>
+            <TableHead className="text-right">Hạng khi gấp</TableHead>
+            <TableHead className="text-right">Điểm khi gấp</TableHead>
             <TableHead>Ghi chú</TableHead>
           </TableRow>
         </TableHeader>

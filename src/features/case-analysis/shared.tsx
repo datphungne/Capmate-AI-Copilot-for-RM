@@ -69,7 +69,7 @@ export function SectionTitle({ id, children, aside }: { id: string; children: Re
 
 export const DECISION_LABEL: Readonly<Record<Decision, string>> = {
   NO_ACTION: 'Dòng tiền ổn, chăm sóc thêm',
-  BUFFER_ONLY: 'Chỉ cần bổ sung đệm',
+  BUFFER_ONLY: 'Chỉ cần thêm dự phòng',
   BORROW: 'Có phương án vay phù hợp',
   NON_CREDIT: 'Tư vấn không cần vay',
   COMBINED: 'Phương án kết hợp',
@@ -87,11 +87,11 @@ export function ConsentHalted({ caseId }: { caseId: string }) {
       <span className="flex size-12 items-center justify-center rounded-full bg-info-soft text-info">
         {revoked ? <ShieldOff aria-hidden className="size-6" /> : <Handshake aria-hidden className="size-6" />}
       </span>
-      <h2 className="text-xl font-semibold">{revoked ? 'Khách đã tạm tắt chia sẻ dữ liệu' : 'Mời khách chia sẻ dữ liệu để Mate cùng tư vấn'}</h2>
+      <h2 className="text-xl font-semibold">{revoked ? 'Khách đã tạm tắt chia sẻ dữ liệu' : 'Mời khách chia sẻ dữ liệu để CapMate cùng tư vấn'}</h2>
       <p className="max-w-2xl text-sm text-fg-muted">
         {revoked
-          ? 'Mate tôn trọng lựa chọn của khách nên tạm dừng phân tích và huỷ bản nháp chưa gửi. Khi khách bật lại đủ sao kê, hoá đơn điện tử và CIC, Mate sẽ phân tích lại từ dữ liệu mới.'
-          : 'Khách chưa đồng ý chia sẻ sao kê, hoá đơn điện tử và CIC, nên Mate chưa xem số liệu nào. Gửi lời mời qua cổng khách hàng; khách bật đủ 3 mục là bạn có ngay bức tranh dòng tiền để tư vấn.'}
+          ? 'CapMate tôn trọng lựa chọn của khách nên tạm dừng phân tích và huỷ bản nháp chưa gửi. Khi khách bật lại đủ sao kê, hoá đơn điện tử và CIC, CapMate sẽ phân tích lại từ dữ liệu mới.'
+          : 'Khách chưa đồng ý chia sẻ sao kê, hoá đơn điện tử và CIC, nên CapMate chưa xem số liệu nào. Gửi lời mời qua cổng khách hàng; khách bật đủ 3 mục là bạn có ngay bức tranh dòng tiền để tư vấn.'}
       </p>
     </Card>
   )

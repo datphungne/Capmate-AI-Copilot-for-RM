@@ -20,7 +20,7 @@ import { ConsentHalted, DECISION_LABEL, Money, SectionTitle, SignedVnd, useAnaly
 const fmtNum = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 })
 const WEIGHT_KEYS = ['C', 'T', 'R', 'E'] as const
 type WeightKey = (typeof WEIGHT_KEYS)[number]
-const WEIGHT_LABEL: Record<WeightKey, string> = { C: 'C · Chi phí', T: 'T · Thời gian', R: 'R · Khả năng trả nợ', E: 'E · Bằng chứng' }
+const WEIGHT_LABEL: Record<WeightKey, string> = { C: 'Chi phí', T: 'Tốc độ tiền về', R: 'Khả năng trả nợ', E: 'Độ chắc của giấy tờ' }
 const FLOOR = 10
 
 /** Integer-percent weights. Moving one key redistributes the rest proportionally above the 10% floor; sum stays 100. */
@@ -141,31 +141,31 @@ function CompareTable({ base, sim, simulated }: { base: CaseAnalysis; sim: CaseA
         <TableHeader>
           <TableRow>
             <TableHead>Chỉ số</TableHead>
-            <TableHead className="text-right">Baseline (đã khoá)</TableHead>
-            <TableHead className="text-right">Simulated</TableHead>
+            <TableHead className="text-right">Số liệu gốc</TableHead>
+            <TableHead className="text-right">Mô phỏng</TableHead>
             <TableHead className="text-right">Chênh lệch</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {numRow('Nhu cầu vốn N', bf.factIds.N, sf.factIds.N, bf.N, sf.N)}
+          {numRow('Số vốn cần', bf.factIds.N, sf.factIds.N, bf.N, sf.N)}
           {numRow(`Lúc tiền thấp nhất (tuần ${bf.minWeek} → ${sf.minWeek})`, bf.factIds.minB, sf.factIds.minB, bf.minB, sf.minB)}
-          {numRow('Đệm S', bf.factIds.S, sf.factIds.S, bf.S, sf.S)}
+          {numRow('Mức tiền an toàn', bf.factIds.S, sf.factIds.S, bf.S, sf.S)}
           <TableRow>
-            <TableCell className="font-medium">Số tuần âm</TableCell>
+            <TableCell className="font-medium">Số tuần thiếu tiền</TableCell>
             <TableCell numeric><span className="mr-1.5 font-figure tabular-nums">{bf.negWeeks}</span><FactChip fact={base.facts.get(factId(caseId, 'NEGW'))} /></TableCell>
             <TableCell numeric><span className="mr-1.5 font-figure tabular-nums">{sf.negWeeks}</span><FactChip fact={sim.facts.get(factId(caseId, 'NEGW'))} /></TableCell>
             <TableCell numeric><span className="font-figure tabular-nums">{simulated ? signed(sf.negWeeks - bf.negWeeks) : '0'}</span></TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="font-medium">Quyết định</TableCell>
+            <TableCell className="font-medium">Hướng tư vấn</TableCell>
             <TableCell><span className="mr-1.5">{DECISION_LABEL[base.decision]}</span><FactChip fact={base.facts.get(factId(caseId, 'DECISION'))} /></TableCell>
             <TableCell><span className="mr-1.5">{DECISION_LABEL[sim.decision]}</span><FactChip fact={sim.facts.get(factId(caseId, 'DECISION'))} /></TableCell>
             <TableCell className="text-right">{textChanged(base.decision, sim.decision)}</TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="font-medium">Regime</TableCell>
-            <TableCell><span className="mr-1.5">{base.regime.label}</span><FactChip fact={base.facts.get(factId(caseId, 'REGIME'))} /></TableCell>
-            <TableCell><span className="mr-1.5">{sim.regime.label}</span><FactChip fact={sim.facts.get(factId(caseId, 'REGIME'))} /></TableCell>
+            <TableCell className="font-medium">Cách chấm điểm</TableCell>
+            <TableCell><span className="mr-1.5">{base.regime.labelVi}</span><FactChip fact={base.facts.get(factId(caseId, 'REGIME'))} /></TableCell>
+            <TableCell><span className="mr-1.5">{sim.regime.labelVi}</span><FactChip fact={sim.facts.get(factId(caseId, 'REGIME'))} /></TableCell>
             <TableCell className="text-right">{textChanged(base.regime.id, sim.regime.id)}</TableCell>
           </TableRow>
           {[0, 1, 2].map((i) => {
@@ -174,7 +174,7 @@ function CompareTable({ base, sim, simulated }: { base: CaseAnalysis; sim: CaseA
             const changed = simulated && b?.productId !== s?.productId
             return (
               <TableRow key={i} className={cn(changed && 'bg-warning-soft/50')}>
-                <TableCell className="font-medium">Xếp hạng #{i + 1}</TableCell>
+                <TableCell className="font-medium">Phương án hạng {i + 1}</TableCell>
                 <TableCell>
                   {b ? (
                     <span className="inline-flex flex-wrap items-center gap-1.5">
@@ -194,7 +194,7 @@ function CompareTable({ base, sim, simulated }: { base: CaseAnalysis; sim: CaseA
                   ) : '—'}
                 </TableCell>
                 <TableCell className="text-right">
-                  {changed ? <Badge variant="warning">{i === 0 && flip ? 'Đảo hạng #1' : 'Đổi hạng'}</Badge> : <span className="text-fg-muted">Không đổi</span>}
+                  {changed ? <Badge variant="warning">{i === 0 && flip ? 'Đổi hạng 1' : 'Đổi hạng'}</Badge> : <span className="text-fg-muted">Không đổi</span>}
                 </TableCell>
               </TableRow>
             )
@@ -218,8 +218,8 @@ function OverlayTip({ active, payload }: TipProps) {
   return (
     <div className="space-y-0.5 rounded-md border border-border bg-surface-raised px-3 py-2 text-xs shadow-lg">
       <p className="font-semibold">{p.k === 0 ? 'Hôm nay' : `Tuần ${p.k} · ${weekLabel(p.k)}`}</p>
-      <p className="font-figure tabular-nums text-fg-muted">Baseline {vndFull(p.base)}</p>
-      <p className="font-figure tabular-nums">Simulated {vndFull(p.sim)}</p>
+      <p className="font-figure tabular-nums text-fg-muted">Gốc {vndFull(p.base)}</p>
+      <p className="font-figure tabular-nums">Mô phỏng {vndFull(p.sim)}</p>
     </div>
   )
 }
@@ -237,16 +237,16 @@ function OverlayChart({ base, sim }: { base: CaseAnalysis; sim: CaseAnalysis }) 
             <YAxis width={72} tickFormatter={(v: number) => vndShort(v)} tick={{ fill: 'var(--fg-muted)', fontSize: 11 }} stroke="var(--border-strong)" />
             <Tooltip content={<OverlayTip />} isAnimationActive={false} cursor={{ stroke: 'var(--border-strong)' }} />
             <ReferenceLine y={0} stroke="var(--fg-muted)" strokeWidth={1.5} />
-            <ReferenceLine y={sim.forecast.S} stroke="var(--info)" strokeDasharray="6 4" ifOverflow="extendDomain" label={{ value: `Đệm S ${vndShort(sim.forecast.S)}`, position: 'insideTopRight', fill: 'var(--info)', fontSize: 11 }} />
+            <ReferenceLine y={sim.forecast.S} stroke="var(--info)" strokeDasharray="6 4" ifOverflow="extendDomain" label={{ value: `Mức an toàn ${vndShort(sim.forecast.S)}`, position: 'insideTopRight', fill: 'var(--info)', fontSize: 11 }} />
             <Line dataKey="base" type="monotone" stroke="var(--fg-muted)" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
             <Line dataKey="sim" type="monotone" stroke="var(--accent)" strokeWidth={2.5} dot={false} isAnimationActive={false} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
       <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-fg-muted" aria-label="Chú giải">
-        <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 border-t-2 border-dashed border-fg-muted align-middle" />Baseline (đã khoá)</li>
-        <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 bg-accent align-middle" />Simulated</li>
-        <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 border-t-2 border-dashed border-info align-middle" />Đệm S</li>
+        <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 border-t-2 border-dashed border-fg-muted align-middle" />Số liệu gốc</li>
+        <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 bg-accent align-middle" />Mô phỏng</li>
+        <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 border-t-2 border-dashed border-info align-middle" />Mức an toàn</li>
       </ul>
     </div>
   )
@@ -256,7 +256,7 @@ function OverlayChart({ base, sim }: { base: CaseAnalysis; sim: CaseAnalysis }) 
 
 const PRESETS: readonly { label: string; week: number }[] = [
   { label: 'Thưởng Tết', week: 10 },
-  { label: 'Thuế TNDN (CIT)', week: 17 },
+  { label: 'Thuế TNDN', week: 17 },
 ]
 
 function CashShockForm({ shocks, onChange }: { shocks: readonly CashDelta[]; onChange: (next: readonly CashDelta[]) => void }) {
@@ -286,7 +286,7 @@ function CashShockForm({ shocks, onChange }: { shocks: readonly CashDelta[]; onC
       <div className="flex flex-wrap gap-2" role="group" aria-label="Khoản mẫu">
         {PRESETS.map((p) => (
           <Button key={p.label} variant="outline" size="sm" onClick={() => { setLabel(p.label); setWeek(String(p.week)); setKind('out') }}>
-            {p.label} · W{p.week}
+            {p.label} · tuần {p.week}
           </Button>
         ))}
       </div>
@@ -323,7 +323,7 @@ function CashShockForm({ shocks, onChange }: { shocks: readonly CashDelta[]; onC
         {error ? <p role="alert" className="text-xs text-danger">{error}</p> : null}
       </div>
       {shocks.length === 0 ? (
-        <p className="text-xs text-fg-muted">Chưa có khoản thu chi bất thường. Thêm khoản để xem số dư thay đổi ngay.</p>
+        <p className="text-xs text-fg-muted">Chưa có khoản nào. Thêm một khoản để xem số dư thay đổi.</p>
       ) : (
         <ul className="space-y-1.5">
           {shocks.map((s, i) => (
@@ -365,14 +365,14 @@ export function WhatIfTab() {
       action: 'WHAT_IF_RUN',
       caseId,
       businessToken: businessToken(caseId),
-      detail: `What-If (mô phỏng, không ghi đè baseline): ${detail}`,
+      detail: `thử tình huống (mô phỏng, không ghi đè số liệu gốc): ${detail}`,
       traceId: newTraceId(),
       consentVersion: null,
     })
   const reset = () => {
     storeReset(caseId)
-    logRun('đặt lại về baseline')
-    toast.success('Đã đặt lại What-If', 'Số liệu quay về baseline đã khoá.')
+    logRun('đặt lại về số liệu gốc')
+    toast.success('Đã về số liệu gốc', 'Các giả định vừa thử đã được bỏ.')
   }
 
   const slack0 = baseline.forecast.slackDays
@@ -388,7 +388,7 @@ export function WhatIfTab() {
   }
   const flipNote =
     simulated && (baseline.ranking[0]?.productId ?? '') !== (analysis.ranking[0]?.productId ?? '')
-      ? `Hạng #1 đổi từ ${baseline.ranking[0]?.productId ?? '—'} sang ${analysis.ranking[0]?.productId ?? '—'}.`
+      ? `Hạng 1 đổi từ ${baseline.ranking[0]?.productId ?? '—'} sang ${analysis.ranking[0]?.productId ?? '—'}.`
       : null
 
   return (
@@ -396,20 +396,20 @@ export function WhatIfTab() {
 
       <Card className="flex flex-wrap items-center justify-between gap-3 p-4" aria-live="polite">
         <div className="flex flex-wrap items-center gap-2">
-          {simulated ? <Badge variant="warning">Simulated</Badge> : <Badge variant="tier-a">Baseline đã khoá</Badge>}
+          {simulated ? <Badge variant="warning">Mô phỏng</Badge> : <Badge variant="tier-a">Số liệu gốc</Badge>}
           <span className="inline-flex items-center gap-1.5 text-sm">
             <Timer aria-hidden className="size-4 text-fg-muted" />
-            Tính lại trong <span className="font-figure font-semibold tabular-nums">{analysis.computeMs.toFixed(2)}</span> ms
-            <Badge variant={analysis.computeMs < 1000 ? 'success' : 'danger'}>{analysis.computeMs < 1000 ? 'dưới mục tiêu 1 giây' : 'vượt 1 giây'}</Badge>
+            Tính lại trong <span className="font-figure font-semibold tabular-nums">{Math.max(1, Math.round(analysis.computeMs))}</span> ms
+            <Badge variant={analysis.computeMs < 1000 ? 'success' : 'danger'}>{analysis.computeMs < 1000 ? 'dưới 1 giây' : 'hơn 1 giây'}</Badge>
           </span>
-          <Badge variant="neutral">0 lần gọi LLM</Badge>
+          <Badge variant="neutral">Tính bằng công thức, không dùng AI</Badge>
           {flipNote ? <Badge variant="warning">{flipNote}</Badge> : null}
         </div>
         <Button variant="outline" onClick={reset} disabled={!simulated}>
-          <RotateCcw aria-hidden /> Đặt lại baseline
+          <RotateCcw aria-hidden /> Về số liệu gốc
         </Button>
       </Card>
-      <p className="text-xs text-fg-muted">Giá trị mô phỏng không bao giờ ghi đè baseline đã khoá. Mọi con số bên dưới là kịch bản, không phải dự báo.</p>
+      <p className="text-xs text-fg-muted">Thử thoải mái, số liệu gốc không thay đổi. Con số bên dưới là giả định, không phải dự báo.</p>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card aria-labelledby="wi-cash" className="space-y-5 p-5">
@@ -435,18 +435,18 @@ export function WhatIfTab() {
             onCommit={() => logRun(`dòng tiền ra ${signed(deltas.outflowPct)}%`)}
           />
           <SliderRow
-            label="Dịch chuyển dòng tiền vào (tuần)"
+            label="Khách trả sớm hoặc muộn"
             value={deltas.inflowShiftWeeks}
             min={-4}
             max={8}
             step={1}
             display={deltas.inflowShiftWeeks === 0 ? '0 tuần' : `${deltas.inflowShiftWeeks > 0 ? 'trễ' : 'sớm'} ${Math.abs(deltas.inflowShiftWeeks)} tuần`}
-            hint="Số dương: khách hàng trả chậm. Số âm: thu sớm."
+            hint="Kéo sang phải: khách trả chậm hơn."
             onChange={(v) => patch({ inflowShiftWeeks: v })}
             onCommit={() => logRun(`dịch dòng tiền vào ${deltas.inflowShiftWeeks} tuần`)}
           />
           <SliderRow
-            label="Thay đổi tiền mặt hiện có"
+            label="Tiền mặt đang có"
             value={deltas.openingCashDelta}
             min={-openingRange}
             max={openingRange}
@@ -458,9 +458,9 @@ export function WhatIfTab() {
         </Card>
 
         <Card aria-labelledby="wi-buffer" className="space-y-5 p-5">
-          <SectionTitle id="wi-buffer">Đệm và ngày tới hạn</SectionTitle>
+          <SectionTitle id="wi-buffer">Tiền dự phòng và hạn trả</SectionTitle>
           <div className="space-y-2">
-            <p id="wi-buffer-label" className="text-sm font-medium">Đệm an toàn S (P05)</p>
+            <p id="wi-buffer-label" className="text-sm font-medium">Giữ tiền mặt đủ chi bao nhiêu ngày?</p>
             <div role="radiogroup" aria-labelledby="wi-buffer-label" className="inline-flex rounded-md border border-border-strong p-0.5">
               {([7, 14, 21] as const).map((d) => (
                 <button
@@ -479,13 +479,13 @@ export function WhatIfTab() {
               ))}
             </div>
             <p className="flex flex-wrap items-center gap-1.5 text-xs text-fg-muted">
-              S = <Money fact={analysis.facts.get(analysis.forecast.factIds.S)} className="text-xs" />
+              Mức tiền an toàn: <Money fact={analysis.facts.get(analysis.forecast.factIds.S)} className="text-xs" />
             </p>
           </div>
 
           <div className="space-y-3">
             <SliderRow
-              label="Dịch ngày thanh toán tới hạn"
+              label="Hạn trả đến sớm hoặc muộn hơn"
               value={deltas.criticalDateShiftDays}
               min={slack0 === null ? 0 : -slack0}
               max={slack0 === null ? 0 : 30}
@@ -493,11 +493,11 @@ export function WhatIfTab() {
               disabled={!hasCrit}
               display={`${signed(deltas.criticalDateShiftDays)} ngày`}
               onChange={(v) => patch({ criticalDateShiftDays: v })}
-              onCommit={() => logRun(`ngày tới hạn ${signed(deltas.criticalDateShiftDays)} ngày`)}
+              onCommit={() => logRun(`hạn trả ${signed(deltas.criticalDateShiftDays)} ngày`)}
               hint={
                 hasCrit && analysis.forecast.criticalDate ? (
                   <span className="inline-flex flex-wrap items-center gap-1.5">
-                    Hạn {fmtDate(analysis.forecast.criticalDate)}, slack <span className="font-figure tabular-nums">{analysis.forecast.slackDays}</span> ngày
+                    Hạn {fmtDate(analysis.forecast.criticalDate)}, còn <span className="font-figure tabular-nums">{analysis.forecast.slackDays}</span> ngày
                     <FactChip fact={analysis.facts.get(analysis.forecast.factIds.slack)} />
                   </span>
                 ) : (
@@ -511,27 +511,27 @@ export function WhatIfTab() {
               disabled={!hasCrit || urgentShift === 0}
               onClick={() => {
                 patch({ criticalDateShiftDays: urgentShift })
-                logRun(`Urgent counterfactual ${urgentShift} ngày`)
+                logRun(`Hạn trả sớm hơn ${urgentShift} ngày`)
               }}
             >
-              <Zap aria-hidden /> Urgent counterfactual: {urgentShift === 0 ? '−10 ngày' : `${urgentShift} ngày`}
+              <Zap aria-hidden /> Hạn trả sớm hơn: {urgentShift === 0 ? '−10 ngày' : `${urgentShift} ngày`}
             </Button>
-            <p className="text-xs text-fg-muted">Mô phỏng khoản phải trả đến sớm hơn 10 ngày. Với SME0001, slack còn 10 ngày chuyển sang regime Urgent và đảo hạng #1.</p>
+            <p className="text-xs text-fg-muted">Khi hạn trả gấp, phương án tiền về nhanh có thể vượt lên hạng 1.</p>
           </div>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card aria-labelledby="wi-ev" className="space-y-4 p-5">
-          <SectionTitle id="wi-ev">Bằng chứng giả định</SectionTitle>
-          <SwitchRow label="Tải đủ giấy tờ Thông tư 39" hint="Giả định khách đã nộp và xác minh các giấy tờ còn thiếu." checked={deltas.uploadDocs} onChange={(v) => { patch({ uploadDocs: v }); logRun(`uploadDocs=${v}`) }} />
-          <SwitchRow label="OCR hợp đồng được RM xác nhận" hint="Nguồn đơn hàng chuyển Tier C → Tier B." checked={deltas.ocrVerified} onChange={(v) => { patch({ ocrVerified: v }); logRun(`ocrVerified=${v}`) }} />
-          <SwitchRow label="RM chứng nhận danh sách hàng tồn" hint="Hàng tồn kho chuyển Tier C → Tier B." checked={deltas.stockCertified} onChange={(v) => { patch({ stockCertified: v }); logRun(`stockCertified=${v}`) }} />
-          <SwitchRow label="Nguồn trả nợ có ngày xác định" hint="RM xác nhận ngày thu cho kế hoạch chưa có nguồn trả theo ngày." checked={deltas.repaymentDated} onChange={(v) => { patch({ repaymentDated: v }); logRun(`repaymentDated=${v}`) }} />
+          <SectionTitle id="wi-ev">Nếu có thêm giấy tờ</SectionTitle>
+          <SwitchRow label="Khách nộp đủ giấy tờ" hint="Coi như các giấy tờ còn thiếu đã nộp và kiểm tra xong." checked={deltas.uploadDocs} onChange={(v) => { patch({ uploadDocs: v }); logRun(`uploadDocs=${v}`) }} />
+          <SwitchRow label="RM xác nhận hợp đồng đã đọc từ ảnh" hint="Đơn hàng được tính là bằng chứng đã xác nhận." checked={deltas.ocrVerified} onChange={(v) => { patch({ ocrVerified: v }); logRun(`ocrVerified=${v}`) }} />
+          <SwitchRow label="RM chứng nhận danh sách hàng tồn" hint="Hàng tồn được tính là bằng chứng đã xác nhận." checked={deltas.stockCertified} onChange={(v) => { patch({ stockCertified: v }); logRun(`stockCertified=${v}`) }} />
+          <SwitchRow label="Biết rõ ngày có tiền trả nợ" hint="RM xác nhận ngày khách sẽ thu được tiền." checked={deltas.repaymentDated} onChange={(v) => { patch({ repaymentDated: v }); logRun(`repaymentDated=${v}`) }} />
         </Card>
 
         <Card aria-labelledby="wi-shock" className="space-y-4 p-5">
-          <SectionTitle id="wi-shock">Khoản thu chi bất thường ΔB</SectionTitle>
+          <SectionTitle id="wi-shock">Khoản thu chi phát sinh</SectionTitle>
           <CashShockForm
             shocks={deltas.cashDeltas}
             onChange={(next) => {
@@ -547,16 +547,16 @@ export function WhatIfTab() {
           id="wi-weights"
           aside={
             <div className="flex items-center gap-2">
-              <Badge variant={weightSum === 100 ? 'success' : 'danger'}>Tổng {(weightSum / 100).toFixed(2).replace('.', ',')}</Badge>
-              <Button variant="outline" size="sm" disabled={deltas.weights === null} onClick={() => { patch({ weights: null }); logRun('trọng số theo regime') }}>
-                Dùng trọng số regime ({analysis.regime.label})
+              <Badge variant={weightSum === 100 ? 'success' : 'danger'}>Tổng {weightSum}%</Badge>
+              <Button variant="outline" size="sm" disabled={deltas.weights === null} onClick={() => { patch({ weights: null }); logRun('trọng số theo chế độ') }}>
+                Về mức tự động ({analysis.regime.labelVi})
               </Button>
             </div>
           }
         >
-          Trọng số ưu tiên của RM
+          Khách quan tâm điều gì nhất?
         </SectionTitle>
-        <p className="text-sm text-fg-muted">Mỗi trọng số tối thiểu 0,10 và tổng luôn bằng 1,00; kéo một thanh thì ba thanh còn lại tự cân bằng.</p>
+        <p className="text-sm text-fg-muted">Kéo một thanh thì ba thanh còn lại tự cân lại. Tổng luôn là 100%, mỗi mục ít nhất 10%.</p>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {WEIGHT_KEYS.map((k) => (
             <SliderRow
@@ -566,27 +566,27 @@ export function WhatIfTab() {
               min={FLOOR}
               max={100 - 3 * FLOOR}
               step={1}
-              display={(weights[k] / 100).toFixed(2).replace('.', ',')}
+              display={`${weights[k]}%`}
               onChange={(v) => setWeight(k, v)}
               onCommit={() => logRun(`trọng số ${k}=${(weights[k] / 100).toFixed(2)}`)}
             />
           ))}
         </div>
         <p className="flex flex-wrap items-center gap-1.5 text-xs text-fg-muted">
-          Trọng số đang dùng:
+          Đang áp dụng:
           {WEIGHT_KEYS.map((k) => (
             <FactChip key={k} fact={analysis.facts.get(factId(caseId, 'W', k))}>
-              {k} = {(analysis.weights[k]).toFixed(2).replace('.', ',')}
+              {WEIGHT_LABEL[k]} {Math.round(analysis.weights[k] * 100)}%
             </FactChip>
           ))}
         </p>
       </Card>
 
       <Card aria-labelledby="wi-compare" className="space-y-4 p-5">
-        <SectionTitle id="wi-compare" aside={simulated ? <Badge variant="warning">Simulated</Badge> : <Badge variant="neutral">Chưa thay đổi tham số</Badge>}>
-          So sánh baseline và simulated
+        <SectionTitle id="wi-compare" aside={simulated ? <Badge variant="warning">Mô phỏng</Badge> : <Badge variant="neutral">Chưa thay đổi gì</Badge>}>
+          Trước và sau khi thử
         </SectionTitle>
-        {!simulated ? <p className="text-sm text-fg-muted">Kéo một thanh trượt, bật công tắc hoặc thêm khoản bất thường để xem chênh lệch. Hiện hai cột đang bằng nhau.</p> : null}
+        {!simulated ? <p className="text-sm text-fg-muted">Thay đổi một mục ở trên để xem chênh lệch.</p> : null}
         <CompareTable base={baseline} sim={analysis} simulated={simulated} />
         <OverlayChart base={baseline} sim={analysis} />
       </Card>

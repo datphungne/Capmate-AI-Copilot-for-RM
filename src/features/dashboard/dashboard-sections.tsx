@@ -1,4 +1,4 @@
-import { ArrowRight, Inbox, SearchX } from 'lucide-react'
+import { ArrowRight, Inbox, SearchX, Lock } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button, EmptyState } from '@/components/ui'
@@ -14,11 +14,11 @@ import { AUDIT_ACTION_LABELS, NEXT_TAB } from './labels'
 
 export function Panel({ title, description, action, children, className, id }: { title: string; description?: string; action?: React.ReactNode; children: React.ReactNode; className?: string; id?: string }) {
   return (
-    <section id={id} className={`overflow-hidden rounded-card border border-border-subtle bg-elevated shadow-[0_1px_2px_rgb(var(--shadow-color)/0.04)] ${className ?? ''}`}>
-      <header className="flex items-start justify-between gap-3 border-b border-border-subtle px-4 py-3">
+    <section id={id} className={`overflow-hidden rounded-card border border-border-subtle bg-elevated shadow-card ${className ?? ''}`}>
+      <header className="flex items-start justify-between gap-3 px-5 pb-3 pt-4">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold tracking-tight text-fg">{title}</h2>
-          {description ? <p className="text-xs text-fg-muted">{description}</p> : null}
+          <h2 className="text-lg font-bold tracking-tight text-fg">{title}</h2>
+          {description ? <p className="mt-0.5 text-sm text-fg-muted">{description}</p> : null}
         </div>
         {action}
       </header>
@@ -27,33 +27,16 @@ export function Panel({ title, description, action, children, className, id }: {
   )
 }
 
-/** 0 days left = full bar; 14+ days = nearly empty. Reads as "how close is the wall". */
-function runway(days: number | null): number {
-  if (days === null) return 0
-  return Math.min(1, Math.max(0.04, 1 - days / 14))
-}
-
-const METER_TONE = { p1: 'bg-p1', muted: 'bg-border-strong', accent: 'bg-accent' } as const
-
-function Meter({ label, value, tone, fact }: { label: string; value: number; tone: keyof typeof METER_TONE; fact?: React.ReactNode }) {
+/** Countdown block: the one number an RM scans for first. */
+function Countdown({ days }: { days: number | null }) {
+  const tone = days === null ? 'bg-surface-sunken text-fg-subtle' : days <= 2 ? 'bg-p1 text-white dark:text-black' : days <= 7 ? 'bg-p1-soft text-p1' : 'bg-surface-sunken text-fg'
+  const label = days === null ? 'Chưa xem được hạn trả' : days < 0 ? `Quá hạn ${-days} ngày` : days === 0 ? 'Đến hạn hôm nay' : `Còn ${days} ngày`
   return (
-    <div>
-      <p className={`flex items-center justify-between gap-2 font-mono text-xs tabular-nums ${tone === 'p1' ? 'font-semibold text-p1' : 'text-fg'}`}>
-        <span>{label}</span>
-        {fact}
-      </p>
-      <span aria-hidden className="mt-0.5 block h-1.5 overflow-hidden rounded-full bg-surface-sunken">
-        <span className={`block h-full rounded-full ${METER_TONE[tone]}`} style={{ width: `${Math.round(value * 100)}%` }} />
-      </span>
+    <div role="img" aria-label={label} className={`grid size-14 shrink-0 place-content-center rounded-xl text-center ${tone}`}>
+      <span className="grid place-items-center text-xl font-bold leading-none tabular-nums">{days === null ? <Lock aria-hidden className="size-5" /> : Math.abs(days)}</span>
+      {days === null ? null : <span className="mt-1 text-2xs font-medium leading-none">{days < 0 ? 'ngày trễ' : 'ngày'}</span>}
     </div>
   )
-}
-
-function slackText(days: number | null): string {
-  if (days === null) return 'Không có hạn'
-  if (days < 0) return `Quá hạn ${-days} ngày`
-  if (days === 0) return 'Hôm nay'
-  return `Còn ${days} ngày`
 }
 
 interface UrgentProps {
@@ -76,13 +59,12 @@ export function UrgentList({ rows, records, role }: UrgentProps) {
         .slice(0, 5),
     [rows, records],
   )
-  const maxNeed = Math.max(1, ...list.map((r) => r.need))
   const consents = useConsentStore((st) => st.byCase)
   const queueTarget = role === 'credit' ? '/app/pipeline' : '/app/queue?priority=P1&sort=slack'
   return (
     <Panel
       title="Việc cần làm hôm nay"
-      description="Sắp theo số ngày còn lại đến hạn trả · thanh trên: độ gấp, thanh dưới: số vốn cần"
+      description="Khách có hạn trả gần nhất ở trên cùng"
       action={
         <Button asChild variant="ghost" size="sm">
           <Link to={queueTarget}>
@@ -93,7 +75,7 @@ export function UrgentList({ rows, records, role }: UrgentProps) {
     >
       {list.length === 0 ? (
         <div className="p-4">
-          <EmptyState icon={SearchX} title="Chưa có hồ sơ cần xử lý gấp" description="Không có hồ sơ ưu tiên nào đang mở trong lần quét 06:00." actionLabel="Mở hàng đợi" onAction={() => navigate(queueTarget)} />
+          <EmptyState icon={SearchX} title="Chưa có hồ sơ cần xử lý gấp" description="Không có hồ sơ ưu tiên nào đang mở trong lần quét 06:00." actionLabel="Mở danh sách ưu tiên" onAction={() => navigate(queueTarget)} />
         </div>
       ) : (
         <ul className="divide-y divide-border-subtle">
@@ -102,33 +84,29 @@ export function UrgentList({ rows, records, role }: UrgentProps) {
             const next = NEXT_TAB[state]
             const shared = isConsentActive(consents[r.id])
             return (
-              <li key={r.id} className="grid grid-cols-1 items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors hover:bg-surface-sunken/60 sm:grid-cols-[minmax(0,1fr)_9rem_auto]">
+              <li key={r.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 px-5 py-3.5 transition-colors hover:bg-surface-sunken/60 sm:grid-cols-[auto_minmax(0,1fr)_9rem_9.5rem]">
+                <Countdown days={shared ? r.slackDays : null} />
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2">
-                    <Link to={`/app/cases/${r.id}`} className="rounded-badge font-mono text-sm font-semibold text-fg hover:text-accent">
+                    <Link to={`/app/cases/${r.id}`} className="rounded-badge font-mono text-base font-semibold text-fg hover:text-accent">
                       {r.token}
                     </Link>
-                    <span className="font-mono text-xs text-fg-subtle tabular-nums">{r.id}</span>
                     {r.priority ? <StatusBadge kind="priority" value={r.priority} compact /> : null}
                   </p>
-                  <p className="mt-1 truncate text-xs text-fg-muted">
-                    {r.industry} · {shared ? CASE_STATE_LABELS[state] : 'Chưa chia sẻ dữ liệu'}
-                  </p>
+                  <p className="mt-0.5 truncate text-sm text-fg-muted">{r.industry}</p>
                 </div>
                 {!shared ? (
-                  <p className="text-xs text-fg-muted">Mời khách bật chia sẻ để xem dòng tiền</p>
+                  <p className="col-start-2 text-sm text-fg-muted sm:col-start-auto">Chưa chia sẻ dữ liệu</p>
                 ) : (
-                <div className="space-y-1.5">
-                  <Meter label={slackText(r.slackDays)} value={runway(r.slackDays)} tone={r.slackDays !== null && r.slackDays <= 7 ? 'p1' : 'muted'} />
-                  <Meter
-                    label={formatVnd(r.need, { compact: true })}
-                    value={r.need / maxNeed}
-                    tone="accent"
-                    fact={<FactChip fact={{ id: `agg.need.${r.id}`, value: r.need, unit: 'VND', label: `Nhu cầu vốn N của ${r.token}`, source: 'Tier A', formula: 'N = max(0, S − min B(k))' }}>ƒ</FactChip>}
-                  />
-                </div>
+                  <div className="col-start-2 sm:col-start-auto">
+                    <p className="flex items-center gap-1.5 whitespace-nowrap text-base font-bold tabular-nums text-fg">
+                      {formatVnd(r.need, { compact: true })}
+                      <FactChip fact={{ id: `agg.need.${r.id}`, value: r.need, unit: 'VND', label: `Số vốn cần của ${r.token}`, source: 'Tier A', formula: 'N = max(0, S − min B(k))' }}>ƒ</FactChip>
+                    </p>
+                    <p className="text-xs text-fg-muted">số vốn cần</p>
+                  </div>
                 )}
-                <Button asChild variant={shared && state === 'PENDING_RM_REVIEW' ? 'accent' : 'outline'} size="sm" className="justify-self-start sm:justify-self-end">
+                <Button asChild variant={shared && state === 'PENDING_RM_REVIEW' ? 'accent' : 'outline'} size="sm" className="col-start-2 justify-self-start sm:col-start-auto sm:w-full">
                   <Link to={shared ? `/app/cases/${r.id}?tab=${next.tab}` : `/app/cases/${r.id}`}>
                     {shared ? next.label : 'Mời chia sẻ'}
                     <ArrowRight aria-hidden />
@@ -151,24 +129,24 @@ export function PendingList({ records, role, tokens }: { records: Readonly<Recor
   return (
     <Panel
       title={credit ? 'Gói hồ sơ chờ xét duyệt' : 'Tư vấn chờ gửi khách'}
-      description={credit ? 'Bản nháp đã qua RM, chờ bạn đọc và xuất gói sơ bộ' : 'Đọc lại bản nháp, chỉnh lời rồi gửi cho khách'}
+      description={credit ? 'Bản nháp đã qua RM, chờ bạn đọc và xuất gói sơ bộ' : 'Đọc lại, chỉnh lời rồi gửi'}
     >
       {pending.length === 0 ? (
         <div className="p-4">
-          <EmptyState icon={Inbox} title="Không có hồ sơ chờ" description="Khi một bản tư vấn sẵn sàng, nó sẽ xuất hiện ở đây." actionLabel="Mở pipeline" onAction={() => navigate('/app/pipeline')} />
+          <EmptyState icon={Inbox} title="Không có hồ sơ chờ" description="Khi một bản tư vấn sẵn sàng, nó sẽ xuất hiện ở đây." actionLabel="Xem tiến độ" onAction={() => navigate('/app/pipeline')} />
         </div>
       ) : (
         <ul className="divide-y divide-border-subtle">
           {pending.map((c) => (
-            <li key={c.caseId} className="flex items-center gap-3 px-4 py-3">
+            <li key={c.caseId} className="flex items-center gap-3 px-5 py-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-mono text-sm font-semibold">{tokens[c.caseId] ?? businessToken(c.caseId)}</p>
                 <p className="truncate text-xs text-fg-muted">
-                  <span className="font-mono tabular-nums">{c.caseId}</span> · {c.edited ? 'RM đã chỉnh bản nháp' : CASE_STATE_LABELS[c.state]}
+                  <span className="font-figure tabular-nums">{c.caseId}</span> · {c.edited ? 'RM đã chỉnh bản nháp' : CASE_STATE_LABELS[c.state]}
                 </p>
               </div>
               <Button asChild variant="outline" size="sm">
-                <Link to={`/app/cases/${c.caseId}?tab=${tab}`}>{credit ? 'Mở gói' : 'Xem & gửi'}</Link>
+                <Link to={`/app/cases/${c.caseId}?tab=${tab}`}>{credit ? 'Mở gói' : 'Xem và gửi'}</Link>
               </Button>
             </li>
           ))}
@@ -182,7 +160,7 @@ const STATE_CODE = new RegExp(`\\b(${Object.keys(CASE_STATE_LABELS).join('|')})\
 
 /** Audit details carry raw lifecycle codes; show the Vietnamese labels instead. */
 function humanize(detail: string): string {
-  return detail.replace(STATE_CODE, (code) => `“${CASE_STATE_LABELS[code as keyof typeof CASE_STATE_LABELS]}”`)
+  return detail.replace(STATE_CODE, (code) => CASE_STATE_LABELS[code as keyof typeof CASE_STATE_LABELS])
 }
 
 export function RecentActivity({ entries, limit = 8 }: { entries: readonly AuditEntry[]; limit?: number }) {
@@ -196,18 +174,18 @@ export function RecentActivity({ entries, limit = 8 }: { entries: readonly Audit
         </Button>
       }
     >
-      <ol className="grid gap-px bg-border-subtle md:grid-cols-2 xl:grid-cols-3">
+      <ol className="grid gap-px border-t border-border-subtle bg-border-subtle md:grid-cols-2 xl:grid-cols-3">
         {last.map((e) => (
           <li key={e.seq} className="bg-elevated px-4 py-3">
             <p className="flex items-center justify-between gap-2 text-xs text-fg-subtle">
               <span className="font-semibold text-fg-muted">{AUDIT_ACTION_LABELS[e.action]}</span>
-              <time dateTime={e.ts} className="font-mono tabular-nums">
+              <time dateTime={e.ts} className="font-figure tabular-nums">
                 {formatDate(e.ts)} {e.ts.slice(11, 16)}
               </time>
             </p>
             <p className="mt-0.5 line-clamp-2 text-sm text-fg">
               {e.businessToken ? <span className="mr-1 font-mono text-xs text-fg-muted">{e.businessToken}</span> : null}
-              {humanize(e.detail)}
+              {e.action === 'STATE_CHANGE' ? humanize(e.detail) : null}
             </p>
           </li>
         ))}

@@ -43,7 +43,7 @@ export function DeadlineRing({ days, horizon = 30, size = 88, className, onDark 
       </svg>
       <span className="absolute inset-0 grid place-items-center text-center leading-none">
         <span>
-          <span className={cn('block font-mono text-2xl font-semibold tabular-nums', onDark ? 'text-white' : 'text-fg')} style={{ fontSize: size / 3.6 }}>
+          <span className={cn('block font-figure text-2xl font-semibold tabular-nums', onDark ? 'text-white' : 'text-fg')} style={{ fontSize: size / 3.6 }}>
             {days === null ? '—' : Math.max(0, days)}
           </span>
           {size >= 72 ? <span className={cn('mt-1 block text-[10px] font-medium uppercase tracking-wider', onDark ? 'text-white/70' : 'text-fg-muted')}>ngày</span> : null}

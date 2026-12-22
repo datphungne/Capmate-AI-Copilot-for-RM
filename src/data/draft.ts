@@ -25,20 +25,20 @@ export function buildDraft(a: CaseAnalysis): DraftContent {
       .join('')
     if (a.caseId === 'SME0007') {
       const levers = nonCreditLevers(a.sme)
-      text += `\n\nĐòn bẩy phi tín dụng:\n${levers.map((l, i) => `${i + 1}. ${l.title}: ${l.description}`).join('\n')}`
+      text += `\n\nViệc nên làm trước:\n${levers.map((l, i) => `${i + 1}. ${l.title}: ${l.description}`).join('\n')}`
     }
     return { text: ensureAdvisoryNotice(text), factIds: ids }
   }
   const f = a.forecast
   const ids = [f.factIds.N, f.factIds.minB]
-  let text = `Nhu cầu vốn bổ sung ${vndShort(f.N)} [${f.factIds.N}], số dư thấp nhất ${vndShort(f.minB)} ở tuần ${f.minWeek} [${f.factIds.minB}]. ${a.decisionReason}`
+  let text = `Cần thêm ${vndShort(f.N)} [${f.factIds.N}]. Số dư thấp nhất ${vndShort(f.minB)} [${f.factIds.minB}] ở tuần ${f.minWeek}. ${a.decisionReason}`
   if (a.headline) {
     const parts = a.headline.components.map((c) => {
       const qId = `F-${a.caseId}-${c.productId}-Q`
       ids.push(qId)
       return `${c.productId} ${vndShort(c.q)} [${qId}]`
     })
-    text += ` Phương án đề xuất: ${parts.join(' + ')}.`
+    text += ` Phương án: ${parts.join(' + ')}.`
   }
   return { text: ensureAdvisoryNotice(text), factIds: ids }
 }

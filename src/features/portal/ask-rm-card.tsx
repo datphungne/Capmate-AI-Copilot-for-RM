@@ -44,7 +44,7 @@ export function AskRmCard({ profile }: { profile: PortalProfile }) {
 
   const send = () => {
     if (topics.length === 0) {
-      toast.error('Chọn ít nhất một điều bạn muốn hỏi', 'Để RM chuẩn bị đúng câu trả lời cho bạn.')
+      toast.error('Chọn ít nhất một điều bạn muốn hỏi', 'Để chuyên viên chuẩn bị đúng câu trả lời cho bạn.')
       return
     }
     request({ caseId: profile.id, token: profile.token, slot, topics, note })
@@ -62,21 +62,21 @@ export function AskRmCard({ profile }: { profile: PortalProfile }) {
       kind: 'case_update',
       caseId: profile.id,
       title: `${profile.token}: khách tự nhờ tư vấn`,
-      body: `Muốn gọi ${CALL_SLOT_LABELS[slot].toLowerCase()}. Hồ sơ Mate đã phân tích đi kèm.`,
+      body: `Muốn gọi ${CALL_SLOT_LABELS[slot].toLowerCase()}. Hồ sơ CapMate đã phân tích đi kèm.`,
     })
-    toast.success('Đã gửi cho RM', 'RM sẽ gọi bạn theo giờ bạn chọn.')
+    toast.success('Đã gửi cho chuyên viên', 'Chuyên viên sẽ gọi bạn theo giờ bạn chọn.')
   }
 
   if (existing) {
     return (
       <Card className="space-y-3 border-success-line bg-success-soft/60 p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-          <CalendarCheck aria-hidden className="size-5 text-success" /> RM đã nhận lời nhờ tư vấn của bạn
+          <CalendarCheck aria-hidden className="size-5 text-success" /> Chuyên viên đã nhận yêu cầu tư vấn của bạn
         </h2>
         <p className="text-[15px] leading-relaxed">
           Giờ gọi bạn chọn: <strong>{CALL_SLOT_LABELS[existing.slot]}</strong>. Bạn muốn hỏi: {existing.topics.join(', ')}.
         </p>
-        <p className="text-sm text-fg-muted">RM đã có sẵn phân tích dòng tiền của bạn, nên không cần kể lại từ đầu.</p>
+        <p className="text-sm text-fg-muted">Chuyên viên đã có sẵn phân tích dòng tiền của bạn, nên không cần kể lại từ đầu.</p>
         <Button variant="ghost" size="sm" disabled={readOnly} onClick={() => cancel(profile.id)}>
           Đổi giờ hoặc huỷ
         </Button>
@@ -88,9 +88,9 @@ export function AskRmCard({ profile }: { profile: PortalProfile }) {
     <Card className="space-y-4 p-5">
       <div className="space-y-1">
         <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-          <MessageCircleQuestion aria-hidden className="size-5 text-accent" /> Nhờ RM tư vấn
+          <MessageCircleQuestion aria-hidden className="size-5 text-accent" /> Nhờ chuyên viên tư vấn
         </h2>
-        <p className="text-[15px] leading-relaxed text-fg-muted">Gửi phân tích này cho RM và chọn giờ tiện gọi. RM sẽ trả lời bạn có cần vay không, cần bao nhiêu, và có cách nào không phải vay.</p>
+        <p className="text-[15px] leading-relaxed text-fg-muted">Gửi phân tích này cho chuyên viên và chọn giờ tiện gọi. Chuyên viên sẽ trả lời bạn có cần vay không, cần bao nhiêu, và có cách nào không phải vay.</p>
       </div>
       <fieldset className="min-w-0 space-y-2">
         <legend className="text-sm font-semibold">Bạn muốn hỏi điều gì?</legend>
@@ -113,11 +113,11 @@ export function AskRmCard({ profile }: { profile: PortalProfile }) {
         </div>
       </fieldset>
       <div className="space-y-1.5">
-        <Label htmlFor="ask-note">Nhắn thêm cho RM (không bắt buộc)</Label>
+        <Label htmlFor="ask-note">Nhắn thêm cho chuyên viên (không bắt buộc)</Label>
         <Textarea id="ask-note" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ví dụ: sắp có đơn hàng lớn tháng sau" />
       </div>
       <Button size="lg" className="w-full sm:w-auto" onClick={send} disabled={readOnly}>
-        Gửi cho RM
+        Gửi cho chuyên viên
       </Button>
     </Card>
   )

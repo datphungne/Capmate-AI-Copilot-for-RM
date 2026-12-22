@@ -6,7 +6,7 @@ export const cardVariants = cva('rounded-card text-fg', {
   variants: {
     variant: {
       /* default: white card with a hairline border, depth without heavy shadow */
-      raised: 'border border-border-subtle bg-surface-raised shadow-xs',
+      raised: 'border border-border-subtle bg-surface-raised shadow-card',
       /* nested panel inside a card */
       flat: 'border border-border-subtle bg-surface',
       sunken: 'border border-transparent bg-surface-sunken',

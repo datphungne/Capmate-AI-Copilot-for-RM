@@ -110,7 +110,7 @@ export function computeForecast(input: ForecastInput, store?: FactStore): Foreca
       ids.S,
       S,
       'VND',
-      `Đệm an toàn S (${bufferDays} ngày OpEx, sàn 30 triệu)`,
+      `Mức tiền an toàn (${bufferDays} ngày OpEx, sàn 30 triệu)`,
       'Tier A',
       `S = max(${bufferDays}/30 × OpEx_tháng; 30.000.000) làm tròn 1.000`,
     )
@@ -123,8 +123,8 @@ export function computeForecast(input: ForecastInput, store?: FactStore): Foreca
     if (recoveryWeek !== null) store.put(factId(id, 'REC'), recoveryWeek, 'week', 'Tuần phục hồi B(k) ≥ S', 'Tier A')
     store.put(factId(id, 'B26'), at(B, WEEKS), 'VND', 'Số dư tuần 26 B(26)', 'Tier A')
     if (input.criticalDate && slackDays !== null) {
-      store.put(factId(id, 'CRIT'), input.criticalDate, 'date', 'Ngày thanh toán tới hạn quan trọng', 'Tier A')
-      store.put(ids.slack, slackDays, 'days', 'Số ngày còn lại tới hạn (slack)', 'Tier A', 'slack = ngày tới hạn - 03/12/2026')
+      store.put(factId(id, 'CRIT'), input.criticalDate, 'date', 'Hạn trả', 'Tier A')
+      store.put(ids.slack, slackDays, 'days', 'Số ngày còn lại tới hạn (slack)', 'Tier A', 'slack = hạn trả - 03/12/2026')
     }
     for (const s of sensitivity) {
       store.put(factId(id, `N${s.days}`), s.N, 'VND', `N với đệm ${s.days} ngày (P05)`, 'Tier A', `max(0, S${s.days} - min B(k))`)

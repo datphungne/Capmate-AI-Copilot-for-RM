@@ -8,15 +8,15 @@ export function AdvisoryNotice({ className, compact = false }: { className?: str
     <p
       role="note"
       className={cn(
-        'flex items-start gap-2 rounded-input border border-warning/30 bg-warning-soft text-warning',
-        compact ? 'px-2 py-1 text-xs' : 'px-3 py-2 text-sm',
+        'flex items-start gap-2 rounded-input bg-warning-soft text-warning',
+        compact ? 'px-3 py-1.5 text-xs' : 'px-3 py-2 text-sm',
         className,
       )}
     >
       <ShieldAlert aria-hidden className={cn('shrink-0', compact ? 'mt-px size-3.5' : 'mt-0.5 size-4')} />
       <span>
-        <strong className="font-semibold">{ADVISORY_NOTICE_TEXT}.</strong>{' '}
-        {!compact && 'Bộ phận tín dụng của VPBank xét duyệt độc lập.'}
+        {compact ? 'Nội dung mang tính tư vấn, không phải quyết định tín dụng. ' : 'Nội dung mang tính tư vấn. Bộ phận tín dụng của VPBank xét duyệt độc lập. '}
+        <span lang="en">{ADVISORY_NOTICE_TEXT}.</span>
       </span>
     </p>
   )

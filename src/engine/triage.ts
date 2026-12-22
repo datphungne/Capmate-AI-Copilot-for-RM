@@ -4,13 +4,13 @@ import type { Forecast, P08Result, PriorityCode, Triage, TriggerCode } from './t
 
 const LABELS: Readonly<Record<TriggerCode, string>> = {
   T01: 'Thiếu hụt thực tế (Factual Gap)',
-  T02: 'Vi phạm đệm an toàn (Buffer Breach)',
+  T02: 'Vi phạm mức an toàn (Buffer Breach)',
   T03: 'Công nợ phải thu/phải trả đến hạn trong 14 ngày',
   T04: 'Bằng chứng mới làm bản nháp cũ mất hiệu lực',
   T05: 'P08 hoặc doanh thu giảm từ 20% so với tháng trước',
   T06: 'Xung đột dữ liệu công nợ',
   T07: 'Khách hàng chủ động yêu cầu',
-  T08: 'Khách hàng thu hồi đồng ý (consent)',
+  T08: 'Khách hàng khách ngừng chia sẻ (consent)',
 }
 
 function mean(a: readonly number[], from: number, to: number): number {
@@ -30,7 +30,7 @@ export function triage(sme: Sme, f: Forecast, p08: P08Result, events: readonly T
   const add = (code: TriggerCode, detail: string) => triggers.push({ code, label: LABELS[code], detail })
 
   if (f.F > 0) add('T01', `Số dư âm từ tuần ${f.firstNegWeek ?? f.minWeek}, đáy ở tuần ${f.minWeek}`)
-  else if (f.N > 0) add('T02', 'Không âm nhưng thấp hơn đệm an toàn S')
+  else if (f.N > 0) add('T02', 'Không âm nhưng thấp hơn mức an toàn')
 
   const dueSoon = [sme.cf, sme.ex, sme.uc.top].some((x) => x !== null && daysFromAsof(x.d) >= 0 && daysFromAsof(x.d) <= 14)
   if ((f.slackDays !== null && f.slackDays <= 14) || dueSoon)

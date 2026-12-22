@@ -41,7 +41,7 @@ async function loginAs(page, role) {
 }
 
 async function sendChat(page, message) {
-  const input = page.getByRole('textbox', { name: /Nhắn tin cho AI Agent|Nhập câu hỏi/i })
+  const input = page.getByRole('textbox', { name: /Nhắn tin cho trợ lý AI/i })
   await input.waitFor({ timeout: 6000 })
   await input.fill(message)
   await page.getByRole('button', { name: /Gửi/i }).click()
@@ -132,7 +132,7 @@ try {
     await page.goto(`${base}/app/audit`, { waitUntil: 'networkidle' })
     await page.waitForTimeout(500)
     const auditText = await page.locator('main').innerText()
-    check(auditText.includes('CUSTOMER_CHAT'), 'WORM audit log must contain CUSTOMER_CHAT action')
+    check(auditText.includes('Khách hỏi trợ lý AI'), 'WORM audit log must contain the CUSTOMER_CHAT action')
     check(auditText.includes('Chuỗi băm toàn vẹn'), 'WORM audit hash chain must remain intact')
     await ctx.close()
   }

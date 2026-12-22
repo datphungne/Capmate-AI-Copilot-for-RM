@@ -34,7 +34,7 @@ export function buildProfiles(portfolio: Portfolio): readonly PortalProfile[] {
     if (sme) out.push({ id, token: businessToken(id), kind: 'demo', caption: shortCaption(id), sme })
   }
   const hkd = pickHkd(portfolio)
-  if (hkd) out.push({ id: hkd.id, token: businessToken(hkd.id), kind: 'hkd', caption: 'Hộ kinh doanh (HKD)', sme: hkd })
+  if (hkd) out.push({ id: hkd.id, token: businessToken(hkd.id), kind: 'hkd', caption: 'Hộ kinh doanh', sme: hkd })
   return out
 }
 
@@ -65,7 +65,7 @@ export function formatIctTimestamp(ts: string): string {
 export function buildOwnProfile(portfolio: Portfolio, id: string): readonly PortalProfile[] {
   const sme = portfolio.smes.find((s) => s.id === id)
   if (!sme) return []
-  return [{ id, token: businessToken(id), kind: sme.hkd === 1 ? 'hkd' : 'demo', caption: sme.hkd === 1 ? 'Hộ kinh doanh (HKD)' : sme.in, sme }]
+  return [{ id, token: businessToken(id), kind: sme.hkd === 1 ? 'hkd' : 'demo', caption: sme.hkd === 1 ? 'Hộ kinh doanh' : sme.in, sme }]
 }
 
 /** Everyday names for the three data permissions. */

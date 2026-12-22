@@ -52,12 +52,12 @@ export function ForecastTab() {
 
   const critX = f.slackDays !== null && f.slackDays >= 0 && f.slackDays / 7 <= 26 ? f.slackDays / 7 : null
   const summary =
-    `Dự báo 26 tuần: số dư mở ${vndFull(f.B[0] ?? 0)}; thấp nhất ${vndFull(f.minB)} ở tuần ${f.minWeek}; ` +
-    `${f.negWeeks} tuần âm (${f.negWeeksNear} trong tuần 1–13, ${f.negWeeksMedium} trong tuần 14–26); ` +
-    `đệm S ${vndFull(f.S)}; ` +
-    (f.recoveryWeek ? `phục hồi trên đệm ở tuần ${f.recoveryWeek}; ` : 'không phục hồi trên đệm trong 26 tuần; ') +
-    `B(26) ${vndFull(f.b26)}.` +
-    (f.criticalDate ? ` Ngày thanh toán tới hạn ${fmtDate(f.criticalDate)}, còn ${f.slackDays} ngày.` : '')
+    `Dự báo 26 tuần: hiện có ${vndFull(f.B[0] ?? 0)}; thấp nhất ${vndFull(f.minB)} ở tuần ${f.minWeek}; ` +
+    `${f.negWeeks} tuần thiếu tiền; ` +
+    `mức tiền an toàn ${vndFull(f.S)}; ` +
+    (f.recoveryWeek ? `trở lại mức an toàn từ tuần ${f.recoveryWeek}; ` : 'chưa trở lại mức an toàn trong 26 tuần; ') +
+    `cuối kỳ còn ${vndFull(f.b26)}.` +
+    (f.criticalDate ? ` Hạn trả ${fmtDate(f.criticalDate)}, còn ${f.slackDays} ngày.` : '')
 
   const negNear = localFact(caseId, 'NEGW-1-13', f.negWeeksNear, 'count', 'Số tuần âm trong tuần 1–13', 'Tier A', 'đếm k = 1..13 với B(k) < 0')
   const negMed = localFact(caseId, 'NEGW-14-26', f.negWeeksMedium, 'count', 'Số tuần âm trong tuần 14–26', 'Tier A', 'đếm k = 14..26 với B(k) < 0')
@@ -70,7 +70,7 @@ export function ForecastTab() {
           id="fc-chart"
           aside={
             <div className="flex items-center gap-2">
-              {simulated ? <Badge variant="warning">Simulated</Badge> : <Badge variant="tier-a">Baseline đã khoá</Badge>}
+              {simulated ? <Badge variant="warning">Mô phỏng</Badge> : <Badge variant="tier-a">Số liệu gốc</Badge>}
               <Button
                 variant="outline"
                 size="sm"
@@ -116,9 +116,9 @@ export function ForecastTab() {
                 stroke="var(--info)"
                 strokeDasharray="6 4"
                 ifOverflow="extendDomain"
-                label={{ value: `Đệm S ${vndShort(f.S)}`, position: 'insideTopRight', fill: 'var(--info)', fontSize: 11 }}
+                label={{ value: `Mức an toàn ${vndShort(f.S)}`, position: 'insideTopRight', fill: 'var(--info)', fontSize: 11 }}
               />
-              <ReferenceLine x={13} stroke="var(--border-strong)" label={{ value: 'W1–13 | W14–26', position: 'top', fill: 'var(--fg-muted)', fontSize: 11 }} />
+              <ReferenceLine x={13} stroke="var(--border-strong)" label={{ value: 'Quý tới | Quý sau', position: 'top', fill: 'var(--fg-muted)', fontSize: 11 }} />
               {critX !== null ? (
                 <ReferenceLine
                   x={critX}
@@ -135,8 +135,8 @@ export function ForecastTab() {
         <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-fg-muted" aria-label="Chú giải">
           <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 bg-accent align-middle" />Số dư</li>
           <li><span aria-hidden className="mr-1.5 inline-block size-3 rounded-xs bg-danger/40 align-middle" />Vùng âm</li>
-          <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 border-t-2 border-dashed border-info align-middle" />Đệm S</li>
-          <li><span aria-hidden className="mr-1.5 inline-block h-3 w-0.5 bg-warning align-middle" />Ngày tới hạn</li>
+          <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 border-t-2 border-dashed border-info align-middle" />Mức tiền an toàn</li>
+          <li><span aria-hidden className="mr-1.5 inline-block h-3 w-0.5 bg-warning align-middle" />Hạn trả</li>
           <li><span aria-hidden className="mr-1.5 inline-block size-3 rounded-xs bg-surface-sunken align-middle ring-1 ring-border" />W14–26</li>
         </ul>
 
@@ -147,9 +147,9 @@ export function ForecastTab() {
                 <TableRow>
                   <TableHead>Tuần</TableHead>
                   <TableHead>Thời gian</TableHead>
-                  <TableHead className="text-right">Dòng vào (VND)</TableHead>
-                  <TableHead className="text-right">Dòng ra (VND)</TableHead>
-                  <TableHead className="text-right">Số dư (VND)</TableHead>
+                  <TableHead className="text-right">Tiền vào</TableHead>
+                  <TableHead className="text-right">Tiền ra</TableHead>
+                  <TableHead className="text-right">Số dư</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -164,7 +164,7 @@ export function ForecastTab() {
                   <TableRow key={k} className={cn(k === f.minWeek && 'bg-accent-soft/50', k === 14 && 'border-t-2 border-border-strong')}>
                     <TableCell className="font-medium">
                       {k}
-                      {k === f.minWeek ? <Badge variant="accent" className="ml-2">đáy</Badge> : null}
+                      {k === f.minWeek ? <Badge variant="accent" className="ml-2">thấp nhất</Badge> : null}
                     </TableCell>
                     <TableCell className="text-fg-muted">{weekLabel(k)}</TableCell>
                     <TableCell numeric>{vndFull(view.inflows[k - 1] ?? 0)}</TableCell>
@@ -179,36 +179,36 @@ export function ForecastTab() {
         ) : null}
       </Card>
 
-      <section aria-label="Tóm tắt chia W1–13 và W14–26" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Tóm tắt theo quý" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <BlurFade delay={0.0} className="h-full"><Card className="h-full space-y-1 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Tuần âm W1–13</p>
+          <p className="text-sm text-fg-muted">Số tuần thiếu tiền, quý tới</p>
           <p className="flex items-center gap-1.5 text-lg font-semibold"><span className="font-figure tabular-nums">{f.negWeeksNear}</span> <FactChip fact={negNear} /></p>
         </Card></BlurFade>
         <BlurFade delay={0.04} className="h-full"><Card className="h-full space-y-1 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Tuần âm W14–26</p>
+          <p className="text-sm text-fg-muted">Số tuần thiếu tiền, quý sau</p>
           <p className="flex items-center gap-1.5 text-lg font-semibold"><span className="font-figure tabular-nums">{f.negWeeksMedium}</span> <FactChip fact={negMed} /></p>
         </Card></BlurFade>
         <BlurFade delay={0.08} className="h-full"><Card className="h-full space-y-1 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Lúc tiền thấp nhất · tuần {f.minWeek}</p>
+          <p className="text-sm text-fg-muted">Lúc tiền thấp nhất · tuần {f.minWeek}</p>
           <Money fact={facts.get(f.factIds.minB)} className="text-sm font-semibold" />
         </Card></BlurFade>
         <BlurFade delay={0.12} className="h-full"><Card className="h-full space-y-1 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">B(26)</p>
+          <p className="text-sm text-fg-muted">Còn lại sau 26 tuần</p>
           <Money fact={facts.get(factId(caseId, 'B26'))} className="text-sm font-semibold" />
         </Card></BlurFade>
       </section>
 
       <Card aria-labelledby="fc-p05" className="space-y-3 p-5">
-        <SectionTitle id="fc-p05">Độ nhạy đệm P05: 7 / 14 / 21 ngày</SectionTitle>
-        <p className="text-sm text-fg-muted">Giữ dự phòng càng nhiều ngày chi phí thì số cần thu xếp càng lớn. Đây là thử độ nhạy, không phải dự báo mới.</p>
+        <SectionTitle id="fc-p05">Giữ dự phòng bao nhiêu ngày thì vừa?</SectionTitle>
+        <p className="text-sm text-fg-muted">Giữ tiền đủ chi càng nhiều ngày thì số vốn cần càng lớn.</p>
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Đệm</TableHead>
-                <TableHead className="text-right">S (VND)</TableHead>
-                <TableHead className="text-right">N (VND)</TableHead>
-                <TableHead className="text-right">N so với 14 ngày</TableHead>
+                <TableHead>Dự phòng</TableHead>
+                <TableHead className="text-right">Mức tiền an toàn</TableHead>
+                <TableHead className="text-right">Số vốn cần</TableHead>
+                <TableHead className="text-right">So với 14 ngày</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

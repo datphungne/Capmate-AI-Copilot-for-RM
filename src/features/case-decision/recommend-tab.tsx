@@ -7,6 +7,7 @@ import { businessToken, CIRCULAR39_PACK, CIRCULAR39_WATERMARK, nonCreditLevers, 
 import { buildDraft } from '@/data/draft'
 import { ADVISORY_NOTICE_TEXT } from '@/engine/wording'
 import { useCase } from '@/features/case/case-context'
+import { viDecimal } from '@/engine/text'
 import { formatDate, formatPct, formatVnd } from '@/lib/format'
 import { useAuditStore, newTraceId } from '@/store/auditStore'
 import { isConsentActive, useConsentStore } from '@/store/consentStore'
@@ -26,7 +27,7 @@ const STATUS_META: Readonly<Record<ItemStatus, { text: string; Icon: typeof Chec
   FETCHED: { text: 'Đã lấy tự động', Icon: CheckCircle2, cls: 'text-success' },
   PROVIDED: { text: 'Đã nhận', Icon: CheckCircle2, cls: 'text-success' },
   PENDING: { text: 'Chờ cung cấp', Icon: Clock, cls: 'text-warning' },
-  UNVERIFIED: { text: 'Chưa xác minh (Tier C)', Icon: HelpCircle, cls: 'text-warning' },
+  UNVERIFIED: { text: 'Chưa xác minh', Icon: HelpCircle, cls: 'text-warning' },
 }
 
 function download(filename: string, mime: string, content: string): void {
@@ -39,6 +40,8 @@ function download(filename: string, mime: string, content: string): void {
   a.remove()
   URL.revokeObjectURL(url)
 }
+
+const TIER_LABEL = { A: 'Ngân hàng có', B: 'Cần đối chiếu', C: 'Chưa chắc chắn' } as const
 
 function Part({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
@@ -69,11 +72,11 @@ export function RecommendTab() {
   const repay = mainEval?.sizing?.datedRepayment ?? null
   const levers = locked ? nonCreditLevers(a.sme) : []
   const risks: string[] = [
-    ...(a.p08.triggered ? ['P08 kích hoạt: biên lãi gộp thấp hơn chi phí vận hành, vay thêm không giải quyết nguyên nhân gốc.'] : []),
-    ...(f.negWeeks > 0 ? [`Dòng tiền âm ${f.negWeeks} tuần trong 26 tuần dự báo.`] : []),
+    ...(a.p08.triggered ? ['Lãi gộp thấp hơn chi phí, vay thêm không giải quyết được gốc vấn đề.'] : []),
+    ...(f.negWeeks > 0 ? [`Thiếu tiền ${f.negWeeks} trong 26 tuần tới.`] : []),
     ...a.ranking.flatMap((r) => (r.productId === mainEval?.productId ? r.stage1Notes : [])),
-    ...(mainEval?.late ? ['Giải ngân dự kiến muộn hơn ngày thanh toán quan trọng (P06).'] : []),
-    ...(a.docs.missing.length > 0 ? [`Còn thiếu ${a.docs.missing.length} giấy tờ nên điểm bằng chứng E thấp.`] : []),
+    ...(mainEval?.late ? ['Tiền vay về muộn hơn hạn trả.'] : []),
+    ...(a.docs.missing.length > 0 ? [`Còn thiếu ${a.docs.missing.length} giấy tờ nên điểm giấy tờ thấp.`] : []),
   ]
 
   const { permissions, config } = usePermissions()
@@ -116,15 +119,15 @@ export function RecommendTab() {
       traceId: newTraceId(),
       consentVersion: `consent-v${consent?.version ?? 0}`,
     })
-    toast.success('Đã xuất gói sơ bộ Circular 39', `Tệp ${kind.toUpperCase()} đã tải xuống và ghi vào nhật ký WORM (PACK_EXPORTED).`)
+    toast.success('Đã xuất gói sơ bộ Thông tư 39', `Tệp ${kind.toUpperCase()} đã tải xuống và ghi vào nhật ký (PACK_EXPORTED).`)
   }
 
   return (
     <div className="space-y-8 pt-6">
 
       <section aria-labelledby="draft-h" className="space-y-3">
-        <SectionTitle hint={`${draft.factIds.length} fact_id được dẫn chiếu`}>
-          <span id="draft-h">Tóm tắt khuyến nghị (bản nháp AI)</span>
+        <SectionTitle hint={`${draft.factIds.length} con số, bấm ƒ để xem nguồn`}>
+          <span id="draft-h">Bản tư vấn nháp</span>
         </SectionTitle>
         <Card variant="flat">
           <CardContent className="whitespace-pre-line pt-5 text-sm leading-relaxed">{renderWithChips(draft.text, a)}</CardContent>
@@ -132,28 +135,28 @@ export function RecommendTab() {
       </section>
 
       <section aria-labelledby="nine-h" className="space-y-3">
-        <SectionTitle hint="Tình hình, phương án, nguồn trả, điều kiện và bước tiếp theo">
-          <span id="nine-h">Tư vấn 9 phần</span>
+        <SectionTitle hint="9 mục, từ tình hình đến bước tiếp theo">
+          <span id="nine-h">Chi tiết tư vấn</span>
         </SectionTitle>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Part n={1} title="Tình hình">
             <p>{a.decisionReason}</p>
             <p>
-              Số dư thấp nhất <Figure fact={a.facts.get(f.factIds.minB)}>{formatVnd(f.minB)}</Figure> ở tuần {f.minWeek}; chế độ <strong>{a.regime.labelVi}</strong>.
+              Số dư thấp nhất <Figure fact={a.facts.get(f.factIds.minB)}>{formatVnd(f.minB)}</Figure> ở tuần {f.minWeek}.
             </p>
           </Part>
           <Part n={2} title="Nhu cầu vốn">
             <p>
-              Nhu cầu bổ sung N <Figure fact={a.facts.get(f.factIds.N)}>{formatVnd(f.nCeil)}</Figure>; thâm hụt thực tế F{' '}
-              <Figure fact={a.facts.get(f.factIds.F)}>{formatVnd(f.F)}</Figure>; đệm an toàn S <Figure fact={a.facts.get(f.factIds.S)}>{formatVnd(f.S)}</Figure>.
+              Cần thêm <Figure fact={a.facts.get(f.factIds.N)}>{formatVnd(f.nCeil)}</Figure>, gồm thiếu thật{' '}
+              <Figure fact={a.facts.get(f.factIds.F)}>{formatVnd(f.F)}</Figure> và mức tiền an toàn <Figure fact={a.facts.get(f.factIds.S)}>{formatVnd(f.S)}</Figure>.
             </p>
             <p>
               {f.criticalDate && f.slackDays !== null ? (
                 <>
-                  Ngày thanh toán quan trọng {formatDate(f.criticalDate)}, còn <Figure fact={a.facts.get(f.factIds.slack)}>{f.slackDays} ngày</Figure>.
+                  Hạn trả {formatDate(f.criticalDate)}, còn <Figure fact={a.facts.get(f.factIds.slack)}>{f.slackDays} ngày</Figure>.
                 </>
               ) : (
-                'Không có ngày thanh toán quan trọng trong 26 tuần.'
+                'Không có khoản lớn đến hạn trong 26 tuần.'
               )}
             </p>
           </Part>
@@ -170,22 +173,22 @@ export function RecommendTab() {
               <>
                 {creditPlans.map((c) => (
                   <p key={c.productId}>
-                    <strong>{c.productId}</strong>: rút <Figure fact={a.facts.get(`F-${caseId}-HEAD-QNET`) ?? planFact(a, c.productId, 'Q')}>{formatVnd(c.q)}</Figure>, chi phí chỉ báo{' '}
-                    <Figure fact={planFact(a, c.productId, 'COST')}>{formatVnd(c.cost)}</Figure> ({formatPct(c.costPctOfQ, 2)} của q).
+                    <strong>{c.productId}</strong>: vay <Figure fact={a.facts.get(`F-${caseId}-HEAD-QNET`) ?? planFact(a, c.productId, 'Q')}>{formatVnd(c.q)}</Figure>, chi phí ước tính{' '}
+                    <Figure fact={planFact(a, c.productId, 'COST')}>{formatVnd(c.cost)}</Figure> ({formatPct(c.costPctOfQ, 2)} số vay).
                   </p>
                 ))}
                 {a.headline ? (
                   <p>
-                    Tổng rút <Figure fact={a.facts.get(`F-${caseId}-HEAD-Q`)}>{formatVnd(a.headline.totalQ)}</Figure>, tổng chi phí{' '}
+                    Tổng cộng <Figure fact={a.facts.get(`F-${caseId}-HEAD-Q`)}>{formatVnd(a.headline.totalQ)}</Figure>, tổng chi phí{' '}
                     <Figure fact={a.facts.get(`F-${caseId}-HEAD-COST`)}>{formatVnd(a.headline.totalCost)}</Figure>.
                   </p>
                 ) : null}
               </>
             ) : (
-              <p>Chưa có phương án tín dụng đủ điều kiện.</p>
+              <p>Chưa có phương án vay nào đủ điều kiện.</p>
             )}
           </Part>
-          <Part n={4} title="Khoản rút bổ sung">
+          <Part n={4} title="Hạn mức nên dùng trước">
             {suppPlans.length > 0 ? (
               suppPlans.map((c) => (
                 <p key={c.productId}>
@@ -193,7 +196,7 @@ export function RecommendTab() {
                 </p>
               ))
             ) : (
-              <p className="text-fg-muted">Không có khoản rút bổ sung từ hạn mức hiện hữu.</p>
+              <p className="text-fg-muted">Khách không còn hạn mức nào để dùng.</p>
             )}
           </Part>
           <Part n={5} title="Nguồn và ngày trả nợ">
@@ -203,18 +206,18 @@ export function RecommendTab() {
                 <Figure fact={derivedFact(caseId, `${mainEval.productId}-REPAYDATE`, repay.date, 'date', `${mainEval.productId}: ngày thu dự kiến`, 'Ngày đến hạn của chứng từ nguồn trả nợ')}>{formatDate(repay.date)}</Figure>.
               </p>
             ) : (
-              <p>{mainEval?.sizing ? `${mainEval.sizing.sourceLabel}. Chưa có ngày thu cụ thể, RM cần xác nhận nguồn trả nợ có ngày.` : 'Chưa xác định vì chưa có phương án tín dụng.'}</p>
+              <p>{mainEval?.sizing ? `${mainEval.sizing.sourceLabel}. Chưa có ngày thu cụ thể, RM cần xác nhận nguồn trả nợ có ngày.` : 'Chưa có, vì chưa có phương án vay.'}</p>
             )}
           </Part>
-          <Part n={6} title="Phương án thay thế VPBank">
+          <Part n={6} title="Lựa chọn tại VPBank">
             {a.vpbankAlt?.plan ? (
               <p>
                 <Landmark className="mr-1 inline size-4" aria-hidden="true" />
-                <strong>{a.vpbankAlt.plan.productId}</strong>, chênh điểm{' '}
-                <Figure fact={planFact(a, a.vpbankAlt.plan.productId, 'SCORE')}>{a.vpbankAlt.scoreDelta === null ? '—' : a.vpbankAlt.scoreDelta.toFixed(2)}</Figure> so với #1.
+                <strong>{a.vpbankAlt.plan.productId}</strong>, thấp hơn{' '}
+                <Figure fact={planFact(a, a.vpbankAlt.plan.productId, 'SCORE')}>{a.vpbankAlt.scoreDelta === null ? '—' : viDecimal(Math.abs(a.vpbankAlt.scoreDelta), 2)}</Figure> điểm so với hạng 1.
               </p>
             ) : (
-              <p className="text-fg-muted">{a.vpbankAlt?.blockedBy ? `Chưa khả dụng: ${a.vpbankAlt.blockedBy}.` : 'Không áp dụng cho hồ sơ này (đã ở VPBank hoặc #1 là VPBank).'}</p>
+              <p className="text-fg-muted">{a.vpbankAlt?.blockedBy ? `Chưa khả dụng: ${a.vpbankAlt.blockedBy}.` : 'Không cần: khách chỉ chọn VPBank hoặc hạng 1 đã là VPBank.'}</p>
             )}
           </Part>
           <Part n={7} title="Rủi ro">
@@ -233,7 +236,7 @@ export function RecommendTab() {
           </Part>
           <Part n={8} title="Hồ sơ cần có">
             <p>
-              Đã xác minh <Figure fact={a.facts.get(`F-${caseId}-E`)}>{a.docs.verified}/{a.docs.total}</Figure> giấy tờ (E {formatPct(a.docs.total > 0 ? a.docs.verified / a.docs.total : 0, 0)}).
+              Đã xác minh <Figure fact={a.facts.get(`F-${caseId}-E`)}>{a.docs.verified}/{a.docs.total}</Figure> giấy tờ.
             </p>
             {a.docs.missing.length > 0 ? (
               <ul className="list-inside list-disc">
@@ -242,13 +245,13 @@ export function RecommendTab() {
                 ))}
               </ul>
             ) : (
-              <p className="text-fg-muted">Không thiếu giấy tờ cốt lõi.</p>
+              <p className="text-fg-muted">Đã đủ giấy tờ chính.</p>
             )}
           </Part>
           <Part n={9} title="Bước tiếp theo">
             <ol className="list-inside list-decimal space-y-1">
               {locked ? levers.map((l) => <li key={l.id}>{l.title}: {l.description}</li>) : null}
-              {!locked && a.docs.missing.length > 0 ? <li>Yêu cầu khách hàng bổ sung giấy tờ còn thiếu để nâng điểm E.</li> : null}
+              {!locked && a.docs.missing.length > 0 ? <li>Yêu cầu khách hàng bổ sung giấy tờ còn thiếu để tăng điểm giấy tờ.</li> : null}
               {!locked && creditPlans.length > 0 ? <li>RM đọc lại bản nháp và chốt trước khi gửi khách.</li> : null}
               <li>Bộ phận tín dụng của VPBank xét duyệt độc lập sau khi nhận hồ sơ.</li>
             </ol>
@@ -257,8 +260,8 @@ export function RecommendTab() {
       </section>
 
       <section aria-labelledby="c39-h" className="space-y-3">
-        <SectionTitle hint="Thông tư 39 · Tier A ngân hàng lấy, Tier B/C khách cung cấp">
-          <span id="c39-h">Gói hồ sơ sơ bộ Circular 39</span>
+        <SectionTitle hint="Phần nào ngân hàng tự lấy, phần nào khách nộp">
+          <span id="c39-h">Bộ hồ sơ vay theo Thông tư 39</span>
         </SectionTitle>
         <p className="rounded-md border border-dashed border-border-strong bg-surface-sunken px-3 py-2 text-center text-sm font-semibold text-fg-muted">{CIRCULAR39_WATERMARK}</p>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -266,28 +269,28 @@ export function RecommendTab() {
             <Card key={p.id} variant="flat">
               <CardHeader>
                 <CardTitle className="text-base">
-                  Trụ cột {p.id}: {p.name}
+                  {p.id}. {p.name}
                 </CardTitle>
                 <CardDescription>
-                  {p.bankFetches.length} mục ngân hàng lấy · {p.customerSupplies.length} mục khách cung cấp
+                  Ngân hàng tự lấy {p.bankFetches.length} · Khách nộp {p.customerSupplies.length}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
-                <PackList title="Ngân hàng tự lấy (Tier A)" items={p.bankFetches} side="bank" consentOk={consentOk} uploaded={a.deltas.uploadDocs} />
-                <PackList title="Khách cung cấp (Tier B/C)" items={p.customerSupplies} side="customer" consentOk={consentOk} uploaded={a.deltas.uploadDocs} />
+                <PackList title="Ngân hàng tự lấy" items={p.bankFetches} side="bank" consentOk={consentOk} uploaded={a.deltas.uploadDocs} />
+                <PackList title="Khách cần nộp" items={p.customerSupplies} side="customer" consentOk={consentOk} uploaded={a.deltas.uploadDocs} />
               </CardContent>
             </Card>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <WhyDisabled reason={permissions.canExportPack ? null : `${config?.shortLabel ?? 'Vai trò này'} không có quyền xuất gói hồ sơ sơ bộ.`}>
+          <WhyDisabled reason={permissions.canExportPack ? null : `${config?.shortLabel ?? 'Vai trò này'} không có quyền tải bộ hồ sơ.`}>
             <Button variant="accent" onClick={() => exportPack('json')} disabled={!consentOk || !permissions.canExportPack}>
-              <Download aria-hidden="true" /> Xuất gói hồ sơ sơ bộ (JSON)
+              <Download aria-hidden="true" /> Tải bộ hồ sơ (JSON)
             </Button>
           </WhyDisabled>
-          <WhyDisabled reason={permissions.canExportPack ? null : `${config?.shortLabel ?? 'Vai trò này'} không có quyền xuất gói hồ sơ sơ bộ.`}>
+          <WhyDisabled reason={permissions.canExportPack ? null : `${config?.shortLabel ?? 'Vai trò này'} không có quyền tải bộ hồ sơ.`}>
             <Button variant="outline" onClick={() => exportPack('txt')} disabled={!consentOk || !permissions.canExportPack}>
-              <FileText aria-hidden="true" /> Xuất văn bản
+              <FileText aria-hidden="true" /> Tải bản chữ
             </Button>
           </WhyDisabled>
           {!consentOk ? <span className="text-xs text-danger">Đồng ý dữ liệu đã thu hồi: không thể xuất gói hồ sơ.</span> : null}
@@ -308,7 +311,7 @@ function PackList({ title, items, side, consentOk, uploaded }: { title: string; 
             <li key={i.label} className="flex items-start gap-2">
               <s.Icon className={`mt-0.5 size-4 shrink-0 ${s.cls}`} aria-hidden="true" />
               <span>
-                {i.label} <Badge variant={i.tier === 'A' ? 'tier-a' : i.tier === 'B' ? 'tier-b' : 'tier-c'}>Tier {i.tier}</Badge>
+                {i.label} <Badge variant={i.tier === 'A' ? 'tier-a' : i.tier === 'B' ? 'tier-b' : 'tier-c'}>{TIER_LABEL[i.tier]}</Badge>
                 <span className="block text-xs text-fg-muted">
                   {s.text}
                   {i.note ? ` · ${i.note}` : ''}

@@ -24,7 +24,7 @@ export const STATUS_LABEL: Readonly<Record<ScopeStatus, string>> = {
 /** Plain status text with an icon. Never colour only. */
 export function ScopeStatusBadge({ status, className }: { status: ScopeStatus; className?: string }) {
   const Icon = status === 'ACTIVE' ? CheckCircle2 : status === 'REVOKED' ? CircleSlash : CircleDashed
-  const tone = status === 'ACTIVE' ? 'text-success' : status === 'REVOKED' ? 'text-danger' : 'text-fg-muted'
+  const tone = status === 'ACTIVE' ? 'text-green-800 dark:text-success' : status === 'REVOKED' ? 'text-danger' : 'text-fg-muted'
   return (
     <span className={cn('inline-flex items-center gap-1.5 text-sm font-semibold', tone, className)}>
       <Icon className="size-4" aria-hidden="true" />

@@ -32,7 +32,7 @@ import { SettingRow, SettingsSection } from './settings-ui'
 const NOTIFICATION_ROWS: readonly { key: keyof NotificationPrefs; title: string; description: string }[] = [
   { key: 'dueSoon', title: 'Hồ sơ sắp đến hạn', description: 'Báo khi số ngày còn lại xuống dưới 7.' },
   { key: 'draftPending', title: 'Bản nháp chờ ký duyệt', description: 'Báo khi có bản nháp sang bước rà soát.' },
-  { key: 'consentChange', title: 'Thay đổi đồng ý dữ liệu', description: 'Báo khi khách cấp hoặc thu hồi đồng ý.' },
+  { key: 'consentChange', title: 'Thay đổi đồng ý dữ liệu', description: 'Báo khi khách cấp hoặc khách ngừng chia sẻ.' },
   { key: 'documentUploaded', title: 'Chứng từ mới từ khách', description: 'Báo khi khách tải lên hoặc xác nhận chứng từ.' },
   { key: 'emailDigest', title: 'Tóm tắt qua email mỗi sáng', description: 'Gửi một email sau lần quét 06:00.' },
 ]
@@ -179,9 +179,9 @@ export function WorkspaceTab() {
       </SettingsSection>
 
       {isInternalRole(role) ? (
-        <SettingsSection title="Bộ lọc hàng đợi đã lưu" description="Tạo bộ lọc mới từ màn hình Hàng đợi, rồi đổi tên hoặc xoá tại đây.">
+        <SettingsSection title="Bộ lọc danh sách ưu tiên đã lưu" description="Tạo bộ lọc mới từ màn hình Danh sách ưu tiên, rồi đổi tên hoặc xoá tại đây.">
           {prefs.queuePresets.length === 0 ? (
-            <EmptyState icon={SearchX} title="Chưa có bộ lọc đã lưu" description="Lọc hàng đợi theo ưu tiên hoặc tín hiệu rồi chọn lưu bộ lọc." actionLabel="Mở hàng đợi" onAction={() => navigate('/app/queue')} className="py-8" />
+            <EmptyState icon={SearchX} title="Chưa có bộ lọc đã lưu" description="Lọc danh sách ưu tiên theo ưu tiên hoặc tín hiệu rồi chọn lưu bộ lọc." actionLabel="Mở danh sách ưu tiên" onAction={() => navigate('/app/queue')} className="py-8" />
           ) : (
             <ul className="divide-y divide-border-subtle">
               {prefs.queuePresets.map((p) => (

@@ -21,7 +21,7 @@ const DEFAULT_BIZ = 'SME0001'
 
 const NAV = [
   { to: '', label: 'Tổng quan', Icon: Home, end: true },
-  { to: '/chat', label: 'Hỏi AI Agent', Icon: MessageSquareText, end: false },
+  { to: '/chat', label: 'Hỏi trợ lý AI', Icon: MessageSquareText, end: false },
   { to: '/consent', label: 'Quyền chia sẻ', Icon: ShieldCheck, end: false },
   { to: '/upload', label: 'Giấy tờ', Icon: FileUp, end: false },
   { to: '/hkd', label: 'Hộ kinh doanh', Icon: Store, end: false },
@@ -59,7 +59,7 @@ function PortalNav({ showHkd }: { showHkd: boolean }) {
   const { search } = useLocation()
   return (
     <nav aria-label="Các mục của cổng khách hàng" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="flex min-w-max gap-1 rounded-card bg-surface-sunken p-1">
+      <ul className="flex min-w-max gap-1 w-fit rounded-card border border-border-subtle bg-surface-raised p-1">
         {NAV.filter((n) => showHkd || n.to !== '/hkd').map(({ to, label, Icon, end }) => (
           <li key={label}>
             <NavLink
@@ -68,7 +68,7 @@ function PortalNav({ showHkd }: { showHkd: boolean }) {
               className={({ isActive }) =>
                 cn(
                   'inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-input px-4 text-[15px] font-semibold transition-colors duration-150',
-                  isActive ? 'bg-surface-raised text-fg shadow-sm' : 'text-fg-muted hover:text-fg',
+                  isActive ? 'bg-fg text-canvas' : 'text-fg-muted hover:text-fg',
                 )
               }
             >
@@ -107,11 +107,11 @@ export function PortalPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 text-base leading-relaxed">
+    <div className="mx-auto w-full max-w-4xl space-y-6 text-base leading-relaxed">
       <PageHeader
         eyebrow="Cổng khách hàng"
-        title="Xin chào, đây là tình hình của bạn"
-        description={ownId ? `Hồ sơ ${profiles[0]?.token ?? ''}: xem tiền của bạn, chọn dữ liệu được chia sẻ và gửi giấy tờ cho RM.` : 'Xem trước cổng khách hàng. Chọn một hồ sơ bên dưới.'}
+        title="Dòng tiền của bạn"
+        description={ownId ? `Xem dòng tiền sắp tới, chọn dữ liệu chia sẻ và gửi giấy tờ cho chuyên viên của bạn.` : 'Xem trước cổng khách hàng. Chọn một hồ sơ bên dưới.'}
         className="pb-5"
       />
 

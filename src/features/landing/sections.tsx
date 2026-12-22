@@ -20,19 +20,19 @@ const STEPS = [
   {
     icon: Radar,
     title: 'Báo sớm',
-    text: 'Mỗi sáng CapMate rà toàn bộ hồ sơ, tìm doanh nghiệp sắp thiếu tiền và xếp theo mức gấp.',
-    detail: 'Hàng đợi ghi rõ ngày đến hạn và số tiền cần chuẩn bị',
+    text: 'Mỗi sáng CapMate quét toàn bộ hồ sơ, tìm doanh nghiệp sắp thiếu tiền và xếp ai gấp nhất lên đầu.',
+    detail: 'Thấy ngay hạn trả và số tiền cần chuẩn bị',
   },
   {
     icon: Activity,
     title: 'Cho thấy rõ',
-    text: 'Biểu đồ 26 tuần chỉ ra tuần cạn tiền và số ngày còn lại. Mỗi phương án được kiểm tra qua 10 điều kiện.',
+    text: 'Biểu đồ 26 tuần cho biết tuần nào hết tiền, còn bao nhiêu ngày. Mỗi phương án đều được kiểm tra điều kiện trước.',
     detail: 'Thử một tình huống mới trong chưa đầy 1 giây',
   },
   {
     icon: PenLine,
-    title: 'Cán bộ xem rồi mới gửi',
-    text: 'Bản nháp có nguồn cho từng con số. Cán bộ quan hệ khách hàng sửa và ký, sau đó bạn mới thấy khuyến nghị.',
+    title: 'Chuyên viên xem rồi mới gửi',
+    text: 'Con số nào cũng xem được nguồn. Chuyên viên của bạn đọc, sửa và ký, sau đó bạn mới nhận tư vấn.',
     detail: 'Đây là tư vấn, quyết định cho vay do bộ phận thẩm định',
   },
 ] as const
@@ -65,7 +65,7 @@ export function Workflow() {
 function Metric({ value, suffix, label, note }: { value: ReactNode; suffix?: string; label: string; note: string }) {
   return (
     <div className="rounded-card border border-border-subtle bg-surface-raised p-4 sm:p-5">
-      <p className="font-mono text-2xl font-semibold tabular-nums text-fg sm:text-3xl">
+      <p className="font-figure text-2xl font-semibold tabular-nums text-fg sm:text-3xl">
         {value}
         {suffix ? <span className="text-fg-subtle">{suffix}</span> : null}
       </p>
@@ -79,7 +79,7 @@ const SAFETY = [
   { icon: ShieldCheck, title: 'Chỉ là tư vấn', text: 'Mọi màn hình tư vấn đều ghi rõ đây không phải quyết định duyệt vay.' },
   { icon: EyeOff, title: 'Giấu danh tính doanh nghiệp', text: 'Doanh nghiệp chỉ hiện bằng mã như BIZ_7F3A. Không có tên, mã số thuế hay số tài khoản.' },
   { icon: Lock, title: 'Thu hồi là dừng ngay', text: 'Khi bạn rút đồng ý, các phân tích dùng dữ liệu đó dừng lại và được ghi vào hồ sơ.' },
-  { icon: FileCheck2, title: 'Mọi thao tác đều có dấu vết', text: 'Việc cán bộ làm trên hồ sơ được ghi lại, không sửa được, để bộ phận kiểm soát xem lại.' },
+  { icon: FileCheck2, title: 'Mọi thao tác đều có dấu vết', text: 'Việc chuyên viên làm trên hồ sơ được ghi lại, không sửa được, để bộ phận kiểm soát xem lại.' },
 ] as const
 
 export function MetricsAndSafety() {
@@ -118,7 +118,7 @@ export function CtaBand() {
     <BlurFade inView>
       <div className="flex flex-col items-start justify-between gap-6 rounded-overlay border border-border-subtle bg-surface-raised p-6 sm:p-10 md:flex-row md:items-center">
         <div className="max-w-xl">
-          <h2 className="text-2xl font-display text-fg sm:text-3xl">Xem một hồ sơ từ lúc báo sớm đến lúc cán bộ ký.</h2>
+          <h2 className="text-2xl font-display text-fg sm:text-3xl">Xem một hồ sơ từ lúc báo sớm đến lúc chuyên viên ký.</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-fg-muted">Chọn một trong 5 vai trò demo và vào thẳng, không cần đăng ký.</p>
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
@@ -156,7 +156,7 @@ const FOOTER_COLS: readonly { title: string; links: readonly { label: string; to
     title: 'Tài nguyên',
     links: [
       { label: 'Danh mục 25 sản phẩm', to: '/login?next=/app/products' },
-      { label: 'Hàng đợi hôm nay', to: '/login?next=/app/queue' },
+      { label: 'Ưu tiên hôm nay', to: '/login?next=/app/queue' },
       { label: 'Đăng ký tài khoản', to: '/register' },
       { label: 'Quên mật khẩu', to: '/forgot-password' },
     ],

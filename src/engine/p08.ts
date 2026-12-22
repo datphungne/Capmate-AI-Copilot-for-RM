@@ -19,7 +19,7 @@ export function evaluateP08(sme: Sme, opexMonthly: number, f: Forecast, store?: 
       'ratio',
       `Biên lãi gộp trừ chi phí vận hành (${(sme.gm * 100).toFixed(2)}% - ${(sme.oxr * 100).toFixed(2)}%)`,
       'Tier A',
-      'P08: GM - OpEx < -0,5 điểm % VÀ N > OpEx_tháng',
+      'P08: GM - OpEx < -0,5 điểm phần trăm VÀ N > OpEx_tháng',
     )
     store.put(factId(sme.id, 'P08', 'LOCK'), triggered ? 'DO_NOT_BORROW' : 'KHÔNG KHOÁ', 'text', 'Trạng thái khoá P08', 'Tier A')
     store.put(factId(sme.id, 'P09'), structuralAudit ? 'CẦN KIỂM TRA' : 'KHÔNG', 'text', 'P09: ≥ 20 tuần âm và B(26) < 0', 'Tier A')

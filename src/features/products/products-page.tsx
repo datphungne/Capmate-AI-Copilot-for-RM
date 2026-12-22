@@ -151,32 +151,32 @@ function ProductSheet({ product, onClose }: { product: Product | null; onClose: 
               <p className="text-sm">{product.description}</p>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                 <Term label="Lãi suất năm">
-                  <span className="font-mono tabular-nums">{rateText(product)}</span> <FactChip fact={productFact(product, 'RATE', 'lãi suất tối thiểu', product.rateMin, 'ratio', 'Danh mục sản phẩm 03/12/2026')} />
+                  <span className="font-figure tabular-nums">{rateText(product)}</span> <FactChip fact={productFact(product, 'RATE', 'lãi suất tối thiểu', product.rateMin, 'ratio', 'Danh mục sản phẩm 03/12/2026')} />
                   <span className="block text-2xs text-fg-muted">{product.rateBasis}</span>
                 </Term>
                 <Term label="Phí khoản vay">
-                  <span className="font-mono tabular-nums">{formatPct(product.feePct, 2)}</span> <FactChip fact={productFact(product, 'FEE', 'phí khoản vay', product.feePct, 'ratio', 'Danh mục sản phẩm 03/12/2026')} />
+                  <span className="font-figure tabular-nums">{formatPct(product.feePct, 2)}</span> <FactChip fact={productFact(product, 'FEE', 'phí khoản vay', product.feePct, 'ratio', 'Danh mục sản phẩm 03/12/2026')} />
                 </Term>
                 <Term label="Hạn mức tối đa">
-                  <span className="font-mono tabular-nums">{capText(product)}</span> <FactChip fact={productFact(product, 'CAP', 'hạn mức tối đa', product.capVnd, 'VND', 'Danh mục sản phẩm 03/12/2026')} />
+                  <span className="font-figure tabular-nums">{capText(product)}</span> <FactChip fact={productFact(product, 'CAP', 'hạn mức tối đa', product.capVnd, 'VND', 'Danh mục sản phẩm 03/12/2026')} />
                 </Term>
                 <Term label="Giải ngân">
-                  <span className="font-mono tabular-nums">{product.disbursementDays} ngày</span> <FactChip fact={productFact(product, 'DAYS', 'số ngày giải ngân', product.disbursementDays, 'days', 'Danh mục sản phẩm 03/12/2026')} />
+                  <span className="font-figure tabular-nums">{product.disbursementDays} ngày</span> <FactChip fact={productFact(product, 'DAYS', 'số ngày giải ngân', product.disbursementDays, 'days', 'Danh mục sản phẩm 03/12/2026')} />
                 </Term>
                 <Term label="Kỳ hạn tối đa">
-                  <span className="font-mono tabular-nums">{product.maxTenorDays} ngày</span>
+                  <span className="font-figure tabular-nums">{product.maxTenorDays} ngày</span>
                 </Term>
                 <Term label="Tỷ lệ ứng trước">
-                  <span className="font-mono tabular-nums">{formatPct(product.advanceRate, 0)}</span>
+                  <span className="font-figure tabular-nums">{formatPct(product.advanceRate, 0)}</span>
                 </Term>
                 <Term label="Nguồn tài sản">{SOURCE_LABEL[product.source]}</Term>
                 <Term label="Tài sản bảo đảm">{COLLATERAL_LABEL[product.collateral]}</Term>
-                <Term label="Phạm vi">{product.scope === 'tu_van_vpbank' ? 'Tư vấn VPBank' : 'Thị trường'}</Term>
+                <Term label="Phạm vi">{product.scope === 'tu_van_vpbank' ? 'Tư vấn VPBank' : 'Nhiều ngân hàng'}</Term>
                 <Term label="Đối tượng">{SEGMENT_LABEL[product.segment]}</Term>
                 <Term label="CIC tối đa">Nhóm {product.maxCic}</Term>
                 <Term label="Hoạt động tối thiểu">{product.minMonths} tháng</Term>
                 <Term label="Doanh thu tối thiểu">
-                  <span className="font-mono tabular-nums">{product.minRevenueVnd > 0 ? formatVnd(product.minRevenueVnd, { compact: true }) : 'Không yêu cầu'}</span>
+                  <span className="font-figure tabular-nums">{product.minRevenueVnd > 0 ? formatVnd(product.minRevenueVnd, { compact: true }) : 'Không yêu cầu'}</span>
                 </Term>
                 <Term label="Ngành áp dụng">{product.industries === 'all' ? 'Mọi ngành' : `${product.industries.length} ngành`}</Term>
               </dl>
@@ -276,7 +276,7 @@ export function ProductsPage() {
     }
   }
 
-  const header = <PageHeader eyebrow="Danh mục" title="Sản phẩm tài trợ" description={`${CATALOGUE.length} sản phẩm vốn lưu động. Số liệu theo danh mục snapshot 03/12/2026.`} />
+  const header = <PageHeader eyebrow="Danh mục" title="Sản phẩm tài trợ" description={`${CATALOGUE.length} sản phẩm vốn lưu động. Cập nhật ngày 03/12/2026.`} />
 
   if (load === 'loading')
     return (
@@ -354,7 +354,7 @@ export function ProductsPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Có hoặc không TSBĐ</SelectItem>
+                <SelectItem value="all">Có hoặc không tài sản bảo đảm</SelectItem>
                 <SelectItem value="yes">Cần tài sản bảo đảm</SelectItem>
                 <SelectItem value="no">Không cần tài sản bảo đảm</SelectItem>
               </SelectContent>
@@ -427,7 +427,7 @@ export function ProductsPage() {
                         </span>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={p.scope === 'tu_van_vpbank' ? 'secondary' : 'outline'}>{p.scope === 'tu_van_vpbank' ? 'VPBank' : 'Thị trường'}</Badge>
+                        <Badge variant={p.scope === 'tu_van_vpbank' ? 'secondary' : 'outline'}>{p.scope === 'tu_van_vpbank' ? 'VPBank' : 'Nhiều ngân hàng'}</Badge>
                       </TableCell>
                       <TableCell numeric>
                         {rateText(p)} <FactChip fact={productFact(p, 'RATE', 'lãi suất tối thiểu', p.rateMin, 'ratio', 'Danh mục sản phẩm 03/12/2026')} />
@@ -457,7 +457,7 @@ export function ProductsPage() {
               <Button variant="outline" size="sm" disabled={safePage === 0} onClick={() => setPage(safePage - 1)} aria-label="Trang trước">
                 <ChevronLeft aria-hidden />
               </Button>
-              <span className="font-mono tabular-nums">
+              <span className="font-figure tabular-nums">
                 {safePage + 1} / {pages}
               </span>
               <Button variant="outline" size="sm" disabled={safePage >= pages - 1} onClick={() => setPage(safePage + 1)} aria-label="Trang sau">

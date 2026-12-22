@@ -54,7 +54,7 @@ export function allowedTargets(state: CaseState, perms: RolePermissions): readon
 export function moveBlockedReason(state: CaseState, perms: RolePermissions, roleName: string): string | null {
   if (allowedTargets(state, perms).length > 0) return null
   if (ALLOWED_TRANSITIONS[state].length === 0) return 'Hồ sơ đã đóng, không chuyển trạng thái được nữa.'
-  return `${roleName} chỉ xem pipeline, không có quyền chuyển trạng thái.`
+  return `${roleName} chỉ xem tiến độ hồ sơ, không có quyền chuyển trạng thái.`
 }
 
 export function AssigneeAvatar({ name }: { name: string | null }) {
@@ -162,13 +162,13 @@ export function PipelineCard({ card, perms, roleName, onOpen, onMove }: Pipeline
         {card.subtitle}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        {card.priority ? <StatusBadge kind="priority" value={card.priority} compact /> : <Badge variant="neutral">Theo dõi</Badge>}
+        {card.priority ? <StatusBadge kind="priority" value={card.priority} compact /> : <Badge variant="neutral">Ổn định</Badge>}
         {card.isIntake ? <Badge variant="outline">Nhập tay</Badge> : null}
       </div>
       <dl className="mt-2 space-y-1 text-xs">
         <div className="flex items-center justify-between gap-2">
-          <dt className="text-fg-muted">Nhu cầu N</dt>
-          <dd className="flex items-center gap-1 font-mono tabular-nums">
+          <dt className="text-fg-muted">Số vốn cần</dt>
+          <dd className="flex items-center gap-1 font-figure tabular-nums">
             {formatVnd(card.need, { compact: true })}
             <FactChip fact={card.needFact} className="px-1">
               <Link2 aria-hidden className="size-3" />
@@ -179,7 +179,7 @@ export function PipelineCard({ card, perms, roleName, onOpen, onMove }: Pipeline
           <dt className="flex items-center gap-1 text-fg-muted">
             <Clock aria-hidden className="size-3" /> Hạn
           </dt>
-          <dd className={cn('whitespace-nowrap font-mono text-2xs tabular-nums', due.late && 'font-semibold text-danger')}>{due.text}</dd>
+          <dd className={cn('whitespace-nowrap font-figure text-2xs tabular-nums', due.late && 'font-semibold text-danger')}>{due.text}</dd>
         </div>
       </dl>
       <div className="mt-3 flex items-center justify-between border-t border-border-subtle pt-2">
@@ -252,7 +252,7 @@ function Summary({ card, intake }: { card: PipelineCardData; intake: IntakeCase 
     <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
       <div>
         <dt className="text-2xs text-fg-muted">Nhu cầu vốn</dt>
-        <dd className="font-mono font-semibold tabular-nums">
+        <dd className="font-figure font-semibold tabular-nums">
           {formatVnd(card.need, { compact: true })}
             <FactChip fact={card.needFact} className="px-1">
               <Link2 aria-hidden className="size-3" />
@@ -261,7 +261,7 @@ function Summary({ card, intake }: { card: PipelineCardData; intake: IntakeCase 
       </div>
       <div>
         <dt className="text-2xs text-fg-muted">Hạn xử lý</dt>
-        <dd className={cn('whitespace-nowrap font-mono text-2xs tabular-nums', due.late && 'font-semibold text-danger')}>{due.text}</dd>
+        <dd className={cn('whitespace-nowrap font-figure text-2xs tabular-nums', due.late && 'font-semibold text-danger')}>{due.text}</dd>
       </div>
       <div>
         <dt className="text-2xs text-fg-muted">Ngành / nhóm</dt>
@@ -269,17 +269,17 @@ function Summary({ card, intake }: { card: PipelineCardData; intake: IntakeCase 
       </div>
       <div>
         <dt className="text-2xs text-fg-muted">Ưu tiên</dt>
-        <dd>{card.priority ? <StatusBadge kind="priority" value={card.priority} /> : <Badge variant="neutral">Theo dõi</Badge>}</dd>
+        <dd>{card.priority ? <StatusBadge kind="priority" value={card.priority} /> : <Badge variant="neutral">Ổn định</Badge>}</dd>
       </div>
       {intake ? (
         <>
           <div>
             <dt className="text-2xs text-fg-muted">Phạm vi</dt>
-            <dd>{intake.scope === 'v' ? 'VPBank' : 'Thị trường'}</dd>
+            <dd>{intake.scope === 'v' ? 'VPBank' : 'Nhiều ngân hàng'}</dd>
           </div>
           <div>
             <dt className="text-2xs text-fg-muted">Tạo lúc</dt>
-            <dd className="font-mono text-xs tabular-nums">{ictText(intake.createdAt)}</dd>
+            <dd className="font-figure text-xs tabular-nums">{ictText(intake.createdAt)}</dd>
           </div>
           {intake.note ? (
             <div className="col-span-2">
@@ -355,7 +355,7 @@ export function CaseSheet({ card, intake, perms, roleName, onClose, onMove }: Ca
                   <StatusBadge kind="state" value={card.state} />
                 </SheetTitle>
                 <SheetDescription>
-                  <span className="font-mono">{card.caseId}</span> · {card.isIntake ? 'Hồ sơ nhập tay' : 'Hồ sơ từ hàng đợi 06:00'}
+                  <span className="font-mono">{card.caseId}</span> · {card.isIntake ? 'Hồ sơ nhập tay' : 'Hồ sơ từ danh sách ưu tiên'}
                 </SheetDescription>
               </SheetHeader>
 
@@ -479,7 +479,7 @@ export function CaseSheet({ card, intake, perms, roleName, onClose, onMove }: Ca
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
         title="Xoá hồ sơ nhập tay?"
-        description={card ? `Hồ sơ ${card.token} (${card.caseId}) sẽ bị xoá khỏi pipeline. Thao tác này được ghi vào nhật ký.` : undefined}
+        description={card ? `Hồ sơ ${card.token} (${card.caseId}) sẽ bị xoá khỏi danh sách theo dõi. Thao tác này được ghi vào nhật ký.` : undefined}
         confirmLabel="Xoá hồ sơ"
         destructive
         onConfirm={deleteCase}

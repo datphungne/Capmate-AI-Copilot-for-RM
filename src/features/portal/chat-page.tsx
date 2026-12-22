@@ -35,6 +35,24 @@ function guardrailVariant(label: string): 'danger' | 'warning' | 'info' | 'outli
   return 'outline'
 }
 
+const GUARDRAIL_TEXT: readonly (readonly [RegExp, string])[] = [
+  [/^H1/, 'Chỉ dùng dữ liệu bạn cho phép'],
+  [/^H2/, 'Hỏi tối đa 3 câu để làm rõ'],
+  [/^H3: Chờ/, 'Chờ chuyên viên duyệt'],
+  [/^H3/, 'Chuyên viên đã duyệt'],
+  [/^H4/, 'Chỉ tư vấn, không cam kết vay'],
+  [/^P08/, 'Lúc này không nên vay thêm'],
+  [/^FR-15/, 'Tính bằng công thức, không phải AI đoán'],
+  [/^BR-SCOPE-01: Chỉ/, 'Chỉ sản phẩm VPBank'],
+  [/^BR-SCOPE-01/, 'So sánh nhiều ngân hàng'],
+  [/^BR-ADVISORY/, 'Ưu tiên cách không cần vay'],
+]
+
+/** Rule codes stay in the audit log; customers read the plain meaning. */
+function guardrailLabel(code: string): string {
+  return GUARDRAIL_TEXT.find(([pattern]) => pattern.test(code))?.[1] ?? code.replace(/^[A-Z]+(?:-[A-Z]+)*-?\d*:\s*/, '')
+}
+
 export function ChatPage({ profile }: { profile: PortalProfile }) {
   const to = usePortalTo()
   const { permissions, config } = usePermissions()
@@ -141,7 +159,7 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
     }
   }
 
-  const scopeLabel = profile.sme.sc === 'm' ? 'Market trung lập' : 'VPBank'
+  const scopeLabel = profile.sme.sc === 'm' ? 'So nhiều ngân hàng' : 'Sản phẩm VPBank'
   const isStaffPreview = !permissions.ownBusinessOnly
 
   return (
@@ -162,10 +180,10 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
               <Badge variant="secondary">{scopeLabel}</Badge>
               <Badge variant={consentOk ? 'success' : 'danger'}>
                 <ShieldCheck className="size-3.5" aria-hidden="true" />
-                {consentOk ? 'H1: Đã bật chia sẻ' : 'H1: Chưa bật chia sẻ'}
+                {consentOk ? 'Đã bật chia sẻ dữ liệu' : 'Chưa bật chia sẻ dữ liệu'}
               </Badge>
               <Badge variant={caseState === 'RELEASED' ? 'success' : 'warning'}>
-                {caseState === 'RELEASED' ? 'H3: RM đã phát hành' : 'H3: Chờ RM duyệt'}
+                {caseState === 'RELEASED' ? 'Chuyên viên đã gửi tư vấn' : 'Chờ chuyên viên duyệt'}
               </Badge>
             </div>
           </div>
@@ -202,9 +220,9 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
             <div className="flex min-w-0 items-start gap-3">
               <ShieldAlert className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
               <div className="min-w-0 space-y-1">
-                <p className="text-base font-semibold text-fg">H1 Consent Gate: chưa bật đủ quyền chia sẻ</p>
+                <p className="text-base font-semibold text-fg">Bạn chưa bật đủ quyền chia sẻ dữ liệu</p>
                 <p className="text-sm leading-relaxed text-fg-muted">
-                  AI Agent không truy cập hay hiển thị số liệu tài chính khi 3 phạm vi chia sẻ dữ liệu chưa được bật.
+                  Trợ lý AI không truy cập hay hiển thị số liệu tài chính khi bạn chưa bật đủ 3 quyền chia sẻ dữ liệu.
                 </p>
               </div>
             </div>
@@ -219,7 +237,7 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
         <div
           role="log"
           aria-live="polite"
-          aria-label="Hội thoại với AI Agent"
+          aria-label="Hội thoại với trợ lý AI"
           className="max-h-[34rem] space-y-4 overflow-y-auto p-4 sm:p-5"
         >
           {displayMessages.map((msg) => {
@@ -248,11 +266,11 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
                     ) : (
                       <>
                         <Bot className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
-                        <span>AI Agent CapMate</span>
+                        <span>Trợ lý CapMate</span>
                       </>
                     )}
                     {msg.ts ? (
-                      <span className="ml-auto font-mono text-2xs font-normal tabular-nums">
+                      <span className="ml-auto font-figure text-2xs font-normal tabular-nums">
                         {formatIctTimestamp(msg.ts)}
                       </span>
                     ) : null}
@@ -264,7 +282,7 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
                     <div className="flex flex-wrap gap-1.5 pt-0.5">
                       {msg.guardrails.map((g) => (
                         <Badge key={g} variant={guardrailVariant(g)} className="whitespace-normal break-words text-left">
-                          {g}
+                          {guardrailLabel(g)}
                         </Badge>
                       ))}
                     </div>
@@ -322,12 +340,12 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
 
         <form onSubmit={handleSubmit} className="space-y-2 border-t border-border-subtle bg-surface-raised p-4 sm:p-5">
           <Label htmlFor="customer-chat-input" className="block text-sm font-semibold text-fg">
-            Nhắn tin cho AI Agent
+            Nhắn tin cho trợ lý AI
           </Label>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
             <Textarea
               id="customer-chat-input"
-              aria-label="Nhắn tin cho AI Agent"
+              aria-label="Nhắn tin cho trợ lý AI"
               rows={2}
               maxLength={500}
               value={input}
@@ -341,7 +359,7 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
               Gửi
             </Button>
           </div>
-          <Helper>Nhấn Enter để gửi, Shift+Enter để xuống dòng. Mọi thông tin cá nhân (SĐT, MST, email) được che PII trước khi ghi nhật ký kiểm toán.</Helper>
+          <Helper>Nhấn Enter để gửi, Shift+Enter để xuống dòng. Mọi thông tin cá nhân (SĐT, MST, email) được che trước khi lưu nhật ký.</Helper>
         </form>
       </Card>
 

@@ -36,14 +36,14 @@ export function StatMetric({ label, value, unit, delta, hint, fact, className }:
         <p className="text-xs font-semibold text-fg-muted">{label}</p>
         {fact}
       </div>
-      <p className="mt-2 font-mono text-3xl font-semibold tracking-tight text-fg tabular-nums">
+      <p className="mt-2 font-figure text-3xl font-semibold tracking-tight text-fg tabular-nums">
         {value}
         {unit ? <span className="ml-1 text-sm font-medium text-fg-muted">{unit}</span> : null}
       </p>
       {delta || hint ? (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           {delta ? (
-            <span className={cn('inline-flex items-center gap-0.5 font-mono font-medium tabular-nums', SENTIMENT[delta.sentiment ?? 'neutral'])}>
+            <span className={cn('inline-flex items-center gap-0.5 font-figure font-medium tabular-nums', SENTIMENT[delta.sentiment ?? 'neutral'])}>
               <Arrow aria-hidden className="size-3.5" />
               {delta.text}
             </span>

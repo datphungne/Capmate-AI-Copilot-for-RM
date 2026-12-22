@@ -102,7 +102,7 @@ export function ConsentPage({ profile }: { profile: PortalProfile }) {
   function grantAll() {
     grant(id)
     setHalt(null)
-    toast.success('Đã bật cả 3 quyền', 'RM có thể tiếp tục dự báo dòng tiền cho bạn.')
+    toast.success('Đã bật cả 3 quyền', 'Chuyên viên có thể tiếp tục dự báo dòng tiền cho bạn.')
   }
 
   const targetName = target?.kind === 'all' ? 'cả 3 quyền' : target?.kind === 'scope' ? `“${PLAIN_SCOPE[target.scope]}”` : ''
@@ -124,7 +124,7 @@ export function ConsentPage({ profile }: { profile: PortalProfile }) {
             <p>Chúng tôi đã ngừng xem dữ liệu này.</p>
             <p>
               {halt.draftInvalidated
-                ? 'Lời khuyên đang soạn (chưa gửi cho bạn) đã bị huỷ. RM sẽ không dùng nó nữa.'
+                ? 'Lời khuyên đang soạn (chưa gửi cho bạn) đã bị huỷ. Chuyên viên sẽ không dùng nó nữa.'
                 : 'Lời khuyên đã gửi trước đó vẫn được giữ lại, nhưng sẽ không được cập nhật thêm.'}
             </p>
           </div>

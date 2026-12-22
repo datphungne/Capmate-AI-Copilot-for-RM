@@ -14,7 +14,7 @@ type PreviewTab = 'queue' | 'cash' | 'plans'
 
 const PRIORITY_PLAIN = {
   P1: { label: 'Gấp', variant: 'p1' },
-  P2: { label: 'Theo dõi', variant: 'p2' },
+  P2: { label: 'Cần sớm', variant: 'p2' },
   P3: { label: 'Thấp', variant: 'p3' },
 } as const
 
@@ -62,7 +62,7 @@ function QueueTab({ cases, selected, onSelect, urgent }: { cases: readonly DemoA
                 <span className="mt-1 block text-xs text-fg-muted">
                   {due.date ? (
                     <>
-                      Hạn trả <span className="font-mono tabular-nums">{due.date}</span> · {due.note}
+                      Hạn trả <span className="font-figure tabular-nums">{due.date}</span> · {due.note}
                     </>
                   ) : (
                     'Chưa có khoản đến hạn trả'
@@ -70,7 +70,7 @@ function QueueTab({ cases, selected, onSelect, urgent }: { cases: readonly DemoA
                 </span>
               </span>
               <span className="shrink-0 text-right">
-                <span className="block font-mono text-sm font-semibold tabular-nums text-fg">{vndShort(a.forecast.nCeil)}</span>
+                <span className="block font-figure text-sm font-semibold tabular-nums text-fg">{vndShort(a.forecast.nCeil)}</span>
                 <span className="block text-xs text-fg-subtle">cần chuẩn bị</span>
               </span>
             </button>
@@ -85,7 +85,7 @@ function Stat({ label, value, chip }: { label: string; value: string; chip: Reac
   return (
     <div className="min-w-0 rounded-input border border-border-subtle bg-surface-raised px-3 py-2.5">
       <p className="text-xs leading-snug text-fg-muted">{label}</p>
-      <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-fg">{value}</p>
+      <p className="mt-0.5 font-figure text-sm font-semibold tabular-nums text-fg">{value}</p>
       <div className="mt-1">{chip}</div>
     </div>
   )
@@ -105,7 +105,7 @@ function CashTab({ c, urgent }: { c: DemoAnalysis; urgent: boolean }) {
         <Stat label="Số dư thấp nhất" value={vndShort(f.minB)} chip={<FactChip fact={a.facts.get(f.factIds.minB)} id={f.factIds.minB}>Nguồn</FactChip>} />
         <Stat label="Số tiền cần chuẩn bị" value={vndShort(f.nCeil)} chip={<FactChip fact={a.facts.get(f.factIds.N)} id={f.factIds.N}>Nguồn</FactChip>} />
         <Stat
-          label="Còn tới hạn trả"
+          label="Còn lại"
           value={f.slackDays === null ? 'Chưa có' : `${f.slackDays} ngày`}
           chip={<FactChip fact={a.facts.get(f.factIds.slack)} id={f.factIds.slack}>Nguồn</FactChip>}
         />
@@ -157,7 +157,7 @@ function PlansTab({ c, urgent }: { c: DemoAnalysis; urgent: boolean }) {
                     Từ hạng {before}
                   </span>
                 ) : null}
-                <span className="shrink-0 font-mono text-sm font-semibold tabular-nums text-fg">{score.toFixed(0)}</span>
+                <span className="shrink-0 font-figure text-sm font-semibold tabular-nums text-fg">{score.toFixed(0)}</span>
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
                 <div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(4, Math.min(100, score))}%` }} />
@@ -194,7 +194,7 @@ export function HeroPreview({ className }: { className?: string }) {
         ) : (
           <Tabs value={tab} onValueChange={(v) => setTab(v as PreviewTab)}>
             <TabsList aria-label="Màn hình xem thử" className="flex w-full">
-              <TabsTrigger value="queue" className="h-11 flex-1">Hàng đợi</TabsTrigger>
+              <TabsTrigger value="queue" className="h-11 flex-1">Danh sách ưu tiên</TabsTrigger>
               <TabsTrigger value="cash" className="h-11 flex-1">Dòng tiền</TabsTrigger>
               <TabsTrigger value="plans" className="h-11 flex-1">Phương án</TabsTrigger>
             </TabsList>

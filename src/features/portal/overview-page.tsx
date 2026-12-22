@@ -34,8 +34,8 @@ function buildConclusion(a: CaseAnalysis, released: boolean): Conclusion {
   const week = f.firstNegWeek ?? f.minWeek
   const range = formatRange(weekStart(week), weekEnd(week))
   const by = f.criticalDate ? ` trước ngày ${formatDayMonth(f.criticalDate)}` : ''
-  const prepare = released ? ` Chuẩn bị khoảng ${plainMoney(f.nCeil)}${by} là yên tâm.` : ` Có thể cần thêm khoảng ${plainMoney(f.nCeil)}${by}, RM sẽ cùng bạn tìm cách phù hợp.`
-  if (f.F > 0) return { tone: 'warn', text: `Dòng tiền có thể hơi căng vào tuần ${range}.${prepare}` }
+  const prepare = released ? ` Bạn nên chuẩn bị khoảng ${plainMoney(f.nCeil)}${by}.` : ` Bạn nên chuẩn bị thêm khoảng ${plainMoney(f.nCeil)}${by}.`
+  if (f.F > 0) return { tone: 'warn', text: `Tuần ${range}, tiền của bạn có thể hơi căng.${prepare}` }
   return { tone: 'warn', text: `Tiền vẫn đủ chi, chỉ có vài tuần xuống gần mức an toàn (tuần ${range}).${prepare}` }
 }
 
@@ -69,7 +69,7 @@ function KeyNumbers({ analysis }: { analysis: CaseAnalysis }) {
         factId={f.factIds.minB}
       />
       <KeyCard
-        label="Hạn thanh toán sắp tới"
+        label="Hạn trả"
         value={f.criticalDate ? formatDayMonth(f.criticalDate) : 'Chưa có'}
         sub={f.criticalDate ? (f.slackDays !== null && f.slackDays >= 0 ? `Còn ${f.slackDays} ngày.` : 'Đã đến hạn.') : 'Chưa có khoản nào đến hạn gấp.'}
         fact={fact(f.factIds.slack)}
@@ -88,8 +88,8 @@ function AdviceCard({ profile, analysis }: { profile: PortalProfile; analysis: C
       <Card variant="sunken" className="flex items-start gap-3 p-5" id="loi-khuyen">
         <Lightbulb className="mt-0.5 size-5 shrink-0 text-fg-muted" aria-hidden="true" />
         <div className="space-y-1">
-          <p className="text-base font-semibold">RM đang chuẩn bị lời khuyên cho bạn</p>
-          <p className="text-[15px] leading-relaxed text-fg-muted">Chuyên viên của bạn (RM) sẽ gửi lời khuyên vào đây. Bạn gửi đủ giấy tờ thì RM tư vấn được nhanh và sát hơn.</p>
+          <p className="text-base font-semibold">Chuyên viên đang chuẩn bị lời khuyên cho bạn</p>
+          <p className="text-[15px] leading-relaxed text-fg-muted">Chuyên viên của bạn sẽ gửi lời khuyên vào đây. Bạn gửi đủ giấy tờ thì chuyên viên tư vấn được nhanh và sát hơn.</p>
         </div>
       </Card>
     )
@@ -101,16 +101,16 @@ function AdviceCard({ profile, analysis }: { profile: PortalProfile; analysis: C
   return (
     <Card className="space-y-4 p-5 sm:p-6" id="loi-khuyen" tabIndex={-1}>
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-semibold tracking-tight">Lời khuyên từ RM</h2>
+        <h2 className="text-lg font-semibold tracking-tight">Lời khuyên từ chuyên viên</h2>
         <Badge variant="success">Đã gửi cho bạn</Badge>
       </div>
       {head ? (
         <p className="text-base leading-relaxed">
-          RM gợi ý bạn tham khảo {head.components.length > 1 ? `${head.components.length} cách` : '1 cách'} vay, tổng khoảng <strong className="tabular-nums">{plainMoney(total)}</strong>, chi phí ước tính{' '}
+          Chuyên viên gợi ý bạn tham khảo {head.components.length > 1 ? `${head.components.length} cách` : '1 cách'} vay, tổng khoảng <strong className="tabular-nums">{plainMoney(total)}</strong>, chi phí ước tính{' '}
           <strong className="tabular-nums">{plainMoney(cost)}</strong>.
         </p>
       ) : (
-        <p className="text-base leading-relaxed">Hiện chưa có cách vay nào phù hợp. RM sẽ trao đổi các hướng khác với bạn.</p>
+        <p className="text-base leading-relaxed">Hiện chưa có cách vay nào phù hợp. Chuyên viên sẽ trao đổi các hướng khác với bạn.</p>
       )}
       <details className="group rounded-lg border border-border-subtle">
         <summary className="flex min-h-11 cursor-pointer items-center px-4 text-[15px] font-semibold marker:content-none focus-visible:outline-2 focus-visible:outline-ring">Xem chi tiết</summary>
@@ -316,7 +316,7 @@ export function OverviewPage({ profile }: { profile: PortalProfile }) {
           <PiggyBank className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />
           <div className="space-y-1">
             <p className="text-base font-semibold">Tiền dư cũng có thể làm việc cho bạn</p>
-            <p className="text-[15px] leading-relaxed text-fg-muted">Khi chưa cần vay, RM vẫn có thể gợi ý cách để phần tiền dư sinh lời, thu tiền khách nhanh hơn hoặc giữ hạn mức làm dự phòng. Cứ hỏi RM khi bạn muốn.</p>
+            <p className="text-[15px] leading-relaxed text-fg-muted">Khi chưa cần vay, chuyên viên vẫn có thể gợi ý cách để phần tiền dư sinh lời, thu tiền khách nhanh hơn hoặc giữ hạn mức làm dự phòng. Cứ hỏi chuyên viên khi bạn muốn.</p>
           </div>
         </Card>
       ) : null}
@@ -325,7 +325,7 @@ export function OverviewPage({ profile }: { profile: PortalProfile }) {
         <CapacityMapCard
           audience="sme"
           model={buildCapacityMap({ sme: profile.sme, need: analysis.forecast.N, ocrVerified: false, stockCertified: false })}
-          caution={analysis.p08.triggered ? 'Lúc này vay thêm chưa giúp được bạn: chi phí đang cao hơn lãi. RM sẽ cùng bạn tìm cách tăng lãi trước.' : null}
+          caution={analysis.p08.triggered ? 'Lúc này vay thêm chưa giúp được bạn: chi phí đang cao hơn lãi. Chuyên viên sẽ cùng bạn tìm cách tăng lãi trước.' : null}
         />
       ) : null}
 
@@ -343,7 +343,7 @@ export function OverviewPage({ profile }: { profile: PortalProfile }) {
           <Button asChild variant="outline" size="lg" className="w-full shrink-0 sm:w-auto">
             <Link to={to('/chat')}>
               <MessageSquareText aria-hidden="true" />
-              Hỏi AI Agent
+              Hỏi trợ lý AI
             </Link>
           </Button>
         </div>

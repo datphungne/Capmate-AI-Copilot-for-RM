@@ -19,7 +19,7 @@ export interface DocMapCardProps {
   className?: string
 }
 
-/** Five Circular 39 pillars, each split into "the bank already has it" and "the client sends it". */
+/** Five Thông tư 39 pillars, each split into "the bank already has it" and "the client sends it". */
 export function DocMapCard({ map, audience = 'rm', className }: DocMapCardProps) {
   const sme = audience === 'sme'
   const todo = map.clientTodo.length

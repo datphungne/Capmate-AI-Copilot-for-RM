@@ -69,7 +69,7 @@ export function NotificationsPopover() {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2 text-2xs text-fg-subtle">
                       <span>{NOTIFICATION_KIND_LABELS[n.kind]}</span>
-                      <span className="font-mono tabular-nums">{stamp(n.at)}</span>
+                      <span className="font-figure tabular-nums">{stamp(n.at)}</span>
                     </span>
                     <span className={cn('mt-0.5 block text-sm', n.read ? 'text-fg-muted' : 'font-semibold text-fg')}>{n.title}</span>
                     <span className="mt-0.5 line-clamp-2 block text-xs text-fg-muted">{n.body}</span>

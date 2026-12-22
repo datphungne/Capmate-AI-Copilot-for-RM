@@ -33,22 +33,22 @@ interface Meta {
 }
 
 export const CASE_STATE_META: Readonly<Record<CaseState, Meta>> = {
-  DETECTED: { label: 'Đã phát hiện', tone: 'info', icon: CircleDashed },
-  INVESTIGATING: { label: 'Đang thu thập', tone: 'info', icon: SearchCheck },
-  WAITING_FOR_CUSTOMER: { label: 'Chờ khách trả lời', tone: 'warning', icon: Hourglass },
-  EVALUATING: { label: 'Đang đánh giá', tone: 'info', icon: Gauge },
-  PENDING_RM_REVIEW: { label: 'Chờ RM rà soát', tone: 'warning', icon: FileSearch },
-  APPROVED: { label: 'RM đã ký nội dung', tone: 'success', icon: ShieldCheck },
+  DETECTED: { label: 'Mới phát hiện', tone: 'info', icon: CircleDashed },
+  INVESTIGATING: { label: 'Đang tìm hiểu', tone: 'info', icon: SearchCheck },
+  WAITING_FOR_CUSTOMER: { label: 'Chờ khách bổ sung', tone: 'warning', icon: Hourglass },
+  EVALUATING: { label: 'Đang so sánh', tone: 'info', icon: Gauge },
+  PENDING_RM_REVIEW: { label: 'Chờ RM duyệt', tone: 'warning', icon: FileSearch },
+  APPROVED: { label: 'RM đã ký', tone: 'success', icon: ShieldCheck },
   RELEASED: { label: 'Đã gửi khách', tone: 'success', icon: Send },
-  RETURNED: { label: 'Trả lại', tone: 'warning', icon: RotateCcw },
+  RETURNED: { label: 'Cần làm rõ', tone: 'warning', icon: RotateCcw },
   CLOSED: { label: 'Đã đóng', tone: 'neutral', icon: MinusCircle },
-  REVOKED: { label: 'Dừng do thu hồi đồng ý', tone: 'danger', icon: Lock },
+  REVOKED: { label: 'Đã dừng', tone: 'danger', icon: Lock },
 }
 
 export const PRIORITY_META: Readonly<Record<PriorityCode, Meta>> = {
-  P1: { label: 'P1 · Khẩn', tone: 'p1', icon: Flame },
-  P2: { label: 'P2 · Theo dõi', tone: 'p2', icon: Clock },
-  P3: { label: 'P3 · Thấp', tone: 'p3', icon: CircleDashed },
+  P1: { label: 'Gấp', tone: 'p1', icon: Flame },
+  P2: { label: 'Cần sớm', tone: 'p2', icon: Clock },
+  P3: { label: 'Chưa gấp', tone: 'p3', icon: CircleDashed },
 }
 
 export const DECISION_META: Readonly<Record<Decision, Meta>> = {
@@ -65,9 +65,9 @@ export const DECISION_META: Readonly<Record<Decision, Meta>> = {
 
 export type EvidenceTier = 'A' | 'B' | 'C'
 export const TIER_META: Readonly<Record<EvidenceTier, Meta>> = {
-  A: { label: 'Tier A · Ngân hàng xác thực', tone: 'tier-a', icon: ShieldCheck },
-  B: { label: 'Tier B · Đối chiếu chéo', tone: 'tier-b', icon: SearchCheck },
-  C: { label: 'Tier C · Chưa xác thực', tone: 'tier-c', icon: ShieldQuestion },
+  A: { label: 'Số liệu ngân hàng', tone: 'tier-a', icon: ShieldCheck },
+  B: { label: 'Đã đối chiếu', tone: 'tier-b', icon: SearchCheck },
+  C: { label: 'Chưa xác minh', tone: 'tier-c', icon: ShieldQuestion },
 }
 
 export type StatusSpec =

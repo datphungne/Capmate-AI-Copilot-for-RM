@@ -15,6 +15,11 @@ export function vndShort(n: number): string {
   return `${nf0.format(n)} ₫`
 }
 
+/** Vietnamese decimal, e.g. 86.7 -> "86,70". */
+export function viDecimal(n: number, digits: number): string {
+  return n.toFixed(digits).replace('.', ',')
+}
+
 export function pct(ratio: number, digits = 1): string {
   return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: digits }).format(ratio * 100)}%`
 }

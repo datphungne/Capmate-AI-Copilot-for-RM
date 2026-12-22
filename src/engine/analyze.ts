@@ -26,7 +26,7 @@ import type {
   Weights,
 } from './types'
 import { at, toVnd } from './units'
-import { vndShort } from './text'
+import { viDecimal, vndShort } from './text'
 import type { CaseView } from './view'
 
 export const ADVISORY_NOTICE = 'Advisory output only - not a credit approval decision'
@@ -170,7 +170,7 @@ function stage1(
 ): { state: Stage1State; notes: string[]; late: boolean } {
   const notes: string[] = []
   if (!scoped) return { state: 'BLOCKED', notes: ['Ngoài phạm vi tư vấn (A01)'], late: false }
-  if (rulesOverall === 'FAIL') return { state: 'BLOCKED', notes: ['Không đạt điều kiện Phụ lục A'], late: false }
+  if (rulesOverall === 'FAIL') return { state: 'BLOCKED', notes: ['Không đạt điều kiện vay'], late: false }
   if (p08.triggered) return { state: 'BLOCKED', notes: ['P08 DO_NOT_BORROW: khoá toàn bộ đề xuất tín dụng'], late: false }
   if (!sizing) return { state: 'BLOCKED', notes: ['Không có nhu cầu vốn bổ sung (N = 0)'], late: false }
   if (sizing.q < MIN_PLAN_VND) return { state: 'BLOCKED', notes: ['Số tiền tính được dưới 50 triệu'], late: false }
@@ -183,7 +183,7 @@ function stage1(
   }
   if (rulesOverall === 'UNKNOWN') {
     conditional = true
-    notes.push('Còn điều kiện Phụ lục A ở trạng thái UNKNOWN, cần bổ sung bằng chứng')
+    notes.push('Còn điều kiện vay chưa kiểm tra được, cần bổ sung giấy tờ')
   }
   const dated = sizing.datedRepayment !== null || v.repaymentDated || (v.forecast.recoveryWeek !== null && v.forecast.recoveryWeek <= 20)
   if (!dated) {
@@ -196,7 +196,7 @@ function stage1(
     (STOCK_SOURCES.includes(p.source) || (p.id === 'P-VPB-REV' && sizing.q > REV_UNSECURED_CAP))
   if (relyOnStock) {
     conditional = true
-    notes.push('Hạn mức dựa trên hàng tồn kho Tier C, chưa có danh sách được chứng nhận')
+    notes.push('Hạn mức dựa trên hàng tồn kho chưa được chứng nhận')
   }
   if (sizing.useDays > 1.5 * sizing.tenorDays) {
     conditional = true
@@ -204,7 +204,7 @@ function stage1(
   }
   if (conditional) return { state: 'CONDITIONAL', notes, late }
   if (sizing.cover >= 0.7) return { state: 'COMPLETE', notes, late }
-  notes.push(`Chỉ phủ ${Math.round(sizing.cover * 1000) / 10}% nhu cầu N (dưới 70%)`)
+  notes.push(`Chỉ đủ ${viDecimal(sizing.cover * 100, 1)}% số vốn cần (dưới 70%)`)
   return { state: 'PARTIAL', notes, late }
 }
 
@@ -245,7 +245,7 @@ function evaluateProduct(v: CaseView, p: Product, p08: P08Result, weights: Weigh
     put('Q', sizing.q, 'VND', 'Số tiền rút (draw q)', 'q = min(N, hạn mức catalogue, tỷ lệ ứng trước × nguồn xác minh)')
     put('RATE', sizing.ratePct, 'ratio', 'Lãi suất năm áp dụng', 'r = r_min + hệ số CIC × (r_max - r_min)')
     put('DAYS', sizing.useDays, 'days', 'Số ngày dùng vốn d', 'ngày thu dự kiến - 03/12/2026 - ngày giải ngân')
-    put('COST', Math.round(sizing.cost), 'VND', 'Chi phí chỉ báo', 'q × r × (d / 365) + q × phí%')
+    put('COST', Math.round(sizing.cost), 'VND', 'Chi phí ước tính', 'q × r × (d / 365) + q × phí%')
     put('COVER', Math.round(sizing.cover * 10000) / 10000, 'ratio', 'Tỷ lệ phủ nhu cầu N', 'q / N')
     put('SCORE', score.score, 'score', 'Điểm Stage 2', '100 × (w_C·C + w_T·T + w_R·R + w_E·E)')
   }
@@ -321,23 +321,23 @@ function decide(
   products: readonly ProductEvaluation[],
   headline: HeadlinePlan | null,
 ): { decision: Decision; reason: string } {
-  if (f.N <= 0) return { decision: 'NO_ACTION', reason: 'Không có nhu cầu vốn bổ sung (N = 0); tiếp tục theo dõi.' }
+  if (f.N <= 0) return { decision: 'NO_ACTION', reason: 'Tiền đủ dùng trong 26 tuần tới, chưa cần thêm vốn.' }
   if (p08.triggered)
     return {
       decision: 'DO_NOT_BORROW',
-      reason: `P08: biên lãi gộp trừ chi phí vận hành ${(p08.marginGap * 100).toFixed(2)} điểm % và N ${vndShort(f.N)} lớn hơn chi phí một tháng ${vndShort(p08.opexMonthly)}. Khoá 100% đề xuất tín dụng; chỉ tư vấn giải pháp phi tín dụng.`,
+      reason: `Lãi gộp đang thấp hơn chi phí ${viDecimal(Math.abs(p08.marginGap * 100), 1)} điểm phần trăm, và số vốn cần ${vndShort(f.N)} lớn hơn một tháng chi phí (${vndShort(p08.opexMonthly)}). Vay thêm lúc này chỉ để bù lỗ.`,
     }
   const complete = ranking.find((r) => r.stage1 === 'COMPLETE')
-  if (complete) return { decision: 'BORROW', reason: `Có phương án đầy đủ (Complete): ${complete.productId}, điểm ${complete.score?.score.toFixed(2)}.` }
-  if (f.F === 0) return { decision: 'BUFFER_ONLY', reason: 'Không âm tiền mặt nhưng thấp hơn đệm an toàn; ưu tiên bổ sung đệm bằng hạn mức sẵn có.' }
+  if (complete) return { decision: 'BORROW', reason: `${complete.name} (${complete.lender}) đủ điều kiện và đứng đầu với ${viDecimal(complete.score?.score ?? 0, 2)} điểm.` }
+  if (f.F === 0) return { decision: 'BUFFER_ONLY', reason: 'Tiền không âm nhưng có lúc xuống dưới mức an toàn. Nên dùng hạn mức đang có để bù.' }
   const partial = ranking.find((r) => r.stage1 === 'PARTIAL')
   if (partial && headline && headline.components.length >= 2 && headline.totalQ / f.N >= 0.7)
-    return { decision: 'COMBINED', reason: `Kết hợp ${headline.components.map((c) => c.productId).join(' + ')} phủ ${Math.round((headline.totalQ / f.N) * 100)}% nhu cầu.` }
+    return { decision: 'COMBINED', reason: `Kết hợp ${headline.components.map((c) => c.productId).join(' và ')}, đủ ${Math.round((headline.totalQ / f.N) * 100)}% số vốn cần.` }
   if (ranking.some((r) => r.stage1 === 'CONDITIONAL' || r.stage1 === 'PARTIAL'))
-    return { decision: 'CONDITIONAL', reason: 'Có phương án khả thi nhưng còn điều kiện cần bổ sung bằng chứng hoặc trả lời câu hỏi làm rõ.' }
-  if (tri.route === 'NON_CREDIT_ONLY') return { decision: 'NON_CREDIT', reason: 'CIC nhóm 3-5 hoặc có nợ quá hạn: chỉ tư vấn giải pháp phi tín dụng.' }
-  if (products.some((p) => p.inScope && p.overall === 'UNKNOWN')) return { decision: 'INSUFFICIENT_DATA', reason: 'Thiếu dữ liệu để xác minh điều kiện Phụ lục A.' }
-  return { decision: 'NO_FEASIBLE_PLAN', reason: 'Không có sản phẩm trong phạm vi vượt qua Phụ lục A và kiểm tra tính khả thi.' }
+    return { decision: 'CONDITIONAL', reason: 'Đã có phương án, nhưng khách cần bổ sung giấy tờ hoặc trả lời thêm câu hỏi.' }
+  if (tri.route === 'NON_CREDIT_ONLY') return { decision: 'NON_CREDIT', reason: 'Khách đang có nợ xấu hoặc nợ quá hạn, nên chỉ tư vấn cách không cần vay.' }
+  if (products.some((p) => p.inScope && p.overall === 'UNKNOWN')) return { decision: 'INSUFFICIENT_DATA', reason: 'Chưa đủ dữ liệu để kiểm tra điều kiện vay.' }
+  return { decision: 'NO_FEASIBLE_PLAN', reason: 'Chưa có sản phẩm nào khách đủ điều kiện vay.' }
 }
 
 export interface AnalyzeOptions {
@@ -391,7 +391,7 @@ export function analyzeCase(sme: Sme, opts: AnalyzeOptions = {}): CaseAnalysis {
   if (headline) {
     const main = headline.components[headline.components.length - 1]
     store.put(factId(sme.id, 'HEAD', 'Q'), headline.totalQ, 'VND', 'Tổng số tiền rút của phương án đề xuất', 'Tier A', 'Σ q các thành phần (hạn mức sẵn có trước)')
-    store.put(factId(sme.id, 'HEAD', 'COST'), Math.round(headline.totalCost), 'VND', 'Tổng chi phí chỉ báo của phương án đề xuất', 'Tier A', 'Σ q × r × d/365 + q × phí%')
+    store.put(factId(sme.id, 'HEAD', 'COST'), Math.round(headline.totalCost), 'VND', 'Tổng chi phí ước tính của phương án đề xuất', 'Tier A', 'Σ q × r × d/365 + q × phí%')
     if (main) store.put(factId(sme.id, 'HEAD', 'QNET'), main.q, 'VND', `${main.productId}: số tiền ròng sau khi trừ phần rút hạn mức sẵn có`, 'Tier A', 'q_ròng = N - q hạn mức sẵn có')
   }
   const tri = triage(sme, f, p08, opts.events ?? [])

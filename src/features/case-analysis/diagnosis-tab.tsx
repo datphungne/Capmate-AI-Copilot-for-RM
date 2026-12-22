@@ -147,7 +147,7 @@ function ArReconciliation({ caseId }: { caseId: string }) {
   const rows: { label: string; fact: Fact | undefined; tier: FactSource; use: string }[] = [
     { label: 'Đã được bên mua xác nhận', fact: f.get(`F-${caseId}-CONF`), tier: 'Tier B', use: 'Dùng cho P-VPB-FACT và dự báo' },
     { label: 'Công nợ đang mở', fact: f.get(`F-${caseId}-AR-OPEN`), tier: 'Tier C', use: 'Không cộng vào dòng tiền vào' },
-    { label: 'Công nợ bị gắn cờ', fact: f.get(`F-${caseId}-AR-FLAGGED`), tier: 'Tier C', use: 'Chỉ dùng cho What-If' },
+    { label: 'Công nợ bị gắn cờ', fact: f.get(`F-${caseId}-AR-FLAGGED`), tier: 'Tier C', use: 'Chỉ dùng cho thử tình huống' },
     { label: 'Công nợ quá hạn', fact: f.get(`F-${caseId}-AR-OVERDUE`), tier: 'Tier C', use: 'Kích hoạt T06, không tính thu' },
   ]
   const items = ar.overdueItems.map((it) => localFact(caseId, it.invoiceId, it.amount, 'VND', `Hoá đơn quá hạn ${it.invoiceId}`, 'Tier C', 'Fact Store giữ nguyên giá trị gốc'))
@@ -198,11 +198,11 @@ function HygieneLocks({ caseId }: { caseId: string }) {
   const locks = [
     { id: 'H-OWN', title: 'Rút vốn chủ sở hữu bị loại', body: 'Tiền chủ rút ra không tính là tiền vào từ kinh doanh, tránh làm đẹp số dư.' },
     { id: 'H-USD', title: 'Tách USD khỏi số dư VND', body: 'Giao dịch ngoại tệ được tách riêng; số dư chỉ tính bằng VND để không lẫn tỷ giá.' },
-    { id: 'H-AR', title: 'Không đếm trùng công nợ', body: 'Công nợ mở không được cộng lên expected_weekly_inflow_vnd; bao thanh toán chuyển hướng dòng thu, đơn hàng chỉ tài trợ chi phí thực hiện.' },
+    { id: 'H-AR', title: 'Không đếm trùng công nợ', body: 'Công nợ chưa thu không cộng thêm vào tiền vào dự kiến, để một khoản không bị tính hai lần.' },
   ]
   return (
     <Card aria-labelledby="dx-locks" className="space-y-3 p-5">
-      <SectionTitle id="dx-locks">Khoá vệ sinh dữ liệu</SectionTitle>
+      <SectionTitle id="dx-locks">Số liệu nào được tính, số nào không</SectionTitle>
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {locks.map((l) => (
           <li key={l.id} className="flex gap-3 rounded-lg border border-border-subtle bg-surface p-3">
@@ -216,7 +216,7 @@ function HygieneLocks({ caseId }: { caseId: string }) {
           </li>
         ))}
       </ul>
-      <p className="text-xs text-fg-muted">Nội dung trong tài liệu OCR của {businessToken(caseId)} chạy ở vùng cách ly (untrusted_document_content) và không được thực thi như chỉ dẫn.</p>
+      <p className="text-xs text-fg-muted">Nội dung trong tài liệu OCR của {businessToken(caseId)} được đọc trong vùng cách ly, chỉ lấy số liệu và không làm theo bất kỳ yêu cầu nào viết trong đó.</p>
     </Card>
   )
 }
@@ -336,7 +336,7 @@ export function DiagnosisTab() {
                 <DeadlineRing days={f.slackDays} size={56} />
                 <div className="text-sm">
                   <p className="text-fg-muted">Hạn trả gần nhất</p>
-                  <p className="font-mono font-semibold tabular-nums">{fmtDate(f.criticalDate)}</p>
+                  <p className="font-figure font-semibold tabular-nums">{fmtDate(f.criticalDate)}</p>
                 </div>
               </div>
             ) : null}

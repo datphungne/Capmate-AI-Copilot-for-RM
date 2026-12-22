@@ -33,7 +33,7 @@ function toRow(sme: Sme): QueueRow {
     id: forecast.factIds.N,
     value: forecast.N,
     unit: 'VND',
-    label: 'Nhu cầu vốn N',
+    label: 'Số vốn cần',
     source: 'Tier A',
     formula: 'N = max(0, S − min B(k))',
   }
@@ -44,9 +44,9 @@ function toRow(sme: Sme): QueueRow {
           id: forecast.factIds.slack,
           value: forecast.slackDays,
           unit: 'days',
-          label: 'Số ngày còn lại đến ngày tới hạn',
+          label: 'Số ngày còn lại đến hạn trả',
           source: 'Tier A',
-          formula: 'slack = ngày tới hạn − ngày snapshot',
+          formula: 'slack = hạn trả − ngày dữ liệu',
         }
   return {
     id: sme.id,

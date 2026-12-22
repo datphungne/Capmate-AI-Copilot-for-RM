@@ -82,9 +82,12 @@ export function DataToolbar({
             </button>
           ) : null}
         </div>
-        {filters ? <div className="flex flex-wrap items-center gap-2">{filters}</div> : null}
+        {actions ? <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div> : null}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {filters}
         {activeFilterCount > 0 ? (
-          <span className="rounded-badge bg-accent-soft px-2 py-1 font-mono text-xs font-semibold text-accent-soft-fg tabular-nums" aria-live="polite">
+          <span className="rounded-badge bg-accent-soft px-2 py-1 font-figure text-xs font-semibold text-accent-soft-fg tabular-nums" aria-live="polite">
             {activeFilterCount} bộ lọc
           </span>
         ) : null}
@@ -100,9 +103,8 @@ export function DataToolbar({
             <X aria-hidden /> Xoá lọc
           </Button>
         ) : null}
-        {actions ? <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div> : null}
+        {resultSummary ? <p className="ml-auto text-xs text-fg-muted tabular-nums" aria-live="polite">{resultSummary}</p> : null}
       </div>
-      {resultSummary ? <p className="text-xs text-fg-muted tabular-nums" aria-live="polite">{resultSummary}</p> : null}
     </div>
   )
 }

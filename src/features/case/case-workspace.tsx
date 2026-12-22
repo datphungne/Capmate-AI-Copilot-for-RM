@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
-import { useMemo } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { AdvisoryNotice } from '@/components/shared'
 import { Button, EmptyState, ErrorState, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui'
@@ -47,13 +47,29 @@ function WorkspaceSkeleton() {
   )
 }
 
+const STICKY_OFFSET_PX = 64 // matches the sticky `top-16` header offset
+
+/** After a tab switch, bring the tab bar to the top so the new content starts in view instead of below the hero. */
+function useScrollTabsIntoView() {
+  const ref = useRef<HTMLDivElement>(null)
+  const reveal = useCallback(() => {
+    const el = ref.current
+    if (!el) return
+    const top = el.getBoundingClientRect().top
+    if (Math.abs(top - STICKY_OFFSET_PX) < 8) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: window.scrollY + top - STICKY_OFFSET_PX, behavior: reduce ? 'auto' : 'smooth' })
+  }, [])
+  return { ref, reveal }
+}
+
 /** Where the back link goes: the list the user came from (passed in location.state), else the queue. */
 function useBackTarget(): { to: string; label: string } {
   const { state } = useLocation() as { state: { from?: unknown } | null }
   const from = typeof state?.from === 'string' ? state.from : null
-  if (from && from.startsWith('/app/pipeline')) return { to: from, label: 'Pipeline hồ sơ' }
-  if (from && from.startsWith('/app/queue')) return { to: from, label: 'Hàng đợi 06:00' }
-  return { to: '/app/queue', label: 'Hàng đợi 06:00' }
+  if (from && from.startsWith('/app/pipeline')) return { to: from, label: 'Tiến độ hồ sơ' }
+  if (from && from.startsWith('/app/queue')) return { to: from, label: 'Danh sách ưu tiên' }
+  return { to: '/app/queue', label: 'Danh sách ưu tiên' }
 }
 
 export function CaseWorkspace() {
@@ -64,6 +80,7 @@ export function CaseWorkspace() {
   const tabParam = params.get('tab')
   const tab: TabId = isTab(tabParam) ? tabParam : 'diagnosis'
   const portfolio = usePortfolio()
+  const { ref: tabsRef, reveal: revealTabs } = useScrollTabsIntoView()
   const deltas = useWhatIfStore((s) => s.byCase[caseId])
   // select the stored record only: `get` builds a fresh default for unseen cases, which would re-render forever
   const stored = useCaseStore((s) => s.byCase[caseId])
@@ -86,8 +103,8 @@ export function CaseWorkspace() {
     return (
       <EmptyState
         title={`Không tìm thấy hồ sơ ${caseId}`}
-        description="Mã hồ sơ không có trong snapshot 03/12/2026. Quay lại hàng đợi để chọn hồ sơ khác."
-        actionLabel="Về hàng đợi"
+        description="Mã hồ sơ không có trong dữ liệu ngày 03/12/2026. Quay lại danh sách ưu tiên để chọn hồ sơ khác."
+        actionLabel="Về danh sách ưu tiên"
         onAction={() => navigate(back.to)}
       />
     )
@@ -118,7 +135,14 @@ export function CaseWorkspace() {
         />
         <AdvisoryNotice compact />
 
-        <Tabs value={tab} onValueChange={(v) => setParams((p) => { p.set('tab', v); return p }, { replace: true })}>
+        <Tabs
+          ref={tabsRef}
+          value={tab}
+          onValueChange={(v) => {
+            setParams((p) => { p.set('tab', v); return p }, { replace: true })
+            requestAnimationFrame(revealTabs)
+          }}
+        >
           <TabsList className="sticky top-16 z-20 w-full justify-start overflow-x-auto border border-border-subtle bg-surface-raised/95 shadow-sm backdrop-blur">
             {TABS.map((t, i) => (
               <TabsTrigger key={t.id} value={t.id} className="group gap-2">

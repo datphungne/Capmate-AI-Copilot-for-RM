@@ -119,14 +119,14 @@ function QuestionForm({ profile, needsStatement }: { profile: PortalProfile; nee
     setErrors(next)
     if (Object.keys(next).length > 0) return
     setSent(true)
-    toast.success('Đã gửi cho RM', 'RM sẽ xem lại hồ sơ của bạn. Chưa phải cam kết vay.')
+    toast.success('Đã gửi cho chuyên viên', 'Chuyên viên sẽ xem lại hồ sơ của bạn. Chưa phải cam kết vay.')
   }
 
   if (sent)
     return (
       <p className="flex items-start gap-2 text-base" role="status">
         <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
-        Cảm ơn bạn. Hồ sơ {profile.token} đã được chuyển cho RM cùng 3 câu trả lời.
+        Cảm ơn bạn. Hồ sơ {profile.token} đã được chuyển cho chuyên viên cùng 3 câu trả lời.
       </p>
     )
 
@@ -166,7 +166,7 @@ function QuestionForm({ profile, needsStatement }: { profile: PortalProfile; nee
 
       <div className="space-y-2">
         <Label htmlFor={QUESTION_IDS.date} className="text-base">
-          2. {needsStatement ? 'Khi nào bạn có thể gửi sao kê tài khoản 12 tháng?' : 'Khi nào bạn có thể gặp RM để cập nhật hồ sơ?'}
+          2. {needsStatement ? 'Khi nào bạn có thể gửi sao kê tài khoản 12 tháng?' : 'Khi nào bạn có thể gặp chuyên viên để cập nhật hồ sơ?'}
         </Label>
         <Input
           id={QUESTION_IDS.date}
@@ -207,9 +207,9 @@ function QuestionForm({ profile, needsStatement }: { profile: PortalProfile; nee
 
       <div className="space-y-2">
         <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={readOnly}>
-          Gửi cho RM
+          Gửi cho chuyên viên
         </Button>
-        <Helper>Chỉ RM của bạn xem được. Chưa phải cam kết vay.</Helper>
+        <Helper>Chỉ chuyên viên của bạn xem được. Chưa phải cam kết vay.</Helper>
       </div>
       </fieldset>
     </form>
@@ -261,7 +261,7 @@ export function HkdPage({ profile, hkdId, onSelect }: { profile: PortalProfile; 
   const steps: Step[] = [{ key: 'today', date: ASOF, title: 'Hôm nay', body: `Bạn đã có ${okCount}/4 nhóm thông tin.` }]
   if (!scopes.bank || !scopes.inv || !scopes.cic)
     steps.push({ key: 'consent', date: addDays(ASOF, 1), title: 'Bật quyền chia sẻ dữ liệu', body: 'Để ngân hàng tự lấy sao kê, hoá đơn điện tử và thông tin tín dụng, bạn không cần gửi lại.' })
-  if (missingStatement) steps.push({ key: 'statement', date: addDays(ASOF, 7), title: 'Gửi sao kê tài khoản 12 tháng', body: 'Tải lên ở mục Giấy tờ hoặc mang đến RM.' })
+  if (missingStatement) steps.push({ key: 'statement', date: addDays(ASOF, 7), title: 'Gửi sao kê tài khoản 12 tháng', body: 'Tải lên ở mục Giấy tờ hoặc mang đến chuyên viên.' })
   if (missingTax) steps.push({ key: 'tax', date: addDays(ASOF, 14), title: 'Gửi tờ khai thuế 12 tháng gần nhất', body: 'Tờ khai thuế theo doanh thu thực tế giúp chứng minh thu nhập.' })
   if (Number.isFinite(minMonths) && profile.sme.mo < minMonths)
     steps.push({
@@ -270,7 +270,7 @@ export function HkdPage({ profile, hkdId, onSelect }: { profile: PortalProfile; 
       title: 'Đủ thời gian kinh doanh tối thiểu',
       body: `Cần kinh doanh ít nhất ${minMonths} tháng. Hiện bạn đã kinh doanh ${Math.floor(profile.sme.mo)} tháng.`,
     })
-  steps.push({ key: 'review', date: addDays(ASOF, 21), title: 'RM xem lại hồ sơ', body: 'Khi đủ giấy tờ, RM sẽ tìm gói phù hợp với bạn.' })
+  steps.push({ key: 'review', date: addDays(ASOF, 21), title: 'Chuyên viên xem lại hồ sơ', body: 'Khi đủ giấy tờ, chuyên viên sẽ tìm gói phù hợp với bạn.' })
   if (forecast.criticalDate)
     steps.push({
       key: 'critical',
@@ -284,7 +284,7 @@ export function HkdPage({ profile, hkdId, onSelect }: { profile: PortalProfile; 
 
   const conclusion =
     missing.length === 0
-      ? 'Hồ sơ của bạn đã đủ 4 nhóm thông tin. RM sẽ xem và gửi gợi ý cho bạn.'
+      ? 'Hồ sơ của bạn đã đủ 4 nhóm thông tin. Chuyên viên sẽ xem và gửi gợi ý cho bạn.'
       : `Hồ sơ của bạn có ${okCount}/4 nhóm thông tin. Còn thiếu ${missing.length} nhóm${next ? `, hãy bổ sung trước ngày ${formatDayMonth(next.date)}` : ''}.`
 
   const shortWeek = forecast.firstNegWeek ?? forecast.minWeek
@@ -351,7 +351,7 @@ export function HkdPage({ profile, hkdId, onSelect }: { profile: PortalProfile; 
 
       <Card className="p-5 sm:p-6">
         <h2 className="text-lg font-semibold tracking-tight">3 câu hỏi ngắn</h2>
-        <p className="mb-5 mt-1 text-[15px] leading-relaxed text-fg-muted">Trả lời để RM hiểu hộ của bạn nhanh hơn. Mất chưa đến 1 phút.</p>
+        <p className="mb-5 mt-1 text-[15px] leading-relaxed text-fg-muted">Trả lời để chuyên viên hiểu hộ của bạn nhanh hơn. Mất chưa đến 1 phút.</p>
         <QuestionForm profile={profile} needsStatement={missingStatement} />
       </Card>
 
@@ -382,7 +382,7 @@ export function HkdPage({ profile, hkdId, onSelect }: { profile: PortalProfile; 
           <Card variant="sunken" className="space-y-2 p-5">
             <h3 className="text-base font-semibold">Gói tham khảo cho hộ kinh doanh</h3>
             {hkdProducts.length === 0 ? (
-              <p className="text-[15px] leading-relaxed text-fg-muted">Hiện chưa có gói phù hợp. Hoàn thành các bước trên để RM xem lại.</p>
+              <p className="text-[15px] leading-relaxed text-fg-muted">Hiện chưa có gói phù hợp. Hoàn thành các bước trên để chuyên viên xem lại.</p>
             ) : (
               <ul className="space-y-2">
                 {hkdProducts.slice(0, 3).map((p) => (
@@ -403,7 +403,7 @@ export function HkdPage({ profile, hkdId, onSelect }: { profile: PortalProfile; 
                 <Link to={to('/consent')}>Xem quyền chia sẻ</Link>
               </Button>
             </div>
-            <Helper>RM sẽ gửi gợi ý gói phù hợp sau khi xem xong hồ sơ. Chưa phải cam kết vay.</Helper>
+            <Helper>Chuyên viên sẽ gửi gợi ý gói phù hợp sau khi xem xong hồ sơ. Chưa phải cam kết vay.</Helper>
           </div>
         )}
       </section>

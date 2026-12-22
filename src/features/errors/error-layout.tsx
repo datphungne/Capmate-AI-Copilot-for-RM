@@ -21,7 +21,7 @@ export function ErrorLayout({ icon: Icon, code, title, description, actions, emb
         <Icon aria-hidden className="size-6" />
       </span>
       <div className="space-y-2">
-        <p className="font-mono text-xs font-medium tracking-wide text-fg-subtle tabular-nums">{code}</p>
+        <p className="font-figure text-xs font-medium tracking-wide text-fg-subtle tabular-nums">{code}</p>
         <h1 className="text-2xl font-semibold leading-tight tracking-tight text-fg sm:text-[28px] sm:leading-9">{title}</h1>
         <p className="text-fg-muted">{description}</p>
       </div>
