@@ -1,5 +1,6 @@
 import { parseProduct } from './catalogue'
 import type { Portfolio, RawPortfolio, Sme } from './types'
+import { STATIC_DEMO, dataUrl } from '../lib/static-demo'
 
 /** Minimum visible loading time so skeleton states can be seen (frontend standard: Loading state). */
 export const MIN_LOAD_MS = 400
@@ -43,7 +44,9 @@ function delay(ms: number): Promise<void> {
 }
 
 async function fetchPortfolio(file = 'portfolio.json'): Promise<Portfolio> {
-  const url = `${import.meta.env.BASE_URL}data/${file}`
+  const url = STATIC_DEMO
+    ? dataUrl(file)
+    : `${import.meta.env.VITE_API_URL ?? '/api'}${file === 'demo-cases.json' ? '/demo-snapshot' : '/portfolio'}`
   const res = await fetch(url)
   if (!res.ok) throw new PortfolioLoadError(`Không tải được dữ liệu danh mục (HTTP ${res.status})`, false)
   const raw = (await res.json()) as RawPortfolio

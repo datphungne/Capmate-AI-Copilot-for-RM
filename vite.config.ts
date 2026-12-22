@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  server: { proxy: { '/api': 'http://localhost:8001' } },
   // GitHub Pages serves the app under /<repo>/; CI sets BASE_PATH, local dev keeps '/'.
   base: process.env.BASE_PATH ?? '/',
   plugins: [react(), tailwindcss()],

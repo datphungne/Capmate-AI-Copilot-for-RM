@@ -32,7 +32,11 @@ export function tokenOfCase(caseId: string, intakes: Readonly<Record<string, Int
 }
 
 /** Internal staff that a case can be assigned to. */
-export const INTERNAL_ASSIGNEES: readonly string[] = ROLES.filter((r) => r === 'rm' || r === 'credit' || r === 'risk').map((r) => DEMO_ACCOUNTS[r].name)
+export const INTERNAL_ASSIGNEES: string[] = []
+
+export function hydrateInternalAssignees(): void {
+  INTERNAL_ASSIGNEES.splice(0, INTERNAL_ASSIGNEES.length, ...ROLES.filter((r) => r === 'rm' || r === 'credit' || r === 'risk').map((r) => DEMO_ACCOUNTS[r].name))
+}
 
 /** Snapshot date of the demo data; all "days left" figures are relative to it. */
 export const SNAPSHOT_DATE = '2026-12-03'

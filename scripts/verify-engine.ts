@@ -1,11 +1,14 @@
 /* Golden-value check of the deterministic engine against BRD v2.0 section 4.2 / UC-02..05. */
 import { readFileSync } from 'node:fs'
 import { analyzeCase, urgentCounterfactual } from '../src/engine/analyze'
-import { parseProduct } from '../src/data/catalogue'
+import { hydrateCatalogue, parseProduct } from '../src/data/catalogue'
+import { hydrateDemoCaseMetadata } from '../src/data/cases'
 import type { RawPortfolio } from '../src/data/types'
 
 const raw = JSON.parse(readFileSync(new URL('../public/data/portfolio.json', import.meta.url), 'utf8')) as RawPortfolio
 const products = raw.prods.map(parseProduct)
+hydrateCatalogue(raw.prods)
+hydrateDemoCaseMetadata(JSON.parse(readFileSync(new URL('../backend/app/demo_case_metadata.json', import.meta.url), 'utf8')))
 
 type Golden = { B0: number; minB: number; minWeek: number; S: number; N: number; crit: string | null; slack: number | null; decision?: string; top?: string }
 const golden: Record<string, Golden> = {

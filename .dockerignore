@@ -1,0 +1,7 @@
+.git
+**/node_modules
+**/dist
+**/.pytest_cache
+**/__pycache__
+.venv
+backend/.pytest_cache

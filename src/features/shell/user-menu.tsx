@@ -15,19 +15,16 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   initialsOf,
-  toast,
 } from '@/components/ui'
-import { ROLE_CONFIG, ROLES, type Role } from '@/data/roles'
+import { ROLE_CONFIG, ROLES } from '@/data/roles'
 import { useProfile } from '@/features/settings/profile-store'
 import { getStoredTheme, setTheme, subscribeTheme, type ThemePreference } from '@/lib/theme'
 import { useAuthStore } from '@/store/authStore'
-import { landingFor } from './nav-model'
 import { useShellUi } from './shell-store'
 
 export function UserMenu() {
   const navigate = useNavigate()
   const profile = useProfile()
-  const loginAs = useAuthStore((s) => s.loginAs)
   const logout = useAuthStore((s) => s.logout)
   const setResetOpen = useShellUi((s) => s.setResetOpen)
   const theme = useSyncExternalStore(subscribeTheme, getStoredTheme, () => 'system' as ThemePreference)
@@ -37,9 +34,8 @@ export function UserMenu() {
   const switchRole = (value: string) => {
     const role = ROLES.find((r) => r === value)
     if (!role || role === profile.role) return
-    loginAs(role as Role)
-    toast.success(`Đã chuyển sang vai trò ${ROLE_CONFIG[role].label}`)
-    navigate(landingFor(role))
+    logout()
+    navigate(`/login?demo_role=${role}`, { replace: true })
   }
 
   const signOut = () => {
@@ -73,7 +69,7 @@ export function UserMenu() {
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
             <UserCog aria-hidden />
-            Đổi vai trò demo
+            Đăng nhập vai trò khác
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="w-60">
             <DropdownMenuRadioGroup value={profile.role} onValueChange={switchRole}>

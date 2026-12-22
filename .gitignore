@@ -1,5 +1,6 @@
 .refs/
 node_modules/
+.venv/
 dist/
 .qa/
 /.omc/
@@ -11,4 +12,21 @@ dist/
 toan-canh-san-pham.html
 .env
 .env.*
-/docs/
+!.env.example
+/docs/*
+!/docs/sequence_diagram/
+!/docs/api_spec/
+!/docs/test_report/
+!/docs/ai_service/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/.pytest_cache/
+backend/*.db
+ai_service/models/
+ai_service/**/__pycache__/
+ai_service/.coverage
+ai_service/.ruff_cache/
+ai_service/.pytest_cache/
+
+# static demo data copied from backend/app by scripts/build-static-data.mjs
+public/data/static/

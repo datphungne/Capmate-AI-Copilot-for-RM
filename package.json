@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:pages": "node scripts/build-static-data.mjs && tsc -b && vite build"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

@@ -2,9 +2,9 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Button, Checkbox, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, toast } from '@/components/ui'
 import { ROLE_CONFIG, type Role } from '@/data/roles'
-import { simulateLatency } from '@/lib/demo'
+import { registerAccount } from '@/lib/auth-api'
 import { cn } from '@/lib/utils'
-import { passwordIssue, useAuthStore } from '@/store/authStore'
+import { passwordIssue } from '@/store/authStore'
 import { landingFor } from '@/features/shell/nav-model'
 import { AuthHeading, emailIssue, Field, FormAlert, PasswordInput } from './auth-ui'
 import { useInitialLanding } from './use-auth-redirect'
@@ -83,7 +83,6 @@ function validate(v: Values): Errors {
 export function RegisterPage() {
   const navigate = useNavigate()
   const landing = useInitialLanding()
-  const register = useAuthStore((s) => s.register)
   const [v, setV] = useState<Values>({ name: '', email: '', branch: '', role: 'rm', password: '', confirm: '', terms: false })
   const [touched, setTouched] = useState<Partial<Record<keyof Values, boolean>>>({})
   const [submitted, setSubmitted] = useState(false)
@@ -103,8 +102,7 @@ export function RegisterPage() {
     setFormError(null)
     if (Object.keys(errors).length > 0) return
     setLoading(true)
-    await simulateLatency(550)
-    const res = register({ name: v.name, email: v.email, branch: v.branch, role: v.role, password: v.password })
+    const res = await registerAccount({ name: v.name, email: v.email, branch: v.branch, role: v.role, password: v.password })
     setLoading(false)
     if (!res.ok) {
       setFormError(res.error)

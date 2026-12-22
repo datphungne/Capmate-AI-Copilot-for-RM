@@ -2,8 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { ArrowLeft, MailCheck } from 'lucide-react'
 import { Button, Input, toast } from '@/components/ui'
-import { simulateLatency } from '@/lib/demo'
-import { useAuthStore } from '@/store/authStore'
+import { requestPasswordReset } from '@/lib/auth-api'
 import { AuthHeading, emailIssue, Field, FormAlert, maskEmail } from './auth-ui'
 
 const RESEND_SECONDS = 30
@@ -11,7 +10,6 @@ const RESEND_SECONDS = 30
 type View = { kind: 'form' } | { kind: 'sent'; email: string }
 
 export function ForgotPasswordPage() {
-  const requestReset = useAuthStore((s) => s.requestPasswordReset)
   const [view, setView] = useState<View>({ kind: 'form' })
   const [email, setEmail] = useState('')
   const [touched, setTouched] = useState(false)
@@ -29,8 +27,7 @@ export function ForgotPasswordPage() {
     async (target: string, resend: boolean) => {
       setLoading(true)
       setError(null)
-      await simulateLatency(500)
-      const res = requestReset(target)
+      const res = await requestPasswordReset(target)
       setLoading(false)
       if (!res.ok) {
         setError(res.error)
@@ -38,9 +35,9 @@ export function ForgotPasswordPage() {
       }
       setView({ kind: 'sent', email: target.trim() })
       setLeft(RESEND_SECONDS)
-      if (resend) toast.success('Đã gửi lại liên kết', maskEmail(target))
+      if (resend) toast.success('Đã ghi nhận lại yêu cầu', maskEmail(target))
     },
-    [requestReset],
+    [],
   )
 
   function onSubmit(e: FormEvent) {
@@ -60,14 +57,14 @@ export function ForgotPasswordPage() {
           title="Kiểm tra hộp thư"
           text={
             <>
-              Nếu <span className="font-mono text-fg">{maskEmail(view.email)}</span> có tài khoản, liên kết đặt lại mật khẩu đã được gửi. Liên kết có hiệu lực trong 30 phút.
+              Yêu cầu đặt lại mật khẩu cho <span className="font-mono text-fg">{maskEmail(view.email)}</span> đã được ghi nhận. Bản demo chưa gửi email tự động; liên hệ quản trị viên để đặt lại mật khẩu.
             </>
           }
         />
         {error ? <FormAlert>{error}</FormAlert> : null}
         <div className="space-y-2">
           <Button type="button" variant="outline" size="lg" className="w-full" disabled={left > 0} loading={loading} onClick={() => void send(view.email, true)}>
-            {left > 0 ? `Gửi lại sau ${left} giây` : 'Gửi lại liên kết'}
+            {left > 0 ? `Gửi lại sau ${left} giây` : 'Gửi lại yêu cầu'}
           </Button>
           <p role="status" className="sr-only">
             {left > 0 ? `Có thể gửi lại sau ${left} giây` : 'Có thể gửi lại liên kết'}
@@ -94,7 +91,7 @@ export function ForgotPasswordPage() {
 
   return (
     <div className="space-y-8">
-      <AuthHeading title="Quên mật khẩu" text="Nhập email công việc, CapMate sẽ gửi liên kết để đặt mật khẩu mới." />
+      <AuthHeading title="Quên mật khẩu" text="Nhập email công việc để ghi nhận yêu cầu đặt lại mật khẩu." />
       <form onSubmit={onSubmit} noValidate className="space-y-4" aria-label="Quên mật khẩu">
         {error ? <FormAlert>{error}</FormAlert> : null}
         <Field label="Email" error={touched ? emailIssue(email) : null}>

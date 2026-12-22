@@ -4,6 +4,8 @@ import { chromium } from 'playwright'
 import AxeBuilder from '@axe-core/playwright'
 
 const base = process.argv[2] ?? 'http://localhost:4180'
+const demoPassword = process.env.CAPMATE_DEMO_PASSWORD
+if (!demoPassword) throw new Error('Set CAPMATE_DEMO_PASSWORD to run authenticated E2E checks')
 const problems = []
 const check = (cond, msg) => {
   if (!cond) problems.push(msg)
@@ -31,7 +33,9 @@ async function createCtx(vp = { width: 1280, height: 800 }, theme = 'light') {
 async function loginAs(page, role) {
   await page.goto(`${base}/login`, { waitUntil: 'networkidle' })
   if (role !== 'rm') await page.locator(`#role-${role}`).click()
-  await page.getByRole('button', { name: /Vào ngay/ }).click()
+  await page.getByRole('button', { name: /Điền email/ }).click()
+  await page.locator('input[type="password"]').fill(demoPassword)
+  await page.getByRole('button', { name: /^Đăng nhập$/ }).click()
   await page.waitForURL(/\/app/, { timeout: 10000 })
   await page.waitForLoadState('networkidle')
 }

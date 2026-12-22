@@ -158,57 +158,12 @@ export interface DemoAccount {
 }
 
 /** Demo password shown on the login screen. Local mock only. */
-export const DEMO_PASSWORD = 'Demo@2026'
 
-export const DEMO_ACCOUNTS: Readonly<Record<Role, DemoAccount>> = {
-  rm: {
-    id: 'RM_0412',
-    role: 'rm',
-    name: 'Trần Minh Khoa',
-    email: 'khoa.tran@capmate.vn',
-    title: 'Chuyên viên QHKH doanh nghiệp SME',
-    branch: 'Trung tâm SME Hà Nội',
-    businessCaseId: null,
-    businessToken: null,
-  },
-  credit: {
-    id: 'CA_0127',
-    role: 'credit',
-    name: 'Lê Thu Hà',
-    email: 'ha.le@capmate.vn',
-    title: 'Chuyên viên thẩm định tín dụng',
-    branch: 'Khối Thẩm định miền Bắc',
-    businessCaseId: null,
-    businessToken: null,
-  },
-  risk: {
-    id: 'RK_0066',
-    role: 'risk',
-    name: 'Phạm Quốc Bảo',
-    email: 'bao.pham@capmate.vn',
-    title: 'Chuyên viên quản trị rủi ro mô hình',
-    branch: 'Khối Quản trị rủi ro',
-    businessCaseId: null,
-    businessToken: null,
-  },
-  sme_owner: {
-    id: 'OW_7F3A',
-    role: 'sme_owner',
-    name: 'Chủ doanh nghiệp BIZ_7F3A',
-    email: 'biz7f3a@khachhang.capmate.vn',
-    title: 'Doanh nghiệp chế biến thực phẩm',
-    branch: 'Cổng khách hàng',
-    businessCaseId: 'SME0001',
-    businessToken: 'BIZ_7F3A',
-  },
-  hkd_owner: {
-    id: 'OW_HKD1',
-    role: 'hkd_owner',
-    name: 'Chủ hộ kinh doanh BIZ_19CB',
-    email: 'biz19cb@khachhang.capmate.vn',
-    title: 'Hộ kinh doanh phân phối dược phẩm',
-    branch: 'Cổng khách hàng',
-    businessCaseId: 'SME1301',
-    businessToken: 'BIZ_19CB',
-  },
+/** Seeded accounts are loaded from /api/demo-accounts before the UI renders. */
+export const DEMO_ACCOUNTS = {} as Record<Role, DemoAccount>
+
+export function hydrateDemoAccounts(accounts: readonly DemoAccount[]): void {
+  for (const role of ROLES) delete DEMO_ACCOUNTS[role]
+  for (const account of accounts) DEMO_ACCOUNTS[account.role] = account
+  for (const role of ROLES) if (!DEMO_ACCOUNTS[role]) throw new Error(`Missing demo account: ${role}`)
 }

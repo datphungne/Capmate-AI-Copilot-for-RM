@@ -5,6 +5,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { mkdirSync } from 'node:fs'
 
 const base = process.argv[2] ?? 'http://localhost:4180'
+const demoPassword = process.env.CAPMATE_DEMO_PASSWORD
+if (!demoPassword) throw new Error('Set CAPMATE_DEMO_PASSWORD to run authenticated E2E checks')
 const OUT = '.qa/screenshots'
 mkdirSync(OUT, { recursive: true })
 
@@ -57,7 +59,9 @@ async function login(page, role) {
   page.ctx.current = '/login(role)'
   await page.goto(base + '/login', { waitUntil: 'networkidle' })
   if (role !== 'rm') await page.locator(`#role-${role}`).click()
-  await page.getByRole('button', { name: /Vào ngay/ }).click()
+  await page.getByRole('button', { name: /Điền email/ }).click()
+  await page.locator('input[type="password"]').fill(demoPassword)
+  await page.getByRole('button', { name: /^Đăng nhập$/ }).click()
   await page.waitForURL(/\/app/, { timeout: 8000 })
   await page.waitForLoadState('networkidle')
 }
