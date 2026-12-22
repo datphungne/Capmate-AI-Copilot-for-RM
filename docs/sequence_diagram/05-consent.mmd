@@ -1,41 +1,32 @@
 sequenceDiagram
     autonumber
-    actor Customer as Customer
-    participant UI as ConsentPage
-    participant Permissions as usePermissions
+    actor Customer
+    participant UI as Portal consent page
     participant Consent as useConsentStore
     participant Cases as useCaseStore
     participant Audit as useAuditStore
-    participant Storage as localStorage
-
-    Customer->>UI: Open /app/portal/consent
-    UI->>Permissions: Check canManageConsent
-    alt Read-only role
-        UI-->>Customer: Show read-only banner with controls disabled
-    else Can manage consent
-        alt Enable one scope or all 3
-            Customer->>UI: Toggle scope on / grant all
-            UI->>Consent: grant(caseId, scopes)
-            Consent->>Consent: Set ACTIVE and increment version
-            Consent->>Storage: Persist consent record
-            Consent->>Audit: append CONSENT_GRANTED
-            UI-->>Customer: Show grant confirmation
-        else Disable one scope or all 3
-            Customer->>UI: Toggle off / revoke all
-            UI-->>Customer: Show confirmation dialog
+    participant Sync as api-sync
+    participant API as Backend /api/state/*
+    participant DB as PostgreSQL state and records
+    Customer->>UI: Open consent page
+    UI->>UI: Check role permission
+    alt Read-only user
+        UI-->>Customer: Controls disabled
+    else Allowed to manage consent
+        Customer->>UI: Grant or revoke one/all of 3 scopes
+        opt Revoke
+            UI-->>Customer: Ask for confirmation
             Customer->>UI: Confirm
-            UI->>Consent: revoke(caseId, scope?)
-            Consent->>Consent: Set REVOKED and increment version and revocation sequence
-            Consent->>Storage: Persist consent and revocations
-            Consent->>Audit: append CONSENT_REVOKED
-            Consent-->>Cases: Subscription observes new revocation
-            alt Case has unreleased draft/state
-                Cases->>Cases: invalidate(caseId) and set state to REVOKED
-                Cases->>Audit: append DRAFT_INVALIDATED
-                Cases->>Storage: Persist invalidated case
-            else Already RELEASED
-                Cases->>Cases: Keep released record
-            end
-            UI-->>Customer: Show data access stopped
         end
+        UI->>Consent: grant() or revoke()
+        Consent->>Audit: Log consent change
+        alt Revoked and case unreleased
+            Consent-->>Cases: Revocation observed
+            Cases->>Cases: Invalidate draft and mark REVOKED
+            Cases->>Audit: Log invalidation
+        end
+        Sync->>API: PUT /state/consent, /state/cases and /state/audit
+        API->>DB: Save state and projected records
+        UI-->>Customer: Show updated scope status
     end
+    Note over UI,API: Direct POST /api/consents/{id}/grant or /revoke routes exist for API clients, current UI uses store synchronization.

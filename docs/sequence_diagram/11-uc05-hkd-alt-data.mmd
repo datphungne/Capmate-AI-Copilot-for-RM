@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    actor HKD as HKD owner
+    participant UI as Portal HKD page
+    participant Loader as Portfolio and profile loader
+    participant Engine as analyzeCase
+    participant Rules as HKD eligibility rules
+    HKD->>UI: Open household-business view
+    UI->>Loader: Resolve HKD profile and consent
+    Loader-->>UI: HKD SME data
+    UI->>Engine: Analyze cash flow and 4 alt-data pillars
+    Engine->>Rules: Exclude enterprise products
+    Rules->>Rules: Apply documents and 30/20/20/30 regime
+    Rules-->>Engine: HKD product eligibility and roadmap
+    Engine-->>UI: Plain VND/date values and fact IDs
+    UI-->>HKD: Show sources, gaps and next steps
+    opt User answers alt-data questions
+        HKD->>UI: Enter POS, dates or revenue inputs
+        UI->>UI: Validate and update displayed roadmap
+    end
+    Note over UI,Rules: UC-05 option B, frontend computes this locally for the selected HKD profile.

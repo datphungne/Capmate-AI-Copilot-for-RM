@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    actor RM
+    participant UI as SME0009 case workspace
+    participant Engine as analyzeCase
+    participant Rules as Product rules and scoring
+    participant Store as useCaseStore
+    RM->>UI: Open SME0009 Market-scope case
+    UI->>Engine: Compute forecast, need and fact lineage
+    Engine->>Rules: Filter Market products and apply A-rules
+    Rules->>Rules: Use existing VCB limit before new funding
+    Rules->>Rules: Block PO/factoring without dated repayment proof
+    Rules-->>Engine: Market plans plus VPBank alternative
+    Engine-->>UI: CONDITIONAL advice, 8-criteria comparison, questions
+    UI-->>RM: Inspect funding gap and VPBank win-back delta
+    RM->>UI: Record clarifications and draft rationale
+    UI->>Store: Save RM edits and release checks
+    Note over UI,Rules: UC-02, frontend computes the scenario locally. AI draft endpoint is optional and not wired to this screen.

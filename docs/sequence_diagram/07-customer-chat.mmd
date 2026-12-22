@@ -1,35 +1,28 @@
 sequenceDiagram
     autonumber
-    actor Customer as Customer
-    participant UI as ChatPage
-    participant Engine as analyzeCase
+    actor Customer
+    participant UI as Portal chat page
     participant Consent as useConsentStore
-    participant Chat as useCustomerChatStore
-    participant Reply as replyToCustomerMessage
-    participant Audit as useAuditStore
-    participant Storage as localStorage
-
-    Customer->>UI: Open /app/portal/chat
-    UI->>Consent: isConsentActive(caseId)
-    UI->>Engine: analyzeCase(profile.sme)
-    Engine-->>UI: Local analysis for chat context
-    UI->>UI: buildWelcomeMessage(context)
-    Customer->>UI: Submit text
-    UI->>Chat: sendMessage(caseId, rawText, context)
-    alt Blank after trim
-        Chat-->>UI: null
-    else Nonblank
-        Chat->>Chat: Trim and cap at 500 characters
-        Chat->>Reply: replyToCustomerMessage(text, context)
-        Reply-->>Chat: Rule-based reply, fact IDs, guardrails, actions
-        Chat->>Storage: Persist customer and agent messages
-        Chat->>Audit: append CUSTOMER_CHAT with masked preview
-        Chat-->>UI: {userMsg, agentMsg}
-        alt Consent inactive and prior agent message has financial facts
-            UI->>UI: Redact financial agent content at render time
-            UI-->>Customer: Show consent prompt and redacted history
-        else Consent active
-            UI-->>Customer: Show reply and fact references
-        end
+    participant Engine as TypeScript case analysis
+    participant Store as useCustomerChatStore
+    participant Reply as Browser replyToCustomerMessage
+    actor APIClient as Separate API client
+    participant API as Backend /api/ai/chat
+    Customer->>UI: Submit a message
+    UI->>Consent: Read three scopes
+    UI->>Engine: Build case facts and decision
+    UI->>Store: sendMessage(caseId, text, context)
+    alt Blank message
+        Store-->>UI: No message
+    else Current React screen
+        Store->>Reply: Route intent and apply guardrails
+        Reply-->>Store: Grounded reply and fact IDs
+        Store-->>UI: Stored user and agent messages
+        UI-->>Customer: Reply or consent-redacted view
     end
-    Note over Reply,Storage: Reply is generated in the browser. No LLM or chat API call exists.
+    opt Separate AI API use
+        APIClient->>API: POST /api/ai/chat
+        API->>API: Override consent and case state from DB
+        API-->>APIClient: AI reply with meta and trace ID
+    end
+    Note over UI,API: The React chat screen currently uses the browser reply engine, it does not call /api/ai/chat.

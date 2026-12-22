@@ -35,7 +35,7 @@ The backend creates tables and seeds the synthetic sample data on startup. Login
 
 ## AI service
 
-`ai_service/` is a FastAPI service for the customer chat agent, RM advisory drafts, contract OCR / field extraction and a Vietnamese knowledge base (RAG). The backend proxies it under `/api/ai/*` and enforces consent and case state from its database before forwarding. Every capability runs on a deterministic, grounded mock by default (no model, no GPU, no network) and switches to a real engine by configuration:
+`ai_service/` is a FastAPI service for customer chat, RM advisory drafts, contract OCR / field extraction and a Vietnamese knowledge base (RAG). The backend exposes six routes under `/api/ai/*`; chat and draft requests receive consent and case state from the database before forwarding. Every capability runs on a deterministic, grounded mock by default (no model or GPU) and switches to a real engine by configuration. The React chat, advice and upload screens still use their local demo flows rather than these AI endpoints:
 
 ```bash
 docker compose up -d                                  # ai service in mock mode on :8002
@@ -45,7 +45,7 @@ AI_LLM_PROVIDER=llamacpp AI_EMBED_PROVIDER=llamacpp AI_RERANK_PROVIDER=llamacpp 
 AI_SERVICE_URL=http://ai-ocr:8000 docker compose --profile ocr up -d --build   # Tesseract OCR instance
 ```
 
-Failed or slow real engines degrade to the mock (`meta.degraded=true`) within the request budget. Details, environment variables and test commands: [ai_service/README.md](ai_service/README.md); design: [docs/ai_service/DESIGN.md](docs/ai_service/DESIGN.md); API: [API specification](docs/api_spec/API_SPEC.md#ai-service).
+With the default fallback setting, failed or slow real engines degrade to the mock (`meta.degraded=true`) within the request budget. Details, environment variables and test commands: [AI service README](ai_service/README.md); design: [current architecture](docs/ai_service/DESIGN.md); API: [API specification](docs/api_spec/API_SPEC.md#ai-service-through-the-backend).
 
 ## Static demo (GitHub Pages)
 
@@ -74,6 +74,6 @@ cd ai_service && python3.12 -m venv .venv && .venv/bin/pip install -r requiremen
 .venv/bin/pytest -q --cov=app
 ```
 
-See [API specification](docs/api_spec/API_SPEC.md) and [test report](docs/test_report/TEST_REPORT.md).
+Documentation: [BRD](docs/brd/BRD_Prosper_X_LaTeX_Overleaf__1_-1.pdf), [sequence diagrams](docs/sequence_diagram/README.md), [API specification](docs/api_spec/API_SPEC.md), [AI service design](docs/ai_service/DESIGN.md), and [test report](docs/test_report/TEST_REPORT.md).
 
 The seed snapshot in `backend/app/portfolio.json` is synthetic 2026-12-03 hackathon data; it contains no real customer data.

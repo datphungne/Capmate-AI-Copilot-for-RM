@@ -1,42 +1,32 @@
 sequenceDiagram
     autonumber
-    actor RM as RM
-    participant UI as PipelineWizard / QueuePage
-    participant Cases as useCaseStore
-    participant Consent as useConsentStore
-    participant Audit as useAuditStore
-    participant Storage as localStorage
-
-    RM->>UI: Open new case wizard
-    RM->>UI: Submit business token, scope, segment, need, date, industry
-    UI->>Cases: createIntake(payload)
-    alt Invalid token, amount, date, or industry
-        Cases-->>UI: {ok:false, error}
-        UI-->>RM: Show validation error
-    else Valid intake
-        Cases->>Cases: Allocate INT-0001... and DETECTED record
-        Cases->>Storage: Persist intake and case
-        Cases->>Audit: append CASE_CREATED
-        Cases-->>UI: {ok:true, caseId}
-        UI-->>RM: Open created case
+    actor RM
+    participant UI as Intake wizard / Pipeline
+    participant Store as useCaseStore
+    participant Sync as api-sync
+    participant API as Backend /api/state/cases
+    participant DB as PostgreSQL state and records
+    RM->>UI: Submit token, scope, segment, amount and due date
+    UI->>Store: createIntake(payload)
+    alt Invalid fields
+        Store-->>UI: Validation error
+        UI-->>RM: Show error
+    else Valid fields
+        Store->>Store: Allocate INT id and DETECTED case
+        Store-->>UI: New case ID
+        Sync->>API: PUT /state/cases with store data
+        API->>DB: Save state and project cases/intakes records
+        API-->>Sync: New revision
+        UI-->>RM: Open case workspace
     end
-    opt RM changes lifecycle state
-        RM->>UI: Move case card to another state
-        UI->>Cases: moveTo(caseId, target)
-        alt Transition prohibited or same state
-            Cases-->>UI: {ok:false, reason}
-        else Target requires consent and 3 scopes inactive
-            Cases->>Consent: canQuery(caseId)
-            Consent-->>Cases: false
-            Cases-->>UI: {ok:false, reason}
-        else Allowed transition
-            opt Target is EVALUATING or PENDING_RM_REVIEW
-                Cases->>Consent: canQuery(caseId)
-                Consent-->>Cases: true
-            end
-            Cases->>Cases: transition(caseId, target)
-            Cases->>Storage: Persist new state and history
-            Cases->>Audit: append STATE_CHANGE
-            Cases-->>UI: {ok:true}
+    opt RM moves case state
+        UI->>Store: moveTo(caseId, target)
+        alt Transition or consent gate fails
+            Store-->>UI: Rejection reason
+        else Allowed
+            Store->>Store: Update state and history
+            Sync->>API: PUT /state/cases
+            API->>DB: Persist projected case
         end
     end
+    Note over UI,API: POST /api/intakes and POST /api/cases/{id}/move exist for API clients, current UI uses store synchronization.

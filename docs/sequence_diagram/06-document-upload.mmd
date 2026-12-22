@@ -1,35 +1,29 @@
 sequenceDiagram
     autonumber
-    actor Customer as Customer
-    participant UI as UploadPage
+    actor Customer
+    participant UI as Portal upload page
     participant Map as buildDocMap
-    participant Consent as useConsentStore
     participant Audit as useAuditStore
-
-    Customer->>UI: Open /app/portal/upload
-    UI->>Consent: Read 3 scope statuses
-    UI->>Map: buildDocMap(sme, consentActive)
-    Map-->>UI: Customer-required document rows
-    Customer->>UI: Select file and submit
-    UI->>UI: validateFile(file)
-    alt Empty, unsupported MIME, or >10 MB
-        UI-->>Customer: Show file error
-    else Accepted file
-        UI->>UI: Simulate progress with browser timers
-        UI->>Audit: append DOC_UPLOADED
-        alt Contract for SME0001
-            UI->>UI: Simulate extraction with seeded OCR_DH_SME0001_01
-            UI->>Audit: append OCR_EXTRACTED
-            UI-->>Customer: Show extracted fields for review
-            alt Customer disputes a field
-                Customer->>UI: Submit correction note (at least 10 chars)
-                UI-->>Customer: Mark locally sent to RM
-            else Customer confirms fields
-                Customer->>UI: Confirm
-                UI-->>Customer: Mark locally sent to RM
-            end
-        else Other document
-            UI-->>Customer: Mark locally sent to RM
+    actor APIClient as Separate API client
+    participant AI as AI service /v1/documents/extract
+    Customer->>UI: Select a document
+    UI->>Map: Build required document list
+    UI->>UI: Validate MIME and 10 MB limit
+    alt Invalid file
+        UI-->>Customer: Show validation error
+    else Current React screen
+        UI->>UI: Simulate upload progress
+        UI->>Audit: Log DOC_UPLOADED
+        opt SME0001 demo contract
+            UI->>UI: Show seeded OCR fields and reconciliation
+            UI->>Audit: Log OCR_EXTRACTED
+            Customer->>UI: Confirm fields or submit correction note
         end
+        UI-->>Customer: Mark sent to RM locally
     end
-    Note over UI,Audit: No upload endpoint, file storage, or OCR service is called.
+    opt Separate direct AI API use
+        APIClient->>AI: POST multipart /v1/documents/extract
+        AI->>AI: Validate, OCR, isolate untrusted text, extract fields
+        AI-->>APIClient: PENDING_CONFIRMATION fields and confidence
+    end
+    Note over UI,AI: The React screen does not call the AI OCR route or persist file bytes, the API path is available separately.

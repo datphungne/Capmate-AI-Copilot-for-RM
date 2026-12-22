@@ -1,38 +1,30 @@
 sequenceDiagram
     autonumber
-    actor RM as RM
-    participant Page as QueuePage / DashboardPage
-    participant Hook as usePortfolio
-    participant Loader as loadPortfolio
-    participant Asset as public/data/portfolio.json
-    participant Model as queue-model
-    participant Engine as quickTriage / analyzeCase
-
-    RM->>Page: Open /app/queue or /app
-    Page->>Hook: Read portfolio state
-    Hook->>Loader: loadPortfolio()
-    alt Cached promise exists
-        Loader-->>Hook: Cached Portfolio
-    else First load
-        par Static data request
-            Loader->>Asset: GET {BASE_URL}/data/portfolio.json
-            Asset-->>Loader: JSON {asof, smes, prods}
-        and Minimum visible loading time
-            Loader->>Loader: delay(400 ms)
-        end
-        alt HTTP error, invalid shape, or ?fail= simulation
-            Loader-->>Hook: PortfolioLoadError and clear cache
-            Hook-->>Page: error + retry()
-            Page-->>RM: ErrorState with retry
-        else Valid snapshot
-            Loader-->>Hook: Portfolio
-        end
+    actor RM
+    participant UI as Dashboard / Queue
+    participant Loader as Portfolio loader
+    participant API as Backend /api/portfolio
+    participant DB as PostgreSQL snapshot
+    participant Engine as TypeScript analysis engine
+    RM->>UI: Open dashboard or queue
+    UI->>Loader: loadPortfolio()
+    alt Full stack
+        Loader->>API: GET /portfolio
+        API->>DB: Read 1,350 SMEs and 25 products
+        DB-->>API: Seeded snapshot
+        API-->>Loader: Portfolio JSON
+    else Static Pages demo
+        Loader->>Loader: GET public/data/portfolio.json
     end
-    Hook-->>Page: Ready portfolio
-    Page->>Model: Build queue/dashboard view
-    loop Each SME in snapshot
-        Model->>Engine: quickTriage(sme) / analyzeCase(sme)
-        Engine-->>Model: Forecast, triggers, priority, decision
+    alt Load or JSON validation fails
+        Loader-->>UI: PortfolioLoadError
+        UI-->>RM: Error and retry
+    else Snapshot ready
+        Loader-->>UI: Cached portfolio
+        loop Each SME
+            UI->>Engine: quickTriage / analyzeCase
+            Engine-->>UI: Priority, forecast, decision and fact IDs
+        end
+        UI-->>RM: P1-P3 queue, risk and non-credit labels
     end
-    Model-->>Page: Computed rows
-    Page-->>RM: Render triage and case links
+    Note over UI,Engine: Queue is calculated on load, no 06:00 scheduler or background batch is implemented.
