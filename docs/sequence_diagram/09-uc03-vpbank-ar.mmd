@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    actor RM
+    participant UI as SME1091 case workspace
+    participant Engine as analyzeCase
+    participant AR as AR reconciliation
+    participant Rules as VPBank product rules
+    RM->>UI: Open SME1091 VPBank-only case
+    UI->>Engine: Compute 26-week forecast and 19 Dec deadline
+    Engine->>AR: Separate confirmed, open, flagged and overdue AR
+    AR-->>Engine: Conservative confirmed AR only
+    Engine->>Rules: Filter to VPBank products and existing limit
+    Rules->>Rules: Apply secured-loan and document locks
+    Rules-->>Engine: Factoring and alternatives within scope
+    Engine-->>UI: Options, source facts and at most 3 questions
+    UI-->>RM: Show AR conflict and missing documents
+    opt Verified documents arrive
+        RM->>UI: Re-evaluate case
+        UI->>Engine: Re-run regime and ranking
+        Engine-->>UI: Updated recommendation
+    end
+    Note over UI,Rules: UC-03, supplier tolerance does not auto-extend the 19 Dec deadline.

@@ -5,8 +5,8 @@ document extraction (OCR) and a small knowledge base (RAG). Design: `docs/ai_ser
 
 Every capability has a **mock** provider (the default: deterministic, grounded, no model, no network) and a
 **real** provider (llama.cpp servers, any OpenAI-compatible endpoint, Tesseract). Switching is configuration
-only. Real calls are wrapped in timeout + retry + fallback-to-mock, so a missing or slow model degrades the
-answer (`meta.degraded=true`) instead of failing the request.
+only. Real calls are wrapped in timeout + retry + fallback-to-mock by default, so a missing or slow model
+degrades the answer (`meta.degraded=true`) when `AI_FALLBACK_TO_MOCK=true`.
 
 ```
 client ─▶ backend /api/ai/* (consent + case state from DB) ─▶ ai :8000
@@ -129,10 +129,12 @@ An unknown provider name stops the service at startup with the list of valid val
 | `POST /v1/guardrails/check` | `{text}` → blocked phrases, sanitized text, PII, injection flags |
 | `GET /v1/audit?limit=` | recent audit events (masked text only) |
 
-`consent` and `case_state` at the top level override the inline context and the fixture; the backend proxy
-always sets them from its database. Every response carries `meta` (provider, kind, model, degraded,
-fallback_reason, retried, latency, steps, usage) and the `X-Trace-Id` header (an incoming `X-Trace-Id` or
-`X-Request-Id` is reused). Full contract: `docs/api_spec/API_SPEC.md`, section "AI service".
+`consent` and `case_state` at the top level override the inline context and the fixture; for case-scoped chat
+and draft calls, the backend proxy sets them from its database. Direct calls to the AI port do not receive
+that database check. Chat, draft, document and knowledge responses carry `meta` (provider, kind, model,
+degraded, fallback_reason, retried, latency, steps, usage). Provider status, health, guardrail check and audit
+have their own response shapes. All AI service responses carry `X-Trace-Id` (an incoming `X-Trace-Id` or
+`X-Request-Id` is reused). Full contract: [API specification](../docs/api_spec/API_SPEC.md#ai-service-through-the-backend).
 
 ## Tests
 

@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    actor RM
+    participant UI as SME0007 case workspace
+    participant Engine as analyzeCase
+    participant P08 as P08/P09 safeguards
+    participant Rules as Financing filter
+    participant Draft as Local advice pack
+    RM->>UI: Open SME0007 case
+    UI->>Engine: Analyze margin, OpEx, need and negative weeks
+    Engine->>P08: Evaluate structural-loss and duration triggers
+    P08-->>Engine: DO_NOT_BORROW lock with fact IDs
+    Engine->>Rules: Evaluate credit offers
+    Rules-->>Engine: Zero eligible credit offers
+    Engine-->>UI: Decision and non-credit levers
+    UI->>Draft: Prepare repricing, overhead and overdue-AR actions
+    Draft-->>RM: Non-credit advice with rationale
+    opt RM changes inputs
+        UI->>Engine: Re-run using verified facts
+        Engine-->>UI: Recomputed decision, no manual bypass
+    end
+    Note over UI,P08: UC-04, collateral alone does not remove the P08 lock.

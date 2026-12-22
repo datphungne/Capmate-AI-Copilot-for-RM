@@ -1,54 +1,30 @@
 sequenceDiagram
     autonumber
-    actor User as User
-    participant Router as React Router
-    participant UI as LoginPage / RegisterPage
-    participant Auth as useAuthStore
-    participant Guard as RequireAuth / NavGuard
-    participant Storage as localStorage
-
-    User->>Router: Open /login or /register
-    Router->>UI: Render auth page
-    alt Demo role sign-in
-        User->>UI: Select demo role
-        UI->>Auth: loginAs(role)
-        Auth->>Storage: Persist user and role
-        Auth-->>UI: AuthUser
-    else Email/password sign-in
-        User->>UI: Submit credentials
-        UI->>Auth: login(email, password)
-        alt Bad email or credentials
-            Auth-->>UI: {ok:false, error}
+    actor User
+    participant UI as React auth pages
+    participant API as Backend /api/auth
+    participant DB as PostgreSQL credentials
+    participant Session as Browser auth store
+    User->>UI: Sign in with email and password
+    alt Full stack
+        UI->>API: POST /auth/login
+        API->>DB: Verify PBKDF2 password hash
+        alt Invalid credentials
+            API-->>UI: 401
             UI-->>User: Show error
-        else Demo or local account matches
-            Auth->>Storage: Persist user and role
-            Auth-->>UI: {ok:true, user}
+        else Valid credentials
+            API-->>UI: 200 user profile
+            UI->>Session: Store selected user and role
         end
-    else Register
-        User->>UI: Submit account fields
-        UI->>Auth: register(payload)
-        alt Invalid name/email/password or duplicate email
-            Auth-->>UI: {ok:false, error}
-        else Valid local account
-            Auth->>Storage: Persist account hash, user, role
-            Auth-->>UI: {ok:true, user}
-        end
+    else Static Pages demo
+        UI->>UI: Verify demo hash in browser
+        UI->>Session: Store selected user and role
     end
-    opt Forgot password
-        User->>UI: Submit email at /forgot-password
-        UI->>Auth: requestPasswordReset(email)
-        Auth->>Storage: Persist lastReset for valid email
-        Auth-->>UI: Local success or validation error
+    UI->>UI: Check route and role guard
+    UI-->>User: Allowed page or forbidden/redirect
+    opt Register, change password, or request reset in full stack
+        UI->>API: POST matching /auth route
+        API->>DB: Persist account/hash or reset request
+        API-->>UI: Status or validation error
     end
-    UI->>Router: Navigate to /app/*
-    Router->>Guard: RequireAuth()
-    alt No signed-in user
-        Guard-->>Router: Redirect /login?next=...
-    else Signed in
-        Guard->>Guard: NavGuard checks role and route
-        alt Role denied
-            Guard-->>User: ForbiddenPage
-        else Role allowed
-            Guard-->>User: Render app page
-        end
-    end
+    Note over UI,DB: Login does not issue a bearer token, non-auth API routes have no authorization guard.

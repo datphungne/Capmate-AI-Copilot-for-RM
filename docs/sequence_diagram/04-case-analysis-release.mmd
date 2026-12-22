@@ -1,50 +1,42 @@
 sequenceDiagram
     autonumber
-    actor RM as RM
-    participant UI as CaseWorkspace / ApprovalTab
-    participant Data as usePortfolio / findSme
+    actor RM
+    participant UI as Case workspace / Approval tab
     participant Consent as useConsentStore
     participant Engine as analyzeCase / whatIf
     participant Cases as useCaseStore
     participant Audit as useAuditStore
     participant Notify as useNotificationStore
-    participant Storage as localStorage
-
-    RM->>UI: Open /app/cases/:caseId
-    UI->>Data: Resolve case SME and products
-    UI->>Consent: isConsentActive(caseId)
+    participant Sync as api-sync
+    participant API as Backend /api/state/*
+    participant DB as PostgreSQL state and records
+    RM->>UI: Open case and review analysis
+    UI->>Consent: Check three scopes
     alt Consent incomplete or revoked
-        UI-->>RM: ConsentHalted with gated analysis hidden
-    else All 3 scopes ACTIVE
-        UI->>Engine: analyzeCase(sme, products)
-        Engine-->>UI: Forecast, facts, ranking, decision, draft inputs
-        opt RM tries scenario
-            UI->>Engine: whatIf(sme, deltas)
+        UI-->>RM: Hide gated analysis and request consent
+    else All scopes active
+        UI->>Engine: Analyze 26-week cash flow, rules and products
+        Engine-->>UI: Facts, ranked options and decision
+        opt RM adjusts What-If
+            UI->>Engine: Recompute simulated scenario
             Engine-->>UI: Simulated forecast and ranking
         end
-        RM->>UI: Edit draft / check risk flags / record rationale
-        UI->>Cases: setDraft / toggleTick / setRationale
-        Cases->>Storage: Persist case changes
-        opt RM edit or risk tick
-            Cases->>Audit: append RM_EDIT / RISK_FLAG_TICKED
-        end
-        RM->>UI: Click sign-off and send
+        RM->>UI: Review draft, risk ticks and rationale
+        UI->>Cases: Save edits and sign-off inputs
+        RM->>UI: Release advice
         UI->>Cases: release(caseId)
-        Cases->>Consent: canQuery(caseId)
-        Consent-->>Cases: true or false
-        Cases->>Cases: checkRelease(caseId)
-        alt Consent invalid, state wrong, ticks missing, draft invalid, blocked wording, advisory missing, or edit rationale too short
-            opt Blocked wording
-                Cases->>Audit: append WORDING_BLOCKED
-            end
-            Cases-->>UI: {ok:false, reasons[]}
-            UI-->>RM: Display blockers
-        else All checks pass
-            Cases->>Cases: PENDING_RM_REVIEW → APPROVED → RELEASED
-            Cases->>Audit: append state changes and RELEASED
-            Cases->>Notify: push(case_update)
-            Cases->>Storage: Persist released case
-            Cases-->>UI: {ok:true}
-            UI-->>RM: Show released recommendation
+        Cases->>Consent: Recheck consent
+        Cases->>Cases: Check state, ticks, rationale, wording and draft
+        alt Any release check fails
+            Cases-->>UI: Blockers
+            UI-->>RM: Keep draft pending
+        else Checks pass
+            Cases->>Cases: APPROVED then RELEASED
+            Cases->>Audit: Record edit, state and release events
+            Cases->>Notify: Add case update
+            Sync->>API: PUT /state/cases, /state/audit and /state/notifications
+            API->>DB: Persist state and projected records
+            UI-->>RM: Released advice with advisory notice
         end
     end
+    Note over UI,API: React currently generates advice locally, /api/ai/drafts is available to API clients but is not called by this screen.

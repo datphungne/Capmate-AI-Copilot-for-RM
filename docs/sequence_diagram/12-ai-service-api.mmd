@@ -1,0 +1,27 @@
+sequenceDiagram
+    autonumber
+    actor Client as API client
+    participant Backend as Backend /api/ai/*
+    participant DB as PostgreSQL records
+    participant AI as AI service /v1/*
+    participant Guard as Code guardrails
+    participant Provider as Mock or real provider
+    Client->>Backend: POST /ai/chat or /ai/drafts
+    Backend->>DB: Load consent and case state
+    DB-->>Backend: Authoritative values or safe defaults
+    Backend->>AI: Forward request with overwritten policy fields
+    AI->>Guard: Resolve context and enforce H1/H3/P08
+    alt Refused by guardrail
+        Guard-->>AI: Safe response, no model call
+    else Allowed
+        AI->>Provider: Generate or retrieve grounded content
+        alt Real provider fails or times out
+            Provider-->>AI: Mock fallback within request budget
+        else Provider succeeds
+            Provider-->>AI: Result
+        end
+        AI->>Guard: Check wording, PII and fact grounding
+    end
+    AI-->>Backend: Response with meta and X-Trace-Id
+    Backend-->>Client: Forward response
+    Note over Client,AI: Knowledge, provider and document routes are also proxied, guardrails/check and audit remain direct-only.
