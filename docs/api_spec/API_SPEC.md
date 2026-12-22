@@ -2,7 +2,7 @@
 
 Base URL: `http://localhost:8080/api` through Nginx. Direct backend URL inside Compose: `http://backend:8000/api`. Local development: `http://localhost:8001/api` or the Vite `/api` proxy. JSON requests use `Content-Type: application/json`. Login credentials are verified by the backend. This demo does not issue bearer tokens or enforce authorization on other API routes; the frontend keeps the selected user in its browser session.
 
-FastAPI generates the full OpenAPI document at `http://localhost:8001/openapi.json` and interactive Swagger at `http://localhost:8001/docs`.
+FastAPI generates the backend OpenAPI document at `http://localhost:8001/openapi.json` and interactive Swagger at `http://localhost:8001/docs`. The AI service has its own schema at `http://localhost:8002/openapi.json` and Swagger at `http://localhost:8002/docs`. In the default Docker Compose setup, the backend exposes 32 application routes (26 backend routes plus 6 AI proxy routes), and the AI service exposes 9 direct routes. FastAPI's generated documentation routes are separate from these counts.
 
 ## Authentication and accounts
 
@@ -49,12 +49,12 @@ Money and compact field names in SME and product JSON match `public/data/portfol
 
 ## Frontend state synchronization
 
-The existing synchronous Zustand screens hydrate these server backed snapshots before the first render and save each change through this interface. Each successful write increments `revision`. Clients that send an old revision receive a conflict. The current frontend serializes writes but does not send a revision because its stores do not yet expose conflict resolution.
+The existing synchronous Zustand screens hydrate these server backed snapshots before the first render and save each change through this interface. Each successful write increments `revision`. The `revision` field on PUT is optional; when supplied, an old revision receives a conflict. The current frontend serializes writes but does not send a revision because its stores do not yet expose conflict resolution.
 
 | Method | Path | Description | Request example | Success example | Errors |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/state/{key}` | Read a store | None | `200 {"key":"cases","revision":0,"data":{"byCase":{},"intakes":{}}}` | `404` unknown key |
-| PUT | `/state/{key}` | Replace store and project its records | `{"revision":0,"data":{"byCase":{},"intakes":{}}}` | `200` with revision `1` | `404`, `409` stale revision, `422` malformed |
+| PUT | `/state/{key}` | Replace store and project its records | `{"revision":0,"data":{"byCase":{},"intakes":{}}}`; `revision` may be omitted | `200` with revision `1` | `404`, `409` stale supplied revision, `422` malformed |
 
 Supported keys: `cases`, `consent`, `advice-requests`, `notifications`, `audit`, `profile`, `prefs`, and `whatif`. The login and registration screens use `/auth/*`. The current signed-in user remains in the browser session after verification.
 
@@ -67,9 +67,9 @@ Supported keys: `cases`, `consent`, `advice-requests`, `notifications`, `audit`,
 | POST | `/consents/{id}/grant` | Grant one or all scopes | `{"scope":"cic"}` or `{}` | `200 {"caseId":"SME0001","scopes":{"cic":"ACTIVE",...},"version":2,...}` | `422` invalid scope |
 | POST | `/consents/{id}/revoke` | Revoke scope; invalidate unreleased case | `{"scope":"cic"}` | `200` updated consent | `422` invalid scope |
 
-## AI service
+## AI service through the backend
 
-The AI service (`ai_service/`, design in `docs/ai_service/DESIGN.md`) is reached through explicit backend routes under `/api/ai`. Before a case-scoped request is forwarded, the backend loads the `consents` and `cases` records of the case and overwrites `consent` and `case_state` (top level and inside an inline `context`); a missing consent record means every scope is `NONE`, a missing or unknown case state means `DETECTED`. The client can never raise its own consent or case state. Providers are mock by default (deterministic, grounded, no model); real llama.cpp / OpenAI-compatible / Tesseract engines are selected by `AI_*_PROVIDER` in the AI service. The React screens still use their built-in demo logic; these routes are additive.
+The AI service (`ai_service/`, design in `docs/ai_service/DESIGN.md`) is reached through explicit backend routes under `/api/ai`. Before a case-scoped chat or draft request is forwarded, the backend loads the `consents` and `cases` records of the case and overwrites `consent` and `case_state` (top level and inside an inline `context`); a missing consent record means every scope is `NONE`, a missing or unknown case state means `DETECTED`. The client cannot raise its own consent or case state through these routes. Document extraction and knowledge search do not use this case-scoped proxy check. Providers are mock by default (deterministic, grounded, no model); real llama.cpp / OpenAI-compatible / Tesseract engines are selected by `AI_*_PROVIDER` in the AI service. The React screens still use their built-in demo logic; these routes are additive.
 
 | Method | Path | Description | Request example | Success example | Errors |
 | --- | --- | --- | --- | --- | --- |
@@ -80,4 +80,22 @@ The AI service (`ai_service/`, design in `docs/ai_service/DESIGN.md`) is reached
 | POST | `/ai/knowledge/search` | Knowledge base search (Thông tư 39, HKD 2026, consent policy, product catalogue, forecast method) | `{"query":"giấy tờ thông tư 39","top_k":3}` | `200 {"results":[{"chunk_id":"...","source":"thong-tu-39","heading":"...","text":"...","score":0.61}],"meta":{...}}` | `422` |
 | GET | `/ai/providers` | Configured provider per capability and its health | - | `200 {"llm":{"provider":"mock","kind":"mock","model":"mock-grounded-renderer","reachable":true,"detail":"ok","fallback":null},"embeddings":{...},"rerank":{...},"ocr":{...},"policy":{"timeout_s":15.0,"retries":1,"fallback_to_mock":true,"request_budget_s":40.0},...}` | `503` |
 
-Every AI response carries `meta` (`provider`, `kind`, `model`, `degraded`, `fallback_reason`, `retried`, `latency_ms`, `steps`, `usage`) and an `X-Trace-Id` header; `X-Trace-Id` / `X-Request-Id` sent by the client is propagated. When a real engine fails or times out the reply is produced by the mock of the same capability with `meta.degraded=true` (or `503 provider_unavailable` when `AI_FALLBACK_TO_MOCK=false`). AI service errors use `{"detail": ..., "code": ..., "trace_id": ...}` and pass through the proxy unchanged. The proxy timeout is 45 s (`AI_PROXY_TIMEOUT_S`); the AI service caps each request at 40 s (`AI_REQUEST_BUDGET_S`) so it always answers first. The AI service's `/v1/audit` and `/v1/guardrails/check` are not exposed through the backend.
+The chat, draft, document, and knowledge responses carry `meta` (`provider`, `kind`, `model`, `degraded`, `fallback_reason`, `retried`, `latency_ms`, `steps`, `usage`). Provider status has its own response shape. All AI service responses carry an `X-Trace-Id` header; an incoming `X-Trace-Id` or `X-Request-Id` is reused. When a real engine fails or times out, a capability may fall back to its mock with `meta.degraded=true` (or return `503 provider_unavailable` when `AI_FALLBACK_TO_MOCK=false`). AI service errors use `{"detail": ..., "code": ..., "trace_id": ...}` and pass through the proxy unchanged; errors generated by the backend proxy use FastAPI's `{"detail": ...}` shape. The proxy timeout defaults to 45 s (`AI_PROXY_TIMEOUT_S`); the AI service request budget defaults to 40 s (`AI_REQUEST_BUDGET_S`).
+
+### Direct AI service API
+
+Base URL in the default Compose setup: `http://localhost:8002` (inside Compose: `http://ai:8000`). These are the AI service's **nine direct routes**. The six `/v1/*` capability routes correspond to the six `/api/ai/*` routes above; the remaining three are available only on the direct AI port. Direct calls to chat and drafts accept a fixture `case_id` or a full inline `context`; optional top-level `consent` and `case_state` override the fixture or inline context. The direct port has no backend database consent check, so clients requiring that check should use `/api/ai/*`.
+
+| Method | Path | Description | Request | Success | Errors |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/health` | AI service liveness | None | `200 {"status":"ok"}` | Service unavailable |
+| GET | `/v1/providers` | Provider health and configuration; same response as `/api/ai/providers` | None | `200 {"llm":{...},"embeddings":{...},"rerank":{...},"ocr":{...},"policy":{...},"knowledge":{...},"cases":[...]}` | Provider health errors |
+| POST | `/v1/chat` | Direct form of `/api/ai/chat` | `{"case_id":"SME0001","message":"Dòng tiền 26 tuần tới?"}` | `200 {"reply":{...},"meta":{...}}` | `404` unknown case, `422` invalid body, guardrail or provider errors |
+| POST | `/v1/drafts` | Direct form of `/api/ai/drafts` | `{"case_id":"SME0001"}` | `200 {"draft":{...},"meta":{...}}` | `404`, `422`, guardrail or provider errors |
+| POST | `/v1/drafts/revise` | Direct form of `/api/ai/drafts/revise` | `{"case_id":"SME0001","previous_draft":{"revision":1,"sections":[{"key":"summary","text":"..."}]},"feedback":"Bổ sung nguồn trả nợ"}` | `200 {"draft":{...},"feedback":{...},"meta":{...}}` | `404`, `422`, guardrail or provider errors |
+| POST | `/v1/documents/extract` | Direct document OCR and extraction | multipart `file`, optional form field `case_id` | `200 {"document":{...},"meta":{...}}` | `413` file too large, `415` unsupported or mismatched type, `422` invalid or unreadable input |
+| POST | `/v1/knowledge/search` | Direct knowledge search | `{"query":"thông tư 39","top_k":3,"exclude_sources":[]}` | `200 {"results":[...],"meta":{...}}` | `422` invalid request, provider errors |
+| POST | `/v1/guardrails/check` | Inspect wording, PII masking, and prompt injection flags | `{"text":"Nội dung cần kiểm tra"}` | `200 {"blocked_phrases":[],"sanitized_text":"...","pii":{},"masked_text":"...","injection":false,"injection_flags":[]}` | `422` empty, over 20,000 characters, or invalid body |
+| GET | `/v1/audit` | Most recent in-memory AI audit events, newest first | `?limit=50` (1–500; default 50) | `200 {"events":[{"seq":1,"at":"...","kind":"...","trace_id":"..."},...]}` | `422` invalid limit |
+
+For chat and draft calls, `case_id` must be 3–32 letters, digits, underscores, or hyphens; `message` is 1–2,000 characters. A revision request requires a `previous_draft` with 1–20 sections and nonempty `feedback` of at most 4,000 characters. Knowledge search requires a 1–1,000 character `query`; `top_k` defaults to 4 and must be 1–10. `exclude_sources` is optional. Uploads default to a 10 MB limit (`AI_MAX_UPLOAD_MB`). The audit log is an in-memory ring buffer (`AI_AUDIT_SIZE`, default 500) and is reset when the service restarts. Guardrail and audit responses do not have a `meta` field, but all direct AI routes carry `X-Trace-Id`.
