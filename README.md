@@ -1,24 +1,24 @@
 # CapMate · RM Workspace
 
-CapMate là bản demo trợ lý tư vấn vốn lưu động cho RM, doanh nghiệp SME và hộ kinh doanh (Hack4Biz S1 R2 × VPBank, Team Prosper-X). Kết quả là **tư vấn tham khảo, không phải quyết định phê duyệt tín dụng**.
+CapMate is a working-capital advisory demo for relationship managers (RMs), SMEs, and household businesses (Hack4Biz S1 R2 × VPBank, Team Prosper-X). Its output is **advisory only, not a credit approval decision**.
 
-## Kiến trúc và màn hình
+## Architecture and screens
 
-- Frontend: React 19, Vite, TypeScript, Zustand; Nginx phục vụ giao diện và chuyển tiếp `/api/*`.
-- Backend: FastAPI, SQLAlchemy, PostgreSQL 16; lưu tài khoản, danh mục, trạng thái hồ sơ và cung cấp sáu AI proxy routes.
-- AI service: FastAPI; mock provider mặc định, có thể cấu hình llama.cpp, OpenAI-compatible hoặc Tesseract. React hiện vẫn chạy engine phân tích, chat và mô phỏng upload tại frontend; các API AI là luồng riêng cho API client.
-- Màn hình: landing (`/`), đăng nhập/đăng ký, dashboard, queue, pipeline, case workspace, sản phẩm, audit, portal khách hàng và settings.
+- Frontend: React 19, Vite, TypeScript, and Zustand. Nginx serves the UI and forwards `/api/*` requests.
+- Backend: FastAPI, SQLAlchemy, and PostgreSQL 16. It stores accounts, catalogue data, and case state, and exposes six AI proxy routes.
+- AI service: FastAPI with mock providers by default; llama.cpp, OpenAI-compatible providers, and Tesseract are optional. The React screens still run their analysis and chat engines and simulated upload flow in the browser. AI endpoints are available separately to API clients.
+- Screens: landing (`/`), login and registration, dashboard, queue, pipeline, case workspace, products, audit, customer portal, and settings.
 
-## Cài đặt và chạy lại từ đầu
+## Reproducible setup
 
-### Yêu cầu
+### Prerequisites
 
-- Git và Docker với Docker Compose v2. Cần các cổng trống `8080` (web), `8001` (backend), `8002` (AI); test PostgreSQL dùng `5433`. Có thể đổi cổng trong `.env`.
-- Không cần Node.js, Python, GPU hay model để chạy bản full stack mặc định. Các bài test chạy tại máy cần Node.js 22 và Python 3.12; có thể dùng môi trường phù hợp khác nếu tương thích dependencies.
+- Git, Docker, and Docker Compose v2. Ports `8080` (web), `8001` (backend), and `8002` (AI) must be available; test PostgreSQL uses `5433`. You can change these ports in `.env`.
+- The default full stack needs no local Node.js or Python installation, GPU, or model files. To run tests locally, use Node.js 22 and Python 3.12, or other versions compatible with the dependencies.
 
-### Khởi động full stack (mock AI mặc định)
+### Start the full stack (mock AI by default)
 
-Từ một bản clone mới:
+From a fresh clone:
 
 ```bash
 git clone https://github.com/datphungne/Capmate-AI-Copilot-for-RM.git
@@ -31,59 +31,59 @@ curl -f http://localhost:8001/api/health
 curl -f http://localhost:8002/health
 ```
 
-Mở giao diện tại `http://localhost:8080`; backend Swagger ở `http://localhost:8001/docs`, AI Swagger ở `http://localhost:8002/docs`. Lần đầu, backend tạo bảng và seed snapshot tổng hợp ngày `2026-12-03` gồm 1.350 SME, 25 sản phẩm và bốn case demo. Seed chỉ chèn bản ghi còn thiếu; chạy lại container không tự đặt lại dữ liệu đã sửa.
+Open the UI at `http://localhost:8080`. Backend Swagger is at `http://localhost:8001/docs`; AI Swagger is at `http://localhost:8002/docs`. On first start, the backend creates the tables and seeds the synthetic snapshot dated `2026-12-03`: 1,350 SMEs, 25 products, and four demo cases. Seeding inserts missing records only; restarting the containers does not reset edited data.
 
-Để dùng giao diện mà không cần mật khẩu của các tài khoản demo, vào `/register`, tạo tài khoản mới với vai trò **RM**, email của bạn và mật khẩu ít nhất 8 ký tự có chữ và số. Full stack lưu tài khoản vào PostgreSQL và đăng nhập sau khi đăng ký. Mật khẩu dùng chung của các tài khoản demo không nằm trong source code; chọn sẵn một vai trò ở `/login` chỉ điền email, không tự đăng nhập.
+To use the UI without the demo-account password, open `/register` and create a new account with the **RM** role, an email address you control, and a password of at least eight characters containing letters and digits. The full stack stores the account in PostgreSQL and signs you in after registration. The shared demo-account password is absent from the source tree; selecting a demo role on `/login` fills in its email but does not sign you in automatically.
 
-Để kiểm tra API AI độc lập với màn hình React:
+To check the AI API independently of the React screens:
 
 ```bash
 curl -s http://localhost:8001/api/ai/providers
-curl -s http://localhost:8002/v1/chat \
+curl -s http://localhost:8002/v1/drafts \
   -H 'Content-Type: application/json' \
-  -d '{"case_id":"SME0001","message":"Dòng tiền 26 tuần tới thiếu bao nhiêu?"}'
+  -d '{"case_id":"SME0001"}'
 ```
 
-Lệnh chat thứ hai gọi **trực tiếp** AI service bằng fixture demo. Khi cần backend kiểm tra consent/case state từ PostgreSQL, gọi `/api/ai/chat`; trạng thái consent trong DB quyết định nội dung được trả về. Xem [API specification](docs/api_spec/API_SPEC.md) để biết request/response và điều kiện truy cập.
+The second command calls the AI service **directly** with a demo fixture. Use `/api/ai/drafts` instead when the backend must enforce consent and case state from PostgreSQL; the database consent state determines what the AI can return. See the [API specification](docs/api_spec/API_SPEC.md) for request and response contracts.
 
-Dừng stack bằng `docker compose down` (giữ PostgreSQL volume). Chỉ dùng `docker compose down -v` khi muốn **xóa toàn bộ dữ liệu local** và seed lại từ đầu.
+Stop the stack with `docker compose down` to keep the PostgreSQL volume. Run `docker compose down -v` only when you intend to **delete all local data** and seed it again.
 
-### Chế độ tùy chọn
+### Optional modes
 
-- Frontend dev tại máy: `npm ci && npm run dev` (Vite proxy `/api` sang backend; xem `vite.config.ts`).
-- Static demo/GitHub Pages: `npm ci && VITE_STATIC_DEMO=1 BASE_PATH=/<repo>/ npm run build:pages`. Bản này dùng JSON đóng gói và localStorage, không cần backend; đăng ký, đổi mật khẩu và yêu cầu reset không hoạt động.
-- Provider thật: cấu hình `AI_*_PROVIDER` trong `.env` và dùng Compose profile `llm`/`ocr`; xem [AI service README](ai_service/README.md). Không cần tải model cho luồng mặc định.
+- Local frontend development: `npm ci && npm run dev`. Vite proxies `/api` to the backend; see `vite.config.ts`.
+- Static demo/GitHub Pages: `npm ci && VITE_STATIC_DEMO=1 BASE_PATH=/<repo>/ npm run build:pages`. This build uses bundled JSON and localStorage without a backend. Registration, password changes, and reset requests are unavailable.
+- Real AI providers: set `AI_*_PROVIDER` in `.env` and use the `llm` or `ocr` Compose profile; see the [AI service README](ai_service/README.md). The default setup does not download models.
 
-## Testing: bốn tình huống demo
+## Testing: four demo scenarios
 
-Chạy `npm ci` rồi `npx tsx scripts/verify-engine.ts` từ thư mục gốc để so sánh các giá trị vàng bên dưới với engine TypeScript. Nguồn input là snapshot [portfolio.json](public/data/portfolio.json), metadata/fixture demo và các quy tắc trong `src/engine/`. Tất cả số tiền dưới đây là **VND**, ngày chốt dữ liệu là **03/12/2026**. `F = max(0, -min B(k))` là thiếu hụt tiền mặt, `S` là đệm an toàn, `N = F + S` là nhu cầu tính toán. Các nhãn `BORROW`/`CONDITIONAL` là kết quả tư vấn của demo, không phải phê duyệt khoản vay.
+From the repository root, run `npm ci` and then `npx tsx scripts/verify-engine.ts` to compare the TypeScript engine with the expected values below. Inputs come from the [portfolio snapshot](public/data/portfolio.json), demo metadata and fixtures, and the rules in `src/engine/`. All amounts below are in **VND**; the snapshot date is **2026-12-03**. `F = max(0, -min B(k))` is the cash shortfall, `S` is the safety buffer, and `N = F + S` is the calculated need. `BORROW` and `CONDITIONAL` are demo advisory labels, not loan approvals.
 
-| Case | Input chính | Output kỳ vọng | Tại sao đúng |
+| Case | Main input | Expected output | Why the output is correct |
 | --- | --- | --- | --- |
-| **SME0009 · UC-02, Market** | Tiền đầu kỳ `679.344.000`; hạn phải trả quan trọng `25/12/2026` (slack 22 ngày); còn thiếu tờ khai thuế và sao kê; có hạn mức VCB chưa dùng `208.629.000`. | `F = 4.959.512.000`, `S = 345.848.000`, `N = 5.305.360.000`; quyết định `CONDITIONAL`; `P-MB-WC` xếp #1, `P-VPB-REV` là phương án VPBank thay thế. | Đáy dòng tiền tuần 4 âm đúng bằng `F`; cộng đệm `S` ra `N`. Chưa đủ chứng từ/nguồn trả nợ có ngày xác định nên chưa thể chốt vô điều kiện. Phạm vi Market giữ lựa chọn thị trường và hiển thị VPBank alternative; hạn mức sẵn có được xét trước vốn mới. |
-| **SME1091 · UC-03, VPBank-only** | Tiền đầu kỳ `1.722.765.000`; hạn `19/12/2026` (slack 16 ngày); AR xác nhận `5.519.000.000` so với AR mở `25.159.000.000`, trong đó `24.455.000.000` bị gắn cờ và `5.129.000.000` quá hạn. | `F = 3.157.704.000`, `S = 877.044.000`, `N = 4.034.748.000`; quyết định `BORROW`; `P-VPB-FACT` xếp #1. | Engine dùng AR **đã xác nhận** làm cơ sở bảo thủ, không cộng toàn bộ AR mở hoặc khoản bị gắn cờ. Quy tắc chỉ xét sản phẩm VPBank và giữ nguyên hạn 19/12; đáy tiền mặt tuần 4 cộng đệm ra đúng `N`. |
-| **SME0007 · UC-04, Do Not Borrow** | Tiền đầu kỳ `231.134.000`; biên lãi gộp `15,24%`, tỷ lệ chi phí vận hành `25,14%`; 23/26 tuần âm, chi phí vận hành tháng `582.691.000`. | `F = 3.076.525.000`, `S = 271.922.000`, `N = 3.348.447.000`; quyết định `DO_NOT_BORROW`; **0** đề xuất tín dụng, ít nhất **3** giải pháp phi tín dụng. | Chênh lệch GM − OpEx là `−9,90` điểm %, thấp hơn ngưỡng P08 `−0,5` điểm %, đồng thời `N` lớn hơn một tháng OpEx. P08 khóa phương án vay dù case có tài sản bảo đảm; 23 tuần âm còn kích hoạt kiểm tra P09. |
-| **SME0001 · UC-05, hợp đồng/OCR** | Tiền đầu kỳ `1.539.342.000`; hạn AP `23/12/2026` (slack 20 ngày); fixture hợp đồng `DH-SME0001-01` có giá trị `6.635.058.000`, chi phí `4.844.689.000`, ngày thu `08/03/2027`. | `F = 3.044.578.000`, `S = 783.665.000`, `N = 3.828.243.000`; quyết định `BORROW`; `P-BIDV-PO` xếp #1, `P-VPB-REV` là alternative. OCR fixture đối soát chi phí hợp đồng đúng với `AP-SME0001-0037`. | Bằng chứng hợp đồng đã xác nhận trong fixture nâng độ đầy đủ lên 6/6 và mở điều kiện của `P-BIDV-PO`. Với slack 20 ngày, thời gian giải ngân 12 ngày còn kịp; `F + S` bằng `N`. Trang upload React hiện **mô phỏng** OCR, còn API extraction xử lý file riêng. |
+| **SME0009 · UC-02, Market** | Opening cash `679,344,000`; critical payable due `2026-12-25` (22 days of slack); tax filing and bank statements missing; unused VCB limit `208,629,000`. | `F = 4,959,512,000`, `S = 345,848,000`, `N = 5,305,360,000`; decision `CONDITIONAL`; `P-MB-WC` ranks #1, with `P-VPB-REV` shown as the VPBank alternative. | The week-4 cash trough gives `F`, and adding `S` gives `N`. Missing documents and dated repayment evidence keep the advice conditional. Market scope includes market products and shows a VPBank alternative; the existing limit is considered before new funding. |
+| **SME1091 · UC-03, VPBank-only** | Opening cash `1,722,765,000`; deadline `2026-12-19` (16 days of slack); confirmed AR `5,519,000,000` versus open AR `25,159,000,000`, including flagged AR `24,455,000,000` and overdue AR `5,129,000,000`. | `F = 3,157,704,000`, `S = 877,044,000`, `N = 4,034,748,000`; decision `BORROW`; `P-VPB-FACT` ranks #1. | The engine uses **confirmed** AR as the conservative base instead of adding all open or flagged AR. Product rules restrict the result to VPBank products and preserve the December 19 deadline. The week-4 cash trough plus the safety buffer equals `N`. |
+| **SME0007 · UC-04, Do Not Borrow** | Opening cash `231,134,000`; gross margin `15.24%`, operating-expense ratio `25.14%`; 23 of 26 weeks have negative balances; monthly operating expenses `582,691,000`. | `F = 3,076,525,000`, `S = 271,922,000`, `N = 3,348,447,000`; decision `DO_NOT_BORROW`; **zero** credit offers and at least **three** non-credit actions. | Gross margin minus operating expenses is `−9.90` percentage points, below the P08 threshold of `−0.5` percentage points, while `N` exceeds one month of operating expenses. P08 blocks borrowing even with collateral; 23 negative weeks also trigger the P09 structural check. |
+| **SME0001 · UC-05, contract/OCR** | Opening cash `1,539,342,000`; payable due `2026-12-23` (20 days of slack); demo contract `DH-SME0001-01` has value `6,635,058,000`, cost `4,844,689,000`, and collection date `2027-03-08`. | `F = 3,044,578,000`, `S = 783,665,000`, `N = 3,828,243,000`; decision `BORROW`; `P-BIDV-PO` ranks #1, with `P-VPB-REV` as an alternative. The OCR fixture reconciles the contract cost with `AP-SME0001-0037`. | Confirmed contract evidence in the fixture raises document completeness to 6/6 and unlocks `P-BIDV-PO`. Its 12-day disbursement fits within the 20-day slack, and `F + S` equals `N`. The React upload screen **simulates** OCR; the extraction API handles files separately. |
 
-`verify-engine.ts` còn in thứ hạng sau What-If cho SME0001. Khi dịch hạn AP sớm 10 ngày (slack còn 10 ngày), regime chuyển sang `URGENT`: `P-TCB-OD` lên #1; `P-BIDV-PO` giải ngân 12 ngày nên không kịp hạn. Đây là **mô phỏng**, không ghi đè dữ liệu gốc.
+`verify-engine.ts` also prints the SME0001 What-If ranking. Moving the payable deadline 10 days earlier leaves 10 days of slack and switches the regime to `URGENT`: `P-TCB-OD` moves to #1 because `P-BIDV-PO` needs 12 days to disburse. This is a **simulation** and does not overwrite the original case data.
 
-### Edge cases cần kiểm tra
+### Edge cases
 
-| Input/điều kiện | Output mong đợi và lý do |
+| Input or condition | Expected output and reason |
 | --- | --- |
-| Một trong ba consent scope bị `REVOKED` hoặc chưa có bản ghi consent | Chat/draft qua backend dùng trạng thái từ DB; nội dung tài chính bị chặn theo H1. Thu hồi consent làm draft chưa phát hành mất hiệu lực. |
-| Khách hỏi về case/token của doanh nghiệp khác hoặc hỏi sản phẩm trước `RELEASED` | Từ chối truy cập chéo doanh nghiệp (NFR-04); không lộ đề xuất chưa được RM duyệt (H3). |
-| SME0007 có tài sản bảo đảm nhưng vẫn kích hoạt P08 | Vẫn `DO_NOT_BORROW`, 0 sản phẩm tín dụng; tài sản không cho phép bỏ qua khóa lỗ vận hành. |
-| CIC nhóm 3–5 hoặc có nợ quá hạn | Queue gắn `NON_CREDIT_ONLY`, `LOW_PRIORITY`/P3; không xóa hồ sơ khỏi danh sách. |
-| `N = 0` | Engine trả `NO_ACTION` và tiếp tục theo dõi, không tạo nhu cầu vay giả. |
-| SME0001 What-If hạn đến sớm 10 ngày | Regime `URGENT` và thứ hạng đảo như trên; kết quả có nhãn `simulated`. |
-| Upload >10 MB, file sai MIME hoặc PDF hỏng | AI extraction trả `413`, `415` hoặc `422` tương ứng; không chấp nhận nội dung tài liệu như chỉ dẫn cho agent. |
-| PUT `/api/state/{key}` với revision cũ; hoặc AI provider thật không khả dụng | Revision cũ nhận `409` khi client gửi revision. Provider thật lỗi sẽ fallback sang mock theo cấu hình mặc định (`meta.degraded=true`); tắt fallback thì có thể nhận `503`. |
+| One of the three consent scopes is `REVOKED`, or no consent record exists | Backend-proxied chat and drafts use database state; H1 blocks financial disclosure. Revoking consent invalidates an unreleased draft. |
+| A customer asks for another business's case/token, or asks for products before `RELEASED` | Cross-business access is refused (NFR-04), and unapproved offers are withheld (H3). |
+| SME0007 has collateral but still triggers P08 | The result remains `DO_NOT_BORROW` with zero credit products; collateral does not override the operating-loss safeguard. |
+| CIC group 3–5 or overdue debt | The queue marks the case `NON_CREDIT_ONLY` and `LOW_PRIORITY`/P3 without removing it. |
+| `N = 0` | The engine returns `NO_ACTION` and continues monitoring instead of inventing a borrowing need. |
+| SME0001 payable deadline moves 10 days earlier in What-If | The regime becomes `URGENT` and the ranking flips as described above; the result is labelled `simulated`. |
+| Upload exceeds 10 MB, has an unsupported/spoofed MIME type, or contains a corrupt PDF | AI extraction returns `413`, `415`, or `422`, respectively. Document content is treated as untrusted input, not as agent instructions. |
+| PUT `/api/state/{key}` sends a stale revision, or a real AI provider is unavailable | A supplied stale revision receives `409`. By default, a failed real provider falls back to mock output (`meta.degraded=true`); disabling fallback can produce `503`. |
 
-### Chạy bộ kiểm thử tự động
+### Run the automated checks
 
 ```bash
-# Frontend engine và chat; cần Node.js 22
+# Frontend engine and chat; requires Node.js 22
 npm ci
 npx tsx scripts/verify-engine.ts
 npx tsx --test scripts/test-customer-chat.ts
@@ -92,7 +92,7 @@ npm run build
 ```
 
 ```bash
-# Backend integration; cần Docker và Python 3.12
+# Backend integration; requires Docker and Python 3.12
 docker compose --profile test up -d --wait db_test
 python3.12 -m venv backend/.venv
 backend/.venv/bin/pip install -r backend/requirements.txt
@@ -100,24 +100,24 @@ backend/.venv/bin/pip install -r backend/requirements.txt
 ```
 
 ```bash
-# AI service offline; không cần model, GPU hay PostgreSQL
+# AI service offline; no model, GPU, or PostgreSQL required
 python3.12 -m venv ai_service/.venv
 ai_service/.venv/bin/pip install -r ai_service/requirements-dev.txt
 (cd ai_service && .venv/bin/pytest -q)
 ```
 
-Dùng **hai virtual environment riêng**: backend pin phiên bản FastAPI khác AI service. Kết quả chạy đã ghi nhận và các bài test live/Tesseract chưa chạy được liệt kê trong [test report](docs/test_report/TEST_REPORT.md).
+Use **separate virtual environments** because the backend pins a different FastAPI version from the AI service. Recorded test results, along with the live and Tesseract checks that were not run, are in the [test report](docs/test_report/TEST_REPORT.md).
 
-## Giả định và hạn chế
+## Assumptions and limitations
 
-- Snapshot, tài khoản và bốn case demo là **dữ liệu tổng hợp cố định tại 03/12/2026**; không đại diện khách hàng thật hoặc trạng thái tín dụng hiện tại. Số tiền trong JSON SME gốc là nghìn VND, engine đổi sang VND trước khi tính toán.
-- Queue được tính khi frontend tải snapshot; chưa có batch 06:00 thật, live bank statement/e-invoice/CIC connectors, hay hệ thống thông báo email. Yêu cầu reset mật khẩu chỉ được ghi nhận, chưa gửi email/token.
-- Đăng nhập chỉ xác minh mật khẩu; backend **không cấp bearer token và không kiểm tra quyền ở các API khác**. Frontend có role guard cho giao diện, chưa đủ để bảo vệ dữ liệu production. Đăng ký demo cho phép chọn vai trò nội bộ.
-- Browser dùng Zustand và đồng bộ trạng thái qua `/api/state/*`. Frontend hiện không gửi revision khi ghi nên chưa có giải quyết xung đột đồng thời; API chỉ trả `409` khi client chủ động gửi revision cũ.
-- React chưa gọi AI chat/draft/OCR endpoints. Upload trên giao diện không lưu file và hiển thị OCR fixture mô phỏng; AI extraction API xử lý file nhưng không lưu bytes hay xác nhận chứng từ thay RM. Mock AI là mặc định, provider thật có thể fallback về mock khi lỗi.
-- AI port trực tiếp `8002` cho phép gửi consent/case state trong request và **không** lấy chính sách từ PostgreSQL. Chỉ luồng case-scoped qua backend `/api/ai/*` ghi đè các trường này từ DB. Audit hiện là state/ring buffer của demo, không phải kho WORM bất biến.
-- Kết quả `BORROW`, thứ hạng sản phẩm và chi phí là phân tích tư vấn dựa trên fixture và quy tắc hiện có. RM vẫn phải xác minh tài liệu, rà soát rủi ro và ký phát hành; hệ thống không phê duyệt tín dụng tự động.
+- The snapshot, accounts, and four demo cases are **synthetic data fixed at 2026-12-03**. They do not represent real customers or current credit conditions. Amounts in the original SME JSON are in thousands of VND; the engine converts them to VND before calculation.
+- The frontend calculates the queue when it loads the snapshot. There is no real 06:00 batch, live bank-statement/e-invoice/CIC connector, or email delivery. Password-reset requests are recorded, but no email or reset token is sent.
+- Login verifies a password, but the backend **does not issue bearer tokens or enforce authorization on other API routes**. Frontend role guards control the UI but do not protect production data. Demo registration lets users select internal roles.
+- The browser uses Zustand and synchronizes state through `/api/state/*`. The frontend currently omits revisions on writes, so it does not resolve concurrent edits; the API returns `409` only when a client supplies an outdated revision.
+- React does not call the AI chat, draft, or OCR endpoints yet. The upload screen does not store file bytes and displays simulated OCR fixture data. The extraction API processes files separately but neither stores the bytes nor confirms documents on behalf of an RM. Mock AI is the default; real providers can fall back to mock on failure.
+- The direct AI port `8002` accepts consent and case state in requests and **does not** load policy from PostgreSQL. Only case-scoped calls through backend `/api/ai/*` overwrite those fields from the database. The demo audit state and AI ring buffer are not immutable WORM storage.
+- `BORROW` labels, product rankings, and indicative costs are advisory results based on the current fixtures and rules. An RM must still verify documents, review risk, and approve release. The system does not approve credit automatically.
 
-## Tài liệu
+## Documentation
 
 [BRD](docs/brd/BRD_Prosper_X_LaTeX_Overleaf__1_-1.pdf) · [Sequence diagrams](docs/sequence_diagram/README.md) · [API specification](docs/api_spec/API_SPEC.md) · [AI service design](docs/ai_service/DESIGN.md) · [Test report](docs/test_report/TEST_REPORT.md)
