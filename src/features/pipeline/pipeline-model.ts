@@ -2,6 +2,7 @@ import { businessName } from '@/data/business-names'
 import { isDemoCase } from '@/data/cases'
 import type { Portfolio } from '@/data/types'
 import { quickTriage } from '@/engine/analyze'
+import { isConsentActive, type ConsentRecord } from '@/store/consentStore'
 import type { Fact, PriorityCode } from '@/engine/types'
 import { DEMO_ACCOUNTS, ROLES } from '@/data/roles'
 import type { CaseRecord, CaseState, IntakeCase } from '@/store/caseStore'
@@ -77,8 +78,9 @@ export interface PipelineCardData {
   token: string
   state: CaseState
   priority: PriorityCode | null
-  need: number
-  needFact: Fact
+  /** null when the client has no active consent: nothing is computed (H1) */
+  need: number | null
+  needFact: Fact | null
   due: string | null
   assignee: string | null
   notesCount: number
@@ -98,6 +100,7 @@ export function buildCards(
   byCase: Readonly<Record<string, CaseRecord>>,
   intakes: Readonly<Record<string, IntakeCase>>,
   portfolio: Portfolio | null,
+  consents: Readonly<Record<string, ConsentRecord>>,
 ): PipelineCardData[] {
   const out: PipelineCardData[] = []
   for (const record of Object.values(byCase)) {
@@ -121,15 +124,15 @@ export function buildCards(
     }
     const sme = portfolio?.smes.find((x) => x.id === record.caseId)
     if (!sme) continue
-    const { forecast, triage } = quickTriage(sme)
+    const scan = isConsentActive(consents[sme.id]) ? quickTriage(sme) : null
     out.push({
       caseId: record.caseId,
       token: businessName(record.caseId),
       state: record.state,
-      priority: triage.priority,
-      need: forecast.N,
-      needFact: { id: forecast.factIds.N, value: forecast.N, unit: 'VND', label: 'Số vốn cần', source: 'Tier A', formula: 'N = max(0, S − min B(k))' },
-      due: forecast.criticalDate,
+      priority: scan?.triage.priority ?? null,
+      need: scan?.forecast.N ?? null,
+      needFact: scan ? { id: scan.forecast.factIds.N, value: scan.forecast.N, unit: 'VND', label: 'Số vốn cần', source: 'Tier A', formula: 'N = max(0, S − min B(k))' } : null,
+      due: scan?.forecast.criticalDate ?? null,
       assignee: record.assignee,
       notesCount: record.notes.length,
       isIntake: false,

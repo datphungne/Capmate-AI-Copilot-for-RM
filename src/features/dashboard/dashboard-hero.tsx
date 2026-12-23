@@ -2,6 +2,7 @@ import { ArrowRight, Play } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { FactChip } from '@/components/shared'
+import type { ScanScope } from '@/data/scan-scope'
 import { fmtDate } from '@/engine/dates'
 import { formatBillion } from '@/lib/format'
 import { aggFact } from './dashboard-kpis'
@@ -52,25 +53,28 @@ interface HeroProps {
   branch: string
   asof: string
   stats: PortfolioStats
-  bookSize: number
-  scanned: number
+  clients: number
+  /** clients in the book who have not switched data sharing on; they are in no figure here */
+  waiting: number
+  scope: ScanScope
   hkdCount: number
   credit: boolean
 }
 
-export function DashboardHero({ name, branch, asof, stats, bookSize, scanned, hkdCount, credit }: HeroProps) {
+export function DashboardHero({ name, branch, asof, stats, clients, waiting, scope, hkdCount, credit }: HeroProps) {
   const p1 = stats.countByPriority.P1
   const soon = stats.p1Due7
   const brief =
     soon === 0
-      ? `Không khách nào phải trả trong 7 ngày tới. ${nf.format(stats.active.length)}/${nf.format(bookSize)} khách đang cần vốn, hãy xem các khách Cần sớm có hạn gần nhất.`
+      ? `Không khách nào phải trả trong 7 ngày tới. ${nf.format(stats.active.length)}/${nf.format(stats.scanned)} khách đã chia sẻ dữ liệu đang cần vốn, hãy xem các khách Cần sớm có hạn gần nhất.`
       : `${nf.format(soon)} khách gấp phải trả nhà cung cấp trong 7 ngày tới. Gọi họ trước, rồi xem và gửi ${credit ? 'các gói chờ xét duyệt' : 'các bản tư vấn đang chờ'}.`
   return (
     <section aria-labelledby="hero-title" className="hero-band rounded-2xl px-5 py-6 sm:px-8 sm:py-8">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-end">
         <div>
           <p className="text-sm font-medium text-[#a7f3d0]">
-            {branch} · số liệu lúc 06:00 ngày {fmtDate(asof)}
+            {branch} · số liệu lúc 06:00 ngày {fmtDate(asof)}{' '}
+            <span className="ml-1 rounded-full border border-white/25 px-2 py-0.5 text-xs font-medium text-white/85">Mô phỏng</span>
           </p>
           <h1 id="hero-title" className="mt-3 text-3xl font-bold leading-tight tracking-tight text-white sm:text-[2.75rem]">
             {greeting()}, {name}
@@ -88,7 +92,7 @@ export function DashboardHero({ name, branch, asof, stats, bookSize, scanned, hk
               href="#danh-muc"
               className="inline-flex h-10 items-center gap-2 rounded-lg border border-white/20 px-4 text-sm font-medium text-white transition-colors duration-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
             >
-              Toàn bộ {nf.format(bookSize)} khách của tôi
+              Toàn bộ {nf.format(clients)} khách của tôi
               <ArrowRight aria-hidden className="size-4" />
             </a>
           </div>
@@ -136,7 +140,9 @@ export function DashboardHero({ name, branch, asof, stats, bookSize, scanned, hk
         </div>
       </div>
       <p className="mt-6 border-t border-white/10 pt-4 text-sm text-white/70">
-        Bạn phụ trách {nf.format(bookSize)} khách{hkdCount > 0 ? `, gồm ${hkdCount} hộ kinh doanh` : ''}. Hệ thống tự quét {nf.format(scanned)} hồ sơ của cả ngân hàng lúc 06:00, bạn chỉ thấy khách của mình.
+        Bạn phụ trách {nf.format(clients)} khách{hkdCount > 0 ? `, gồm ${hkdCount} hộ kinh doanh` : ''}.
+        {waiting > 0 ? ` ${waiting} khách chưa chia sẻ dữ liệu nên chưa được phân tích và không nằm trong các số trên.` : ''} Phạm vi quét mỗi sáng: {nf.format(scope.vpbank + scope.market)} hồ sơ, gồm {nf.format(scope.vpbank)} khách VPBank và{' '}
+        {nf.format(scope.market)} khách thị trường bạn đã nhận.
       </p>
     </section>
   )

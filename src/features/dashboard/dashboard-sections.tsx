@@ -1,5 +1,5 @@
 import { businessName } from '@/data/business-names'
-import { ArrowRight, Inbox, SearchX, Lock } from 'lucide-react'
+import { ArrowRight, Inbox, SearchX } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button, EmptyState } from '@/components/ui'
@@ -8,7 +8,6 @@ import type { AuditEntry } from '@/data/audit'
 import type { Role } from '@/data/roles'
 import { formatDate, formatVnd } from '@/lib/format'
 import { CASE_STATE_LABELS, type CaseRecord } from '@/store/caseStore'
-import { isConsentActive, useConsentStore } from '@/store/consentStore'
 import type { ScanRow } from './dashboard-model'
 import { AUDIT_ACTION_LABELS, NEXT_TAB } from './labels'
 
@@ -30,10 +29,10 @@ export function Panel({ title, description, action, children, className, id }: {
 /** Countdown block: the one number an RM scans for first. */
 function Countdown({ days }: { days: number | null }) {
   const tone = days === null ? 'bg-surface-sunken text-fg-subtle' : days <= 2 ? 'bg-p1 text-white dark:text-black' : days <= 7 ? 'bg-p1-soft text-p1' : 'bg-surface-sunken text-fg'
-  const label = days === null ? 'Chưa xem được hạn trả' : days < 0 ? `Quá hạn ${-days} ngày` : days === 0 ? 'Đến hạn hôm nay' : `Còn ${days} ngày`
+  const label = days === null ? 'Không có hạn trả' : days < 0 ? `Quá hạn ${-days} ngày` : days === 0 ? 'Đến hạn hôm nay' : `Còn ${days} ngày`
   return (
     <div role="img" aria-label={label} className={`grid size-14 shrink-0 place-content-center rounded-xl text-center ${tone}`}>
-      <span className="grid place-items-center text-xl font-bold leading-none tabular-nums">{days === null ? <Lock aria-hidden className="size-5" /> : Math.abs(days)}</span>
+      <span className="grid place-items-center text-xl font-bold leading-none tabular-nums">{days === null ? '—' : Math.abs(days)}</span>
       {days === null ? null : <span className="mt-1 text-2xs font-medium leading-none">{days < 0 ? 'ngày trễ' : 'ngày'}</span>}
     </div>
   )
@@ -59,7 +58,6 @@ export function UrgentList({ rows, records, role }: UrgentProps) {
         .slice(0, 5),
     [rows, records],
   )
-  const consents = useConsentStore((st) => st.byCase)
   const queueTarget = role === 'credit' ? '/app/pipeline' : '/app/queue?priority=P1&sort=slack'
   return (
     <Panel
@@ -82,10 +80,9 @@ export function UrgentList({ rows, records, role }: UrgentProps) {
           {list.map((r) => {
             const state = records[r.id]?.state ?? 'DETECTED'
             const next = NEXT_TAB[state]
-            const shared = isConsentActive(consents[r.id])
             return (
               <li key={r.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 px-5 py-3.5 transition-colors hover:bg-surface-sunken/60 sm:grid-cols-[auto_minmax(0,1fr)_9rem_9.5rem]">
-                <Countdown days={shared ? r.slackDays : null} />
+                <Countdown days={r.slackDays} />
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2">
                     <Link to={`/app/cases/${r.id}`} className="rounded-badge text-base font-semibold text-fg hover:text-accent">
@@ -95,9 +92,6 @@ export function UrgentList({ rows, records, role }: UrgentProps) {
                   </p>
                   <p className="mt-0.5 truncate text-sm text-fg-muted">{r.industry}</p>
                 </div>
-                {!shared ? (
-                  <p className="col-start-2 text-sm text-fg-muted sm:col-start-auto">Chưa chia sẻ dữ liệu</p>
-                ) : (
                   <div className="col-start-2 sm:col-start-auto">
                     <p className="flex items-center gap-1.5 whitespace-nowrap text-base font-bold tabular-nums text-fg">
                       {formatVnd(r.need, { compact: true })}
@@ -105,10 +99,9 @@ export function UrgentList({ rows, records, role }: UrgentProps) {
                     </p>
                     <p className="text-xs text-fg-muted">số vốn cần</p>
                   </div>
-                )}
-                <Button asChild variant={shared && state === 'PENDING_RM_REVIEW' ? 'accent' : 'outline'} size="sm" className="col-start-2 justify-self-start sm:col-start-auto sm:w-full">
-                  <Link to={shared ? `/app/cases/${r.id}?tab=${next.tab}` : `/app/cases/${r.id}`}>
-                    {shared ? next.label : 'Mời chia sẻ'}
+                <Button asChild variant={state === 'PENDING_RM_REVIEW' ? 'accent' : 'outline'} size="sm" className="col-start-2 justify-self-start sm:col-start-auto sm:w-full">
+                  <Link to={`/app/cases/${r.id}?tab=${next.tab}`}>
+                    {next.label}
                     <ArrowRight aria-hidden />
                   </Link>
                 </Button>

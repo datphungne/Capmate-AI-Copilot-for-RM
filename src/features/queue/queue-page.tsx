@@ -32,10 +32,11 @@ import { addDaysIso, pipelineIndex, queueSourceNote } from '@/features/pipeline/
 import { usePermissions } from '@/hooks/usePermissions'
 import { usePortfolio } from '@/hooks/usePortfolio'
 import { formatDate } from '@/lib/format'
-import { rmBookIds } from '@/data/book'
+import { scanScope, type ScanScope } from '@/data/scan-scope'
 import { cn } from '@/lib/utils'
 import { newTraceId, useAuditStore } from '@/store/auditStore'
 import { useCaseStore } from '@/store/caseStore'
+import { useConsentStore } from '@/store/consentStore'
 import { usePrefsStore, type QueuePreset } from '@/store/prefsStore'
 import {
   INITIAL_FILTERS,
@@ -214,9 +215,11 @@ function QueueLoaded({ data }: { data: Portfolio }) {
   const intakes = useCaseStore((s) => s.intakes)
   const presets = usePrefsStore((s) => s.queuePresets)
 
-  const initial = useMemo(() => runScan(data.smes), [data])
-  const [rescan, setRescan] = useState<{ source: Portfolio; result: ScanResult } | null>(null)
-  const scan = rescan && rescan.source === data ? rescan.result : initial
+  const consents = useConsentStore((s) => s.byCase)
+  const scope = useMemo(() => scanScope(data, consents), [data, consents])
+  const initial = useMemo(() => runScan(scope.allowed), [scope])
+  const [rescan, setRescan] = useState<{ source: ScanScope; result: ScanResult } | null>(null)
+  const scan = rescan && rescan.source === scope ? rescan.result : initial
   const [filters, setFilters] = useState<QueueFilters>(() => filtersFromParams(params))
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
@@ -226,7 +229,8 @@ function QueueLoaded({ data }: { data: Portfolio }) {
   const [presetToDelete, setPresetToDelete] = useState<QueuePreset | null>(null)
 
   const inPipeline = useMemo(() => pipelineIndex(byCase, intakes), [byCase, intakes])
-  const book = useMemo(() => rmBookIds(data.smes), [data])
+  const { book } = scope
+  const mineCount = useMemo(() => scan.rows.filter((r) => book.has(r.id)).length, [scan, book])
   const filtered = useMemo(() => applyFilters(scan.rows, filters, book), [scan, filters, book])
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(page, pages - 1)
@@ -323,8 +327,8 @@ function QueueLoaded({ data }: { data: Portfolio }) {
 
   /* rescan */
   const rerun = useCallback(() => {
-    const result = runScan(data.smes)
-    setRescan({ source: data, result })
+    const result = runScan(scope.allowed)
+    setRescan({ source: scope, result })
     const p = { P1: 0, P2: 0, P3: 0 }
     let nonCredit = 0
     for (const r of result.rows) {
@@ -342,7 +346,7 @@ function QueueLoaded({ data }: { data: Portfolio }) {
       consentVersion: null,
     })
     toast.success('Đã chạy lại quét 06:00', `${nf.format(result.rows.length)} hồ sơ trong ${result.ms} ms. Đã ghi vào nhật ký.`)
-  }, [data, appendAudit])
+  }, [scope, appendAudit])
 
   const rescanHandled = useRef(false)
   const wantsRescan = params.get('rescan') === '1'
@@ -374,9 +378,9 @@ function QueueLoaded({ data }: { data: Portfolio }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Quét lúc 06:00 mỗi sáng"
+        eyebrow="Quét lúc 06:00 mỗi sáng · Mô phỏng"
         title="Danh sách ưu tiên"
-        description={`Hệ thống đã quét ${nf.format(scan.rows.length)} hồ sơ toàn ngân hàng (${formatDate(data.asof)}, ${scan.ms} ms) và xếp khách của bạn theo mức gấp, bằng quy tắc cố định.`}
+        description={`Phạm vi quét ngày ${formatDate(data.asof)}: ${nf.format(scope.vpbank + scope.market)} hồ sơ, gồm ${nf.format(scope.vpbank)} khách VPBank và ${nf.format(scope.market)} khách thị trường bạn đã nhận.${scope.waiting.length > 0 ? ` ${scope.waiting.length} khách chưa chia sẻ dữ liệu nên không được phân tích.` : ''} Danh sách xếp theo mức gấp, bằng quy tắc cố định.`}
         actions={
           <WhyDisabled reason={permissions.canTriage ? null : 'Vai trò của bạn không có quyền chạy lại quét.'}>
             <Button variant="accent" onClick={rerun} disabled={!permissions.canTriage}>
@@ -402,11 +406,12 @@ function QueueLoaded({ data }: { data: Portfolio }) {
                 onClick={() => patch({ book: b })}
                 className={cn('h-8 rounded-md px-3 text-sm font-medium transition-colors', filters.book === b ? 'bg-fg text-canvas' : 'text-fg-muted hover:text-fg')}
               >
-                {b === 'mine' ? `Khách của tôi · ${nf.format(book.size)}` : `Toàn ngân hàng · ${nf.format(scan.rows.length)}`}
+                {b === 'mine' ? `Khách của tôi · ${nf.format(mineCount)}` : `Cả phạm vi quét · ${nf.format(scan.rows.length)}`}
               </button>
             ))}
           </div>
         </div>
+        {filters.book === 'all' ? <p className="text-xs text-fg-muted">Bản demo giả định các khách VPBank ngoài sổ của bạn đã đồng ý chia sẻ dữ liệu (giả định A02).</p> : null}
         <DataToolbar
           searchValue={filters.search}
           onSearchChange={(v) => patch({ search: v })}
@@ -414,7 +419,7 @@ function QueueLoaded({ data }: { data: Portfolio }) {
           searchLabel="Tìm theo tên, mã hồ sơ hoặc ngành"
           activeFilterCount={activeCount}
           onClearFilters={reset}
-          resultSummary={`${nf.format(filtered.length)} / ${nf.format(filters.book === 'mine' ? book.size : scan.rows.length)} hồ sơ${isDefaultFilters(filters) ? '' : ' (đang lọc)'}${selected.size > 0 ? `, đã chọn ${nf.format(selected.size)}` : ''}`}
+          resultSummary={`${nf.format(filtered.length)} / ${nf.format(filters.book === 'mine' ? mineCount : scan.rows.length)} hồ sơ${isDefaultFilters(filters) ? '' : ' (đang lọc)'}${selected.size > 0 ? `, đã chọn ${nf.format(selected.size)}` : ''}`}
           filters={
             <>
               <Select value={filters.priority} onValueChange={(v) => patch({ priority: v as PriorityFilter })}>

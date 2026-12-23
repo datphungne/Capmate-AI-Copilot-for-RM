@@ -137,9 +137,11 @@ export function DemoRow({ data, rows }: { data: Portfolio; rows: readonly QueueR
     }[] = []
     for (const id of DEMO_CASE_IDS) {
       const sme = data.smes.find((s) => s.id === id)
-      if (!sme) continue
+      const row = rows.find((r) => r.id === id)
+      // not in the scan means no active consent: do not analyse
+      if (!sme || !row) continue
       const a = analyzeCase(sme, { products: data.prods })
-      out.push({ id, scope: sme.sc, criticalDate: a.forecast.criticalDate, slackDays: a.forecast.slackDays, need: a.forecast.N, decision: a.decision, row: rows.find((r) => r.id === id) })
+      out.push({ id, scope: sme.sc, criticalDate: a.forecast.criticalDate, slackDays: a.forecast.slackDays, need: a.forecast.N, decision: a.decision, row })
     }
     return out
   }, [data, rows])

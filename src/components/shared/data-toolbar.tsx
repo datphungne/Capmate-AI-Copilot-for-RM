@@ -18,7 +18,7 @@ export interface DataToolbarProps {
   onClearFilters?: () => void
   /** right-aligned actions (add, export, ...) */
   actions?: ReactNode
-  /** e.g. "24 / 1.350 hồ sơ" */
+  /** e.g. "24 / 370 hồ sơ" */
   resultSummary?: ReactNode
   className?: string
 }

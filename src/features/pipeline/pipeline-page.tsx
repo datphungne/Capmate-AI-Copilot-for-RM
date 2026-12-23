@@ -9,6 +9,7 @@ import { usePermissions } from '@/hooks/usePermissions'
 import { usePortfolio } from '@/hooks/usePortfolio'
 import { cn } from '@/lib/utils'
 import { CASE_STATE_LABELS, useCaseStore, type CaseState } from '@/store/caseStore'
+import { useConsentStore } from '@/store/consentStore'
 import {
   BOARD_COLUMNS,
   CLOSED_COLUMN,
@@ -130,11 +131,12 @@ function PipelineLoaded({ data }: { data: Portfolio }) {
   const roleName = config?.shortLabel ?? 'Vai trò này'
   const byCase = useCaseStore((s) => s.byCase)
   const intakes = useCaseStore((s) => s.intakes)
+  const consents = useConsentStore((s) => s.byCase)
   const [filters, setFilters] = useState<BoardFilters>(INITIAL)
   const [closedOpen, setClosedOpen] = useState(false)
   const [returning, setReturning] = useState<PipelineCardData | null>(null)
 
-  const cards = useMemo(() => buildCards(byCase, intakes, data), [byCase, intakes, data])
+  const cards = useMemo(() => buildCards(byCase, intakes, data, consents), [byCase, intakes, data, consents])
   const filtered = useMemo(() => cards.filter((c) => matches(c, filters)), [cards, filters])
   const activeCount = (filters.assignee !== ALL ? 1 : 0) + (filters.priority !== ALL ? 1 : 0)
   const isFiltered = activeCount > 0 || filters.search !== ''

@@ -162,17 +162,17 @@ export function PipelineCard({ card, perms, roleName, onOpen, onMove }: Pipeline
         {card.subtitle}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        {card.priority ? <StatusBadge kind="priority" value={card.priority} compact /> : <Badge variant="neutral">Ổn định</Badge>}
+        {card.priority ? <StatusBadge kind="priority" value={card.priority} compact /> : <Badge variant="neutral">{card.need === null ? 'Chưa chia sẻ' : 'Ổn định'}</Badge>}
         {card.isIntake ? <Badge variant="outline">Nhập tay</Badge> : null}
       </div>
       <dl className="mt-2 space-y-1 text-xs">
         <div className="flex items-center justify-between gap-2">
           <dt className="text-fg-muted">Số vốn cần</dt>
           <dd className="flex items-center gap-1 font-figure tabular-nums">
-            {formatVnd(card.need, { compact: true })}
-            <FactChip fact={card.needFact} className="px-1">
+            {card.need === null ? 'Chờ chia sẻ dữ liệu' : formatVnd(card.need, { compact: true })}
+            {card.needFact ? <FactChip fact={card.needFact} className="px-1">
               <Link2 aria-hidden className="size-3" />
-            </FactChip>
+            </FactChip> : null}
           </dd>
         </div>
         <div className="flex items-center justify-between gap-2">
@@ -253,10 +253,10 @@ function Summary({ card, intake }: { card: PipelineCardData; intake: IntakeCase 
       <div>
         <dt className="text-2xs text-fg-muted">Nhu cầu vốn</dt>
         <dd className="font-figure font-semibold tabular-nums">
-          {formatVnd(card.need, { compact: true })}
-            <FactChip fact={card.needFact} className="px-1">
+          {card.need === null ? 'Chờ chia sẻ dữ liệu' : formatVnd(card.need, { compact: true })}
+            {card.needFact ? <FactChip fact={card.needFact} className="px-1">
               <Link2 aria-hidden className="size-3" />
-            </FactChip>
+            </FactChip> : null}
         </dd>
       </div>
       <div>
@@ -269,7 +269,7 @@ function Summary({ card, intake }: { card: PipelineCardData; intake: IntakeCase 
       </div>
       <div>
         <dt className="text-2xs text-fg-muted">Ưu tiên</dt>
-        <dd>{card.priority ? <StatusBadge kind="priority" value={card.priority} /> : <Badge variant="neutral">Ổn định</Badge>}</dd>
+        <dd>{card.priority ? <StatusBadge kind="priority" value={card.priority} /> : <Badge variant="neutral">{card.need === null ? 'Chưa chia sẻ' : 'Ổn định'}</Badge>}</dd>
       </div>
       {intake ? (
         <>

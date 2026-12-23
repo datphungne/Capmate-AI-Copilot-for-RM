@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { AdvisoryNotice } from '@/components/shared'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui'
+import type { ScanScope } from '@/data/scan-scope'
 import { fmtDate } from '@/engine/dates'
 import { useProfile } from '@/features/settings/profile-store'
 import { useAuthStore } from '@/store/authStore'
@@ -37,7 +38,7 @@ function DashboardSkeleton() {
 
 interface ContentProps {
   rows: readonly ScanRow[]
-  book: ReadonlySet<string>
+  scope: ScanScope
   asof: string
 }
 
@@ -67,7 +68,8 @@ function RiskKpis({ asof }: { asof: string }) {
   )
 }
 
-function Content({ rows, book, asof }: ContentProps) {
+function Content({ rows, scope, asof }: ContentProps) {
+  const { book, waiting } = scope
   const profile = useProfile()
   const role = useAuthStore((s) => s.role)
   const byCase = useCaseStore((s) => s.byCase)
@@ -75,7 +77,7 @@ function Content({ rows, book, asof }: ContentProps) {
   const entries = useAuditStore((s) => s.entries)
 
   const risk = role === 'risk'
-  // Risk oversees the whole bank; RM and credit staff work on the RM's own book.
+  // Risk oversees everything the scan covers; RM and credit staff work on the RM's own book.
   const mine = useMemo(() => (risk ? rows : rows.filter((r) => book.has(r.id))), [rows, book, risk])
   const stats = useMemo(() => buildPortfolioStats(mine), [mine])
   const records = useMemo(() => Object.fromEntries(Object.entries(byCase).filter(([id]) => risk || book.has(id) || id in intakes)), [byCase, book, intakes, risk])
@@ -91,9 +93,10 @@ function Content({ rows, book, asof }: ContentProps) {
         branch={profile.branch}
         asof={asof}
         stats={stats}
-        bookSize={mine.length}
-        scanned={rows.length}
-        hkdCount={mine.filter((r) => r.hkd).length}
+        clients={risk ? rows.length + waiting.length : book.size}
+        waiting={waiting.length}
+        scope={scope}
+        hkdCount={mine.filter((r) => r.hkd).length + waiting.filter((s) => s.hkd === 1).length}
         credit={credit}
       />
       <AdvisoryNotice compact />
@@ -110,7 +113,7 @@ function Content({ rows, book, asof }: ContentProps) {
           <LifecyclePanel records={records} />
         </div>
       </div>
-      <ClientBook rows={mine} records={records} />
+      <ClientBook rows={mine} waiting={waiting} records={records} />
       <RecentActivity entries={entries.filter((e) => risk || !e.caseId || book.has(e.caseId) || e.caseId in intakes)} limit={6} />
     </div>
   )
@@ -124,5 +127,5 @@ export function DashboardPage() {
     return <ErrorState title="Chưa tải được danh mục hồ sơ" description={scan.message} onRetry={scan.retry} />
   if (scan.rows.length === 0)
     return <EmptyState icon={Inbox} title="Danh mục chưa có hồ sơ" description="Chạy quét 06:00 để tạo danh sách ưu tiên đầu tiên." actionLabel="Mở danh sách ưu tiên" onAction={() => navigate('/app/queue')} />
-  return <Content rows={scan.rows} book={scan.book} asof={scan.asof} />
+  return <Content rows={scan.rows} scope={scan.scope} asof={scan.asof} />
 }

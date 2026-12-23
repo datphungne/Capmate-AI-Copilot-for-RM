@@ -87,7 +87,7 @@ export function MetricsAndSafety() {
     <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:gap-10">
       <BlurFade inView className="lg:col-span-6">
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
-          <Metric value={<NumberTicker value={1350} />} label="hồ sơ được rà mỗi sáng" note="1.000 hồ sơ thị trường, 350 khách của ngân hàng" />
+          <Metric value={<NumberTicker value={374} />} label="hồ sơ trong phạm vi quét mỗi sáng" note="Mô phỏng: 350 khách VPBank và 24 khách thị trường chuyên viên đã nhận" />
           <Metric value={<NumberTicker value={50} />} suffix="/50" label="dự báo khớp kiểm tra độc lập" note="Đối chiếu 35.100 dòng số liệu theo tuần" />
           <Metric value={<NumberTicker value={684} />} suffix="/684" label="kết quả kiểm điều kiện khớp" note="Trên mọi sản phẩm vay trong danh mục" />
           <Metric value="< 1" suffix=" giây" label="để thử lại một tình huống" note="Tính ngay trên máy, không dùng mô hình ngôn ngữ" />

@@ -122,7 +122,7 @@ function d(
 }
 
 const SEED: readonly AuditDraft[] = [
-  d('06:00:02', SCHED, 'system', 'TRIAGE_SCAN', null, null, 'Quét 1.350 hồ sơ; 1.228 hồ sơ có số dư âm; 76 hồ sơ CIC 3-5/quá hạn chuyển NON_CREDIT_ONLY / LOW_PRIORITY', 'tr-0001', null),
+  d('06:00:02', SCHED, 'system', 'TRIAGE_SCAN', null, null, 'Phạm vi 374 hồ sơ (350 VPBank, 24 thị trường RM đã nhận); bỏ qua 4 khách chưa đồng ý, quét 370; 349 hồ sơ có số dư âm; 13 hồ sơ CIC 3-5/quá hạn chuyển NON_CREDIT_ONLY / LOW_PRIORITY', 'tr-0001', null),
   d('06:00:41', SCHED, 'system', 'CASE_DETECTED', 'SME0001', 'BIZ_7F3A', 'T01 Thiếu hụt thực tế; ưu tiên P2; khóa chống trùng SME0001:T01:2026-12-03', 'tr-0002'),
   d('06:00:42', SCHED, 'system', 'CASE_DETECTED', 'SME0009', 'BIZ_2C91', 'T01 và T03; ưu tiên P1 (khoản phải trả ≤ 7 ngày); khóa chống trùng SME0009:T01:2026-12-03', 'tr-0003'),
   d('06:00:43', SCHED, 'system', 'CASE_DETECTED', 'SME1091', 'BIZ_9D40', 'T01, T03 và T06 (xung đột công nợ); ưu tiên P2', 'tr-0004'),

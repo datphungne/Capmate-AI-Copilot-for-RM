@@ -68,7 +68,7 @@ function toRow(sme: Sme): QueueRow {
   }
 }
 
-/** Run the 06:00 triage over the whole snapshot. */
+/** Run the 06:00 triage. Pass `scanScope().allowed`: clients without consent must never reach it (H1). */
 export function runScan(smes: readonly Sme[]): ScanResult {
   const t0 = performance.now()
   const rows = smes.map(toRow)
@@ -88,7 +88,7 @@ export interface QueueFilters {
   triggers: readonly TriggerCode[]
   nonCreditOnly: boolean
   sort: SortKey
-  /** 'mine' = only this RM's book of clients; 'all' = whole-bank scan */
+  /** 'mine' = only this RM's book of clients; 'all' = everything the scan covers */
   book: BookFilter
 }
 

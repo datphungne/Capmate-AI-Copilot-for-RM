@@ -5,11 +5,12 @@ import { Link } from 'react-router'
 import { StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui'
 import { CashTracker, CashTrackerLegend } from '@/components/viz/cash-tracker'
+import type { Sme } from '@/data/types'
 import { SmeAvatar } from '@/components/viz/sme-avatar'
 import { formatVnd } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { CASE_STATE_LABELS, type CaseRecord } from '@/store/caseStore'
-import { isConsentActive, useConsentStore } from '@/store/consentStore'
+import { isConsentRevoked, useConsentStore } from '@/store/consentStore'
 import type { ScanRow } from './dashboard-model'
 import { Panel } from './dashboard-sections'
 import { NEXT_TAB } from './labels'
@@ -45,16 +46,47 @@ function guardLabel(r: ScanRow): string | null {
   return null
 }
 
+/** Clients without active consent: who they are and an invitation, nothing derived from their data (H1). */
+function WaitingClients({ clients }: { clients: readonly Sme[] }) {
+  const consents = useConsentStore((s) => s.byCase)
+  if (clients.length === 0) return null
+  return (
+    <section aria-labelledby="waiting-h" className="border-t border-border-subtle" data-testid="waiting-clients">
+      <h3 id="waiting-h" className="bg-surface-sunken/60 px-5 py-2 text-xs font-semibold text-fg-muted">
+        Chờ khách chia sẻ dữ liệu
+      </h3>
+      <ul className="divide-y divide-border-subtle">
+        {clients.map((s) => (
+          <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
+            <SmeAvatar industry={s.ic} hkd={s.hkd === 1} />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-fg">{businessName(s.id)}</p>
+              <p className="truncate text-xs text-fg-muted">
+                {s.in} · {isConsentRevoked(consents[s.id]) ? 'Đã tạm tắt chia sẻ' : 'Chưa chia sẻ dữ liệu'}
+              </p>
+            </div>
+            <Button asChild variant="outline" size="sm">
+              <Link to={`/app/cases/${s.id}`}>
+                Mời chia sẻ <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 interface ClientBookProps {
   rows: readonly ScanRow[]
+  waiting: readonly Sme[]
   records: Readonly<Record<string, CaseRecord>>
 }
 
 /** The RM's own clients: one row each, cash health for 26 weeks at a glance, next step one click away. */
-export function ClientBook({ rows, records }: ClientBookProps) {
+export function ClientBook({ rows, waiting, records }: ClientBookProps) {
   const [filter, setFilter] = useState<BookFilter>('all')
   const [expanded, setExpanded] = useState(false)
-  const consents = useConsentStore((s) => s.byCase)
   const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.id, rows.filter(f.test).length])) as Record<BookFilter, number>, [rows])
   const list = useMemo(() => {
     const test = FILTERS.find((f) => f.id === filter)?.test ?? (() => true)
@@ -101,9 +133,6 @@ export function ClientBook({ rows, records }: ClientBookProps) {
             const state = records[r.id]?.state
             const next = NEXT_TAB[state ?? 'DETECTED']
             const guard = guardLabel(r)
-            const consent = consents[r.id]
-            const shared = isConsentActive(consent)
-            const switchedOff = !shared && Object.values(consent?.scopes ?? {}).includes('REVOKED')
             return (
               <li key={r.id} className="group grid grid-cols-1 items-center gap-x-4 gap-y-3 px-5 py-3.5 transition-colors hover:bg-surface-sunken/50 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_8rem_5.5rem_8.5rem]">
                 <div className="flex min-w-0 items-center gap-3">
@@ -121,11 +150,6 @@ export function ClientBook({ rows, records }: ClientBookProps) {
                     </p>
                   </div>
                 </div>
-                {!shared ? (
-                  <p className="min-w-0 rounded-md border border-dashed border-border-default px-3 py-2 text-xs text-fg-muted">
-                    {switchedOff ? 'Khách đã tạm tắt chia sẻ dữ liệu' : 'Khách chưa chia sẻ dữ liệu, mời để xem dòng tiền'}
-                  </p>
-                ) : (
                 <div className="min-w-0">
                   <CashTracker balances={r.balances} buffer={r.buffer} size="sm" />
                   {r.tip ? (
@@ -139,21 +163,20 @@ export function ClientBook({ rows, records }: ClientBookProps) {
                     </p>
                   )}
                 </div>
-                )}
                 <p className="whitespace-nowrap font-figure text-sm font-semibold tabular-nums text-fg lg:text-right">
                   <span className="mr-2 text-xs font-normal text-fg-muted lg:hidden">Cần vốn</span>
-                  {shared && r.need > 0 ? formatVnd(r.need, { compact: true }) : '—'}
+                  {r.need > 0 ? formatVnd(r.need, { compact: true }) : '—'}
                 </p>
                 <div className="lg:text-center">
-                  {shared ? <DeadlinePill days={r.slackDays} /> : null}
+                  <DeadlinePill days={r.slackDays} />
                 </div>
                 <div className="flex items-center gap-2 lg:justify-end">
                   {state ? <span className="truncate text-2xs text-fg-muted lg:hidden">{CASE_STATE_LABELS[state]}</span> : null}
                   <Link
-                    to={`/app/cases/${r.id}${shared && state ? `?tab=${next.tab}` : ''}`}
+                    to={`/app/cases/${r.id}${state ? `?tab=${next.tab}` : ''}`}
                     className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-accent transition-colors hover:bg-accent-soft"
                   >
-                    {!shared ? 'Mời chia sẻ' : state ? next.label : 'Xem hồ sơ'}
+                    {state ? next.label : 'Xem hồ sơ'}
                     <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </div>
@@ -169,6 +192,7 @@ export function ClientBook({ rows, records }: ClientBookProps) {
           </Button>
         </div>
       ) : null}
+      <WaitingClients clients={waiting} />
     </Panel>
   )
 }

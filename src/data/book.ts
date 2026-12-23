@@ -5,7 +5,7 @@ import type { Sme } from './types'
  * The client book of the signed-in RM.
  *
  * A branch SME RM looks after a few dozen clients, not the whole 1,350-profile snapshot.
- * The 06:00 scan still runs bank-wide (that is the system's job); what one RM sees by
+ * The 06:00 scan covers the bank's VPBank-scope clients plus this book (see scan-scope.ts); what one RM sees by
  * default is their own book: the four demo cases plus a fixed, seeded slice of the rest.
  * The slice is deterministic so screenshots, tests and demos always show the same clients.
  */

@@ -17,9 +17,11 @@ import { DEMO_CASE_IDS } from '@/data/cases'
 import { canAccessNav, isInternalRole, NAV_LABELS, NAV_ROUTES, ROLE_CONFIG } from '@/data/roles'
 import { usePermissions } from '@/hooks/usePermissions'
 import { usePortfolio } from '@/hooks/usePortfolio'
+import { scanScope } from '@/data/scan-scope'
 import { resolveTheme, getStoredTheme, setTheme } from '@/lib/theme'
 import { useAuthStore } from '@/store/authStore'
 import { CASE_STATE_LABELS, useCaseStore } from '@/store/caseStore'
+import { useConsentStore } from '@/store/consentStore'
 import { NAV_ICONS } from './nav-model'
 import { useShellUi } from './shell-store'
 
@@ -27,11 +29,12 @@ const MAX_PORTFOLIO_HITS = 8
 
 function PortfolioHits({ query, onPick }: { query: string; onPick: (id: string) => void }) {
   const state = usePortfolio()
+  const consents = useConsentStore((s) => s.byCase)
   const q = query.trim().toLowerCase()
   const hits = useMemo(() => {
     if (state.status !== 'ready' || q.length < 3) return []
     const out: { id: string; token: string }[] = []
-    for (const s of state.data.smes) {
+    for (const s of scanScope(state.data, consents).allowed) {
       const token = businessName(s.id)
       if (s.id.toLowerCase().includes(q) || token.toLowerCase().includes(q)) {
         out.push({ id: s.id, token })
@@ -39,12 +42,12 @@ function PortfolioHits({ query, onPick }: { query: string; onPick: (id: string) 
       }
     }
     return out
-  }, [state, q])
+  }, [state, consents, q])
   if (q.length < 3) return null
-  if (state.status === 'loading') return <p className="px-3 py-2 text-xs text-fg-muted">Đang tìm trong 1.350 hồ sơ…</p>
+  if (state.status === 'loading') return <p className="px-3 py-2 text-xs text-fg-muted">Đang tìm hồ sơ…</p>
   if (hits.length === 0) return null
   return (
-    <CommandGroup heading="Danh mục 1.350 hồ sơ">
+    <CommandGroup heading="Hồ sơ trong phạm vi quét">
       {hits.map((h) => (
         <CommandItem key={h.id} forceMount value={`portfolio ${h.id} ${h.token}`} onSelect={() => onPick(h.id)}>
           <Search aria-hidden />
@@ -83,9 +86,9 @@ function PaletteBody() {
 
   return (
     <>
-      <CommandInput value={query} onValueChange={setQuery} placeholder="Tìm trang, hồ sơ (ví dụ SME0412) hoặc thao tác…" />
+      <CommandInput value={query} onValueChange={setQuery} placeholder="Tìm trang, hồ sơ (ví dụ SME1091) hoặc thao tác…" />
       <CommandList>
-        <CommandEmpty>Không có kết quả. Thử mã hồ sơ như SME0412 hoặc tên trang.</CommandEmpty>
+        <CommandEmpty>Không có kết quả. Thử mã hồ sơ như SME1091 hoặc tên trang.</CommandEmpty>
         <CommandGroup heading="Điều hướng">
           {cfg.nav.map((k) => {
             const Icon = NAV_ICONS[k]
