@@ -28,6 +28,7 @@ import {
 import { nonCreditLevers, SME0001_URGENT_ORDER } from '@/data/cases'
 import { rankingTable, urgentCounterfactual, type CaseAnalysis } from '@/engine/analyze'
 import { RULE_IDS, RULE_TITLES } from '@/engine/rules'
+import { ExceptionRequestDialog } from './exception-request-dialog'
 import { vpbankLeverLines } from './vpbank-lever'
 import { REGIMES } from '@/engine/scoring'
 import type { ProductEvaluation, RuleResult } from '@/engine/types'
@@ -311,6 +312,7 @@ function VpbankAltCard({ analysis }: { analysis: CaseAnalysis }) {
               ) : (
                 <p className="text-fg-muted">Phương án VPBank đã đủ điều kiện, không cần bổ sung gì thêm.</p>
               )}
+              <ExceptionRequestDialog analysis={analysis} />
             </>
           ) : (
             <p>

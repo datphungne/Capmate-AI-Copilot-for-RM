@@ -11,7 +11,9 @@ import { hydrateCatalogue, parseProduct } from '../src/data/catalogue'
 import { hydrateDemoCaseMetadata, registerCaseFacts } from '../src/data/cases'
 import type { Product, RawPortfolio } from '../src/data/types'
 import { analyzeCase, loanTerm, type CaseAnalysis } from '../src/engine'
+import { containsBlockedPhrase } from '../src/engine/wording'
 import { clientRisks } from '../src/features/case-decision/client-risks'
+import { exceptionRequest, exceptionRequestText, RM_TODO } from '../src/features/case-decision/exception-request'
 import { vpbankLever, vpbankLeverLines } from '../src/features/case-decision/vpbank-lever'
 import { lateRisk, lateScenario } from '../src/features/cash-history/late-scenario'
 
@@ -128,6 +130,56 @@ describe('What would make the VPBank option the better choice', () => {
   it('stays silent for VPBank-scope clients and when borrowing is not advised', () => {
     assert.deepEqual(vpbankLeverLines(analysis('SME1091')), [])
     assert.deepEqual(vpbankLeverLines(analysis('SME0007')), [])
+  })
+})
+
+describe('Draft request for a price exception', () => {
+  const minRate = raw.prods.map(parseProduct).find((p) => p.id === 'P-VPB-REV')?.rateMin
+  const request = (id: string) => exceptionRequest(analysis(id), minRate)
+
+  it('states the ask, what VPBank gives up and the catalogue floor for SME0009', () => {
+    const r = request('SME0009')
+    assert.ok(r)
+    const text = exceptionRequestText('SME0009', r, '')
+    const s = analysis('SME0009').vpbankAlt?.plan?.sizing
+    assert.ok(s)
+    assert.equal(s.useDays, 138)
+    assert.match(text, /Giảm lãi từ 11,6% xuống 9,6%\/năm\. VPBank thu ít hơn khoảng 40\.117\.243/)
+    assert.match(text, /Hoặc giảm phí từ 1,0% xuống 0,2%\. VPBank thu ít hơn khoảng 42\.442\.880/)
+    assert.match(text, /lãi 9,6% thấp hơn mức thấp nhất trong danh mục của gói này \(11,0%\)/)
+    assert.match(text, /Cần có quyết định trong 14 ngày/)
+    assert.match(text, /Chi phí trên số vay: VPBank 5,39% \(285\.733\.608[^)]*\), MB 4,66% \(247\.238\.497/)
+    assert.ok(text.includes(RM_TODO))
+  })
+
+  it('puts the undocumented repayment source first, before any price talk', () => {
+    const r = request('SME0009')
+    assert.ok(r?.blockers.some((b) => b.includes('chưa có chứng từ')))
+    assert.ok(r)
+    const text = exceptionRequestText('SME0009', r, '')
+    assert.ok(text.indexOf('Cần làm rõ trước khi trình') < text.indexOf('Đề nghị\n'))
+  })
+
+  it('never lets the RM note claim an approval', () => {
+    const r = request('SME0001')
+    assert.ok(r)
+    const text = exceptionRequestText('SME0001', r, 'Khoản vay đã được duyệt, khách trả lương qua VPBank')
+    assert.equal(containsBlockedPhrase(text), false)
+    assert.match(text, /khách trả lương qua VPBank/)
+  })
+
+  it('exists only when a better price can put VPBank first', () => {
+    let count = 0
+    for (const sme of raw.smes) {
+      const a = analyzeCase(sme)
+      const lever = vpbankLever(a)
+      const r = exceptionRequest(a, minRate)
+      assert.equal(r !== null, lever !== null && (lever.targetRate !== null || lever.targetFee !== null), sme.id)
+      if (r) count++
+    }
+    assert.equal(count, 449)
+    assert.equal(request('SME1091'), null)
+    assert.equal(request('SME0007'), null)
   })
 })
 
