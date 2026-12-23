@@ -76,7 +76,7 @@ export function RecommendTab() {
   const levers = locked ? nonCreditLevers(a.sme) : []
   const risks: string[] = [
     ...(a.p08.triggered ? ['Lãi gộp thấp hơn chi phí, vay thêm không giải quyết được gốc vấn đề.'] : []),
-    ...(f.negWeeks > 0 ? [`Thiếu tiền ${f.negWeeks} trong 26 tuần tới.`] : []),
+    ...(f.negWeeks > 0 ? [`Thiếu tiền ${f.negWeeks} tuần trong 26 tuần tới.`] : []),
     ...a.ranking.flatMap((r) => (r.productId === mainEval?.productId ? r.stage1Notes : [])),
     ...(mainEval?.late ? ['Tiền vay về muộn hơn hạn trả.'] : []),
     ...(a.docs.missing.length > 0 ? [`Còn thiếu ${a.docs.missing.length} giấy tờ nên điểm giấy tờ thấp.`] : []),
@@ -201,7 +201,7 @@ export function RecommendTab() {
             ) : (
               <p className="text-fg-muted">
                 {a.sme.limf > 0
-                  ? `Khách còn ${formatVnd(a.sme.limf * 1000)} hạn mức chưa dùng, nhưng phương án đề xuất đã đủ số vốn cần.`
+                  ? `Khách còn ${formatVnd(a.sme.limf * 1000)} hạn mức chưa dùng, nhưng ${locked ? 'lúc này không nên rút thêm' : 'phương án đề xuất đã đủ số vốn cần'}.`
                   : 'Khách không còn hạn mức nào để dùng.'}
               </p>
             )}
@@ -230,7 +230,7 @@ export function RecommendTab() {
                 <Figure fact={planFact(a, a.vpbankAlt.plan.productId, 'SCORE')}>{a.vpbankAlt.scoreDelta === null ? '—' : viDecimal(Math.abs(a.vpbankAlt.scoreDelta), 2)}</Figure> điểm so với hạng 1.
               </p>
             ) : (
-              <p className="text-fg-muted">{a.vpbankAlt?.blockedBy ? `Chưa khả dụng: ${a.vpbankAlt.blockedBy}.` : 'Không cần: khách chỉ chọn VPBank hoặc hạng 1 đã là VPBank.'}</p>
+              <p className="text-fg-muted">{a.vpbankAlt?.blockedBy ? `Chưa khả dụng: ${a.vpbankAlt.blockedBy}.` : locked ? 'Không có, vì lúc này chưa nên vay.' : 'Không cần: khách chỉ chọn VPBank hoặc hạng 1 đã là VPBank.'}</p>
             )}
           </Part>
           <Part n={7} title="Rủi ro">

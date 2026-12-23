@@ -437,7 +437,7 @@ export const CIRCULAR39_PACK: readonly Circular39Pillar[] = [
     name: 'Nguồn trả nợ',
     bankFetches: [{ label: 'Hoá đơn điện tử chứng minh công nợ đã phát hành', tier: 'A' }],
     customerSupplies: [
-      { label: 'Hợp đồng/đơn đặt hàng có chữ ký (DH-SME0001-01)', tier: 'B' },
+      { label: 'Hợp đồng/đơn đặt hàng có chữ ký', tier: 'B' },
       { label: 'Xác nhận công nợ của bên mua', tier: 'B' },
       { label: 'Bộ chứng từ xuất khẩu', tier: 'B' },
     ],
