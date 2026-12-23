@@ -75,7 +75,7 @@ function missingSourceText(p: Product): { reason: string; fix: string } {
     case 'khoan_phai_thu':
       return { reason: 'Chưa có công nợ được bên mua xác nhận', fix: 'Xin xác nhận công nợ của bên mua (Tier B) hoặc tải hoá đơn đã được bên mua chấp nhận.' }
     case 'don_hang':
-      return { reason: 'Chưa có hợp đồng/đơn hàng đã ký, chưa giao', fix: 'Tải hợp đồng đã ký để OCR xác minh nguồn trả nợ (ví dụ DH-SME0001-01), RM xác nhận.' }
+      return { reason: 'Chưa có hợp đồng/đơn hàng đã ký, chưa giao', fix: 'Tải hợp đồng đã ký để OCR xác minh nguồn trả nợ, RM xác nhận.' }
     case 'chung_tu_xuat':
       return { reason: 'Không có bộ chứng từ xuất khẩu', fix: 'Bổ sung chứng từ xuất khẩu hợp lệ (L/C, vận đơn, hoá đơn thương mại).' }
     case 'san_tmdt':
