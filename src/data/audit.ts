@@ -31,6 +31,7 @@ export type AuditAction =
   | 'NOTE_ADDED'
   | 'ADVICE_REQUESTED'
   | 'CUSTOMER_CHAT'
+  | 'RM_CHAT'
 
 export type AuditActorKind = 'system' | 'agent' | 'rm' | 'customer' | 'credit'
 

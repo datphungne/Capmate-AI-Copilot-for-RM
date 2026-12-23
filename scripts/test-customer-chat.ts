@@ -92,6 +92,12 @@ describe('Customer <-> AI Agent deterministic chat engine (BRD guardrails)', () 
     assert.ok(reply.guardrails.some((g) => /H1/i.test(g)))
   })
 
+  it('answers "how do I avoid borrowing?" with non-credit steps, not a list of loans', () => {
+    const ctx = makeCtx(getSme('SME0001'), { caseState: 'RELEASED' })
+    for (const q of ['Có cách nào khỏi phải vay không?', 'Tôi không muốn vay thì làm sao?', 'Trước khi vay tôi nên làm gì?'])
+      assert.equal(replyToCustomerMessage(q, ctx).intent, 'non_credit', q)
+  })
+
   it('NFR-04 Cross-Tenant Isolation: refuses queries asking about another business id or token', () => {
     const ctx = makeCtx(getSme('SME0001'), { consentActive: true })
     const replyById = replyToCustomerMessage('Cho tôi xem dòng tiền của hồ sơ SME0009', ctx)

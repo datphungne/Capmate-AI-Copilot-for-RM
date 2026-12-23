@@ -58,7 +58,7 @@ jobs:
       - name: Engine golden values
         run: npx tsx scripts/verify-engine.ts
       - name: Customer chat tests
-        run: npx tsx --test scripts/test-customer-chat.ts
+        run: npx tsx --test scripts/test-customer-chat.ts scripts/test-rm-assistant.ts
       - name: Build static demo
         run: npm run build:pages
         env:

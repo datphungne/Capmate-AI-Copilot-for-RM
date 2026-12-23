@@ -135,13 +135,20 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
     return welcome.quickReplies
   }, [displayMessages, welcome.quickReplies])
 
+  const lastQuestionId = persistedMessages.findLast((m) => m.role === 'customer')?.id
   const [input, setInput] = useState('')
-  const endRef = useRef<HTMLDivElement>(null)
+  const lastQuestionRef = useRef<HTMLDivElement>(null)
   const prevCount = useRef(persistedMessages.length)
 
   useEffect(() => {
     if (persistedMessages.length > prevCount.current) {
-      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+      // keep the customer's own question at the top so the answer reads from its first line
+      const question = lastQuestionRef.current
+      const log = question?.parentElement
+      if (question && log) {
+        const top = log.scrollTop + question.getBoundingClientRect().top - log.getBoundingClientRect().top - 12
+        log.scrollTo({ top, behavior: 'smooth' })
+      }
     }
     prevCount.current = persistedMessages.length
   }, [persistedMessages.length])
@@ -242,12 +249,12 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
           role="log"
           aria-live="polite"
           aria-label="Hội thoại với trợ lý AI"
-          className="max-h-[26rem] space-y-4 sm:max-h-[34rem] overflow-y-auto p-4 sm:p-5"
+          className="max-h-[27rem] min-h-72 space-y-4 sm:max-h-[34rem] overflow-y-auto p-4 sm:p-5"
         >
           {displayMessages.map((msg) => {
             const isUser = msg.role === 'customer'
             return (
-              <div key={msg.id} className={cn('flex min-w-0', isUser ? 'justify-end' : 'justify-start')}>
+              <div key={msg.id} ref={msg.id === lastQuestionId ? lastQuestionRef : undefined} className={cn('flex min-w-0', isUser ? 'justify-end' : 'justify-start')}>
                 <div
                   className={cn(
                     'min-w-0 space-y-2.5 rounded-2xl px-4 py-3 text-[15px] leading-relaxed',
@@ -323,12 +330,11 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
               </div>
             )
           })}
-          <div ref={endRef} />
         </div>
 
         {latestQuickReplies.length > 0 ? (
           <div className="border-t border-border-subtle bg-surface-raised px-4 py-3 sm:px-5">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-fg-muted">Câu hỏi gợi ý</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-fg-muted max-sm:sr-only">Câu hỏi gợi ý</p>
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0">
               {latestQuickReplies.map((suggestion) => (
                 <button
@@ -344,25 +350,25 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
           </div>
         ) : null}
 
-        <form onSubmit={handleSubmit} className="space-y-2 border-t border-border-subtle bg-surface-raised p-4 sm:p-5">
-          <Label htmlFor="customer-chat-input" className="block text-sm font-semibold text-fg">
+        <form onSubmit={handleSubmit} className="space-y-2 border-t border-border-subtle bg-surface-raised p-3 sm:p-5">
+          <Label htmlFor="customer-chat-input" className="block text-sm font-semibold text-fg max-sm:sr-only">
             Nhắn tin cho trợ lý AI
           </Label>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+          <div className="flex items-end gap-2">
             <Textarea
               id="customer-chat-input"
               aria-label="Nhắn tin cho trợ lý AI"
-              rows={2}
               maxLength={500}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ví dụ: Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?"
+              rows={1}
+              placeholder="Hỏi về tiền, giấy tờ, cách vay…"
               className="min-h-12 flex-1 resize-none text-base"
             />
-            <Button type="submit" size="lg" disabled={input.trim().length === 0} className="w-full shrink-0 sm:w-auto">
+            <Button type="submit" size="lg" disabled={input.trim().length === 0} className="shrink-0 max-sm:px-4">
               <Send className="size-4" aria-hidden="true" />
-              Gửi
+              <span className="max-sm:sr-only">Gửi</span>
             </Button>
           </div>
           <Helper>Số điện thoại, mã số thuế, email bạn gõ vào đây sẽ được che đi.</Helper>

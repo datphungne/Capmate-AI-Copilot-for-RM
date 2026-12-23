@@ -196,7 +196,11 @@ export function RecommendTab() {
                 </p>
               ))
             ) : (
-              <p className="text-fg-muted">Khách không còn hạn mức nào để dùng.</p>
+              <p className="text-fg-muted">
+                {a.sme.limf > 0
+                  ? `Khách còn ${formatVnd(a.sme.limf * 1000)} hạn mức chưa dùng, nhưng phương án đề xuất đã đủ số vốn cần.`
+                  : 'Khách không còn hạn mức nào để dùng.'}
+              </p>
             )}
           </Part>
           <Part n={5} title="Nguồn và ngày trả nợ">

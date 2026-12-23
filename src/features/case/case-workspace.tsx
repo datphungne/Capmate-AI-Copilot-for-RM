@@ -1,9 +1,10 @@
 import { ArrowLeft } from 'lucide-react'
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { AdvisoryNotice } from '@/components/shared'
 import { Button, EmptyState, ErrorState, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui'
 import { analyzeCase, whatIf } from '@/engine/analyze'
+import { registerCaseFacts } from '@/data/cases'
 import { usePortfolio } from '@/hooks/usePortfolio'
 import { useCaseStore } from '@/store/caseStore'
 import { useConsentStore } from '@/store/consentStore'
@@ -16,6 +17,7 @@ import { RecommendTab } from '@/features/case-decision/recommend-tab'
 import { ApprovalTab } from '@/features/case-decision/approval-tab'
 import { CaseContext, type CaseContextValue } from './case-context'
 import { CaseHero } from './case-hero'
+import { RmAssistant } from './rm-assistant'
 
 const TABS = [
   { id: 'diagnosis', label: 'Hiểu tình hình' },
@@ -81,6 +83,8 @@ export function CaseWorkspace() {
   const tab: TabId = isTab(tabParam) ? tabParam : 'diagnosis'
   const portfolio = usePortfolio()
   const { ref: tabsRef, reveal: revealTabs } = useScrollTabsIntoView()
+  // bumping this remounts the editor so it picks up a draft applied from the assistant
+  const [draftRevision, setDraftRevision] = useState(0)
   const deltas = useWhatIfStore((s) => s.byCase[caseId])
   // select the stored record only: `get` builds a fresh default for unseen cases, which would re-render forever
   const stored = useCaseStore((s) => s.byCase[caseId])
@@ -90,9 +94,9 @@ export function CaseWorkspace() {
 
   const sme = portfolio.status === 'ready' ? portfolio.data.smes.find((s) => s.id === caseId) : undefined
   const products = portfolio.status === 'ready' ? portfolio.data.prods : undefined
-  const baseline = useMemo(() => (sme && products ? analyzeCase(sme, { products }) : null), [sme, products])
+  const baseline = useMemo(() => (sme && products ? registerCaseFacts(analyzeCase(sme, { products })) : null), [sme, products])
   const analysis = useMemo(
-    () => (sme && products && deltas ? whatIf(sme, deltas, products) : baseline),
+    () => (sme && products && deltas ? registerCaseFacts(whatIf(sme, deltas, products)) : baseline),
     [sme, products, deltas, baseline],
   )
 
@@ -158,8 +162,16 @@ export function CaseWorkspace() {
           <TabsContent value="what-if"><WhatIfTab /></TabsContent>
           <TabsContent value="evaluate"><EvaluateTab /></TabsContent>
           <TabsContent value="recommend"><RecommendTab /></TabsContent>
-          <TabsContent value="approval"><ApprovalTab /></TabsContent>
+          <TabsContent value="approval"><ApprovalTab key={draftRevision} /></TabsContent>
         </Tabs>
+        <RmAssistant
+          key={caseId}
+          onDraftApplied={() => {
+            setDraftRevision((r) => r + 1)
+            if (tab !== 'approval') setParams((p) => { p.set('tab', 'approval'); return p }, { replace: true })
+            requestAnimationFrame(revealTabs)
+          }}
+        />
       </div>
     </CaseContext.Provider>
   )

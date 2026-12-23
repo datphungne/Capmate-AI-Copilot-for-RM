@@ -894,7 +894,7 @@ export function replyToCustomerMessage(userMessage: string, ctx: CustomerChatCon
   }
 
   // 9. Non-Credit Levers (explicitly asked)
-  if (/không vay|phi tín dụng|không cần vay|tránh vay|đòn bẩy|giãn hạn|cách khác|tối ưu dòng tiền|tiền dư|nhàn rỗi/i.test(q)) {
+  if (/không vay|phi tín dụng|không (?:cần|phải|muốn) vay|khỏi (?:phải |cần )?vay|trước khi vay|tránh vay|đòn bẩy|giãn hạn|cách khác|tối ưu dòng tiền|tiền dư|nhàn rỗi/i.test(q)) {
     return buildNonCreditReply(ctx)
   }
 
