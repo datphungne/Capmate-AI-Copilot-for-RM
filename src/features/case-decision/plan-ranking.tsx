@@ -1,3 +1,4 @@
+import { loanTerm } from '@/engine/loanTerm'
 import { Timer, Trophy } from 'lucide-react'
 import { Badge, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui'
 import type { CaseAnalysis } from '@/engine/analyze'
@@ -74,6 +75,7 @@ export function BestPlanCard({ analysis, rows }: RankingProps) {
             <dd className={cn('text-xs', best.late ? 'font-semibold text-danger' : 'text-fg-muted')}>{best.late ? 'Muộn hơn hạn trả' : 'Kịp hạn trả'}</dd>
           </div>
         </dl>
+        {plan.sizing ? <p className="mt-4 text-sm text-fg-muted">{loanTerm(plan.sizing, analysis.forecast).text}</p> : null}
       </div>
       {plan.score ? (
         <div className="min-w-0 border-t border-border-subtle pt-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
@@ -90,6 +92,7 @@ export function BestPlanCard({ analysis, rows }: RankingProps) {
 
 function RankingTableRow({ analysis, row }: { analysis: CaseAnalysis; row: RankingRow }) {
   const plan = findPlan(analysis, row.productId)
+  const term = plan?.sizing ? loanTerm(plan.sizing, analysis.forecast) : null
   const isSupplementary = row.role === 'SUPPLEMENTARY'
   const fact = (suffix: string) => planFact(analysis, row.productId, suffix)
   const disbursementFact = derivedFact(
@@ -131,6 +134,7 @@ function RankingTableRow({ analysis, row }: { analysis: CaseAnalysis; row: Ranki
       </TableCell>
       <TableCell numeric>
         <Figure fact={disbursementFact}>{row.disbursementDays} ngày</Figure>
+        <div className="whitespace-nowrap text-xs text-fg-muted">{term?.label ? `vay ${term.label}` : 'chưa chốt kỳ hạn'}</div>
       </TableCell>
       <TableCell numeric>
         <Figure fact={fact('COST')}>{formatVnd(row.cost, { compact: true })}</Figure>
@@ -155,7 +159,7 @@ export function PlanRankingTable({ analysis, rows }: RankingProps) {
             <TableHead>Phương án</TableHead>
             <TableHead className="text-right">Vay được</TableHead>
             <TableHead className="text-right">Lãi năm</TableHead>
-            <TableHead className="text-right">Tiền về sau</TableHead>
+            <TableHead className="text-right">Tiền về · Kỳ hạn</TableHead>
             <TableHead className="text-right">Tổng chi phí</TableHead>
             <TableHead>Theo tiêu chí</TableHead>
             <TableHead className="text-right">Điểm</TableHead>

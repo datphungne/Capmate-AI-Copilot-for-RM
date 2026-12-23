@@ -7,11 +7,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { statusMeta } from '../src/components/shared/status-badge'
-import { hydrateCatalogue } from '../src/data/catalogue'
+import { hydrateCatalogue, parseProduct } from '../src/data/catalogue'
 import { hydrateDemoCaseMetadata, registerCaseFacts } from '../src/data/cases'
-import type { RawPortfolio } from '../src/data/types'
-import { analyzeCase, type CaseAnalysis } from '../src/engine'
+import type { Product, RawPortfolio } from '../src/data/types'
+import { analyzeCase, loanTerm, type CaseAnalysis } from '../src/engine'
 import { clientRisks } from '../src/features/case-decision/client-risks'
+import { vpbankLever, vpbankLeverLines } from '../src/features/case-decision/vpbank-lever'
 import { lateRisk, lateScenario } from '../src/features/cash-history/late-scenario'
 
 const raw = JSON.parse(readFileSync(new URL('../public/data/portfolio.json', import.meta.url), 'utf8')) as RawPortfolio
@@ -82,5 +83,71 @@ describe('Client-level risks in the advice', () => {
     const a = registerCaseFacts(analysis('SME0001'))
     assert.equal(a.sme.cic, 1)
     assert.deepEqual(clientRisks(a), [])
+  })
+})
+
+describe('What would make the VPBank option the better choice', () => {
+  const products = raw.prods.map(parseProduct)
+  const rerun = (sme: RawPortfolio['smes'][number], change: Partial<Product>) =>
+    analyzeCase(sme, { products: products.map((p) => (p.id === 'P-VPB-REV' ? { ...p, ...change } : p)) }).ranking[0]
+
+  it('gives targets that really put VPBank first when the engine runs again, for every losing market profile', () => {
+    let rates = 0
+    let fees = 0
+    for (const sme of raw.smes) {
+      const lever = vpbankLever(analyzeCase(sme, { products }))
+      if (lever?.targetRate != null) {
+        assert.ok(rerun(sme, { rateMin: lever.targetRate, rateMax: lever.targetRate })?.isVpbank, `${sme.id} rate ${lever.targetRate}`)
+        rates++
+      }
+      if (lever?.targetFee != null) {
+        assert.ok(rerun(sme, { feePct: lever.targetFee })?.isVpbank, `${sme.id} fee ${lever.targetFee}`)
+        fees++
+      }
+    }
+    assert.deepEqual([rates, fees], [449, 310])
+  })
+
+  it('names the price for SME0009, and the missing amount too for SME0001', () => {
+    assert.deepEqual(vpbankLeverLines(analysis('SME0009')), [
+      'Để lên hạng 1: giảm lãi từ 11,6% xuống 9,6%/năm, hoặc giảm phí từ 1,0% xuống 0,2%. Mức ưu đãi này cần VPBank duyệt.',
+    ])
+    assert.match(vpbankLeverLines(analysis('SME0001'))[1] ?? '', /^Hiện mới đủ 52% số cần\. Muốn vay nhiều hơn, khách cần thêm tài sản/)
+  })
+
+  it('asks for collateral only when the unsecured cap is the limit', () => {
+    for (const sme of raw.smes) {
+      const a = analyzeCase(sme, { products })
+      const sizing = a.vpbankAlt?.plan?.sizing
+      if (!sizing || sizing.cover >= 1) continue
+      const secured = sme.col === 'hang_ton' || sizing.capacity > 2_000_000_000
+      assert.equal(vpbankLeverLines(a).some((l) => l.includes('khách cần thêm tài sản')), !secured, sme.id)
+    }
+  })
+
+  it('stays silent for VPBank-scope clients and when borrowing is not advised', () => {
+    assert.deepEqual(vpbankLeverLines(analysis('SME1091')), [])
+    assert.deepEqual(vpbankLeverLines(analysis('SME0007')), [])
+  })
+})
+
+describe('Suggested loan term', () => {
+  const term = (id: string, productId: string) => {
+    const a = analysis(id)
+    const sizing = a.products.find((p) => p.productId === productId)?.sizing
+    assert.ok(sizing)
+    return loanTerm(sizing, a.forecast)
+  }
+
+  it('covers the days until the repayment money arrives, in whole months', () => {
+    assert.equal(term('SME0009', 'P-MB-WC').label, '5 tháng')
+    assert.equal(term('SME0001', 'P-BIDV-PO').text, 'Nên vay khoảng 3 tháng: cần tiền 83 ngày, gói này cho vay tối đa 180 ngày.')
+    assert.equal(term('SME1091', 'P-VPB-FACT').label, '3 tháng')
+  })
+
+  it('suggests nothing when the money is needed longer than the product allows, or has no date', () => {
+    assert.equal(loanTerm({ useDays: 181, tenorDays: 180, datedRepayment: null }, { recoveryWeek: 26 }).label, null)
+    assert.equal(loanTerm({ useDays: 90, tenorDays: 180, datedRepayment: null }, { recoveryWeek: null }).label, null)
+    assert.equal(loanTerm({ useDays: 95, tenorDays: 100, datedRepayment: null }, { recoveryWeek: 15 }).label, '100 ngày')
   })
 })

@@ -108,7 +108,7 @@ npx tsx scripts/verify-engine.ts
 npx tsx --test scripts/test-customer-chat.ts
 npx tsx --test scripts/test-rm-assistant.ts
 npx tsx --test scripts/test-cash-history.ts
-npx tsx --tsconfig tsconfig.app.json --test scripts/test-consent-scope.ts
+npx tsx --tsconfig tsconfig.app.json --test scripts/test-consent-scope.ts scripts/test-advice-risk.ts
 npm run typecheck
 npm run build
 ```

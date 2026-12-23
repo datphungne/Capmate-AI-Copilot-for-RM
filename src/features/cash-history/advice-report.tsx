@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { findProduct } from '@/data/catalogue'
 import type { CaseAnalysis } from '@/engine'
+import { loanTerm } from '@/engine/loanTerm'
 import { clientReason, stripFactRefs } from '@/engine/clientAdvice'
 import { ForecastChart } from '@/features/portal/forecast-chart'
 import { formatDayMonth, plainMoney } from '@/features/portal/portal-data'
@@ -22,6 +23,11 @@ function Section({ step, title, children }: { step: number; title: string; child
   )
 }
 
+function TermLine({ analysis, productId }: { analysis: CaseAnalysis; productId: string }) {
+  const sizing = analysis.products.find((p) => p.productId === productId)?.sizing
+  return sizing ? <p className="mt-2 text-[15px] leading-relaxed">{loanTerm(sizing, analysis.forecast).text}</p> : null
+}
+
 function Products({ analysis }: { analysis: CaseAnalysis }) {
   if (!analysis.headline) return null
   return (
@@ -29,6 +35,7 @@ function Products({ analysis }: { analysis: CaseAnalysis }) {
       {analysis.headline.components.map((c) => (
         <li key={c.productId} className="rounded-lg bg-surface-sunken p-4">
           <p className="text-base font-semibold">{findProduct(c.productId)?.name ?? c.productId}</p>
+          <p className="text-sm text-fg-muted">{findProduct(c.productId)?.lender}</p>
           <dl className="mt-2 grid grid-cols-2 gap-3 text-base">
             <div>
               <dt className="text-sm text-fg-muted">Số tiền tham khảo</dt>
@@ -39,9 +46,27 @@ function Products({ analysis }: { analysis: CaseAnalysis }) {
               <dd className="font-semibold tabular-nums">{formatVnd(c.cost)}</dd>
             </div>
           </dl>
+          <TermLine analysis={analysis} productId={c.productId} />
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Market cases: the client sees the VPBank option next to the first choice, on the same facts. */
+function VpbankOption({ analysis }: { analysis: CaseAnalysis }) {
+  const plan = analysis.headline ? analysis.vpbankAlt?.plan : null
+  if (!plan?.sizing) return null
+  const { q, cost, cover, disbursementDays } = plan.sizing
+  return (
+    <div className="rounded-lg border border-accent p-4" data-testid="client-vpbank-option">
+      <p className="text-sm font-semibold text-accent">Lựa chọn tại VPBank</p>
+      <p className="mt-1 text-base font-semibold">{plan.name}</p>
+      <p className="mt-1 text-[15px] leading-relaxed">
+        Vay được khoảng {plainMoney(q)}{cover < 1 ? ', chưa đủ số bạn cần' : ''}, chi phí khoảng {plainMoney(cost)}, tiền về sau {disbursementDays} ngày. Bạn hỏi chuyên viên để được tư vấn thêm.
+      </p>
+      <TermLine analysis={analysis} productId={plan.productId} />
+    </div>
   )
 }
 
@@ -77,6 +102,7 @@ export function AdviceReport({ analysis, message }: AdviceReportProps) {
       <Section step={3} title="Gợi ý cho bạn">
         <Products analysis={analysis} />
         <p className="text-[15px] leading-relaxed text-fg-muted">{clientReason(analysis)}</p>
+        <VpbankOption analysis={analysis} />
         {lateNeed ? (
           <p className="rounded-lg border border-warning-line bg-warning-soft p-4 text-[15px] leading-relaxed" data-testid="late-risk">
             Nếu mọi khoản khách phải trả bạn đều về chậm {LATE_WEEKS} tuần, số vốn cần có thể tăng lên khoảng {plainMoney(late.forecast.nCeil)}. Bạn nên chốt ngày trả tiền với bên mua trước.

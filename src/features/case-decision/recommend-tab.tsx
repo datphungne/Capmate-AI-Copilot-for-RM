@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, Clock, Download, FileText, HelpCircle, Lan
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, toast } from '@/components/ui'
 import { businessToken, CIRCULAR39_PACK, CIRCULAR39_WATERMARK, nonCreditLevers, type Circular39Item } from '@/data/cases'
 import { buildDraft } from '@/data/draft'
+import { loanTerm } from '@/engine/loanTerm'
 import { repaymentInflow } from '@/engine/repaymentInflow'
 import { ADVISORY_NOTICE_TEXT } from '@/engine/wording'
 import { useCase } from '@/features/case/case-context'
@@ -16,6 +17,7 @@ import { isConsentActive, useConsentStore } from '@/store/consentStore'
 import { WhyDisabled } from '@/features/case/why-disabled'
 import { usePermissions } from '@/hooks/usePermissions'
 import { clientRisks } from './client-risks'
+import { vpbankLeverLines } from './vpbank-lever'
 import { TurnaroundPanel } from './turnaround-panel'
 import { Chip, derivedFact, Figure, planFact, renderWithChips, SectionTitle } from './decision-shared'
 
@@ -185,6 +187,7 @@ export function RecommendTab() {
                     <Figure fact={a.facts.get(`F-${caseId}-HEAD-COSTNET`) ?? planFact(a, c.productId, 'COST')}>{formatVnd(c.cost)}</Figure> ({formatPct(c.costPctOfQ, 2)} số vay).
                   </p>
                 ))}
+                {mainEval?.sizing ? <p>{loanTerm(mainEval.sizing, a.forecast).text}</p> : null}
                 {a.headline ? (
                   <p>
                     Tổng cộng <Figure fact={a.facts.get(`F-${caseId}-HEAD-Q`)}>{formatVnd(a.headline.totalQ)}</Figure>, tổng chi phí{' '}
@@ -229,11 +232,14 @@ export function RecommendTab() {
           </Part>
           <Part n={6} title="Lựa chọn tại VPBank">
             {a.vpbankAlt?.plan ? (
+              <div className="space-y-1">
               <p>
                 <Landmark className="mr-1 inline size-4" aria-hidden="true" />
                 <strong>{a.vpbankAlt.plan.productId}</strong>, thấp hơn{' '}
                 <Figure fact={planFact(a, a.vpbankAlt.plan.productId, 'SCORE')}>{a.vpbankAlt.scoreDelta === null ? '—' : viDecimal(Math.abs(a.vpbankAlt.scoreDelta), 2)}</Figure> điểm so với hạng 1.
               </p>
+              {vpbankLeverLines(a).map((line) => <p key={line} className="text-fg-muted">{line}</p>)}
+              </div>
             ) : (
               <p className="text-fg-muted">{a.vpbankAlt?.blockedBy ? `Chưa khả dụng: ${a.vpbankAlt.blockedBy}.` : locked ? 'Không có, vì lúc này chưa nên vay.' : 'Không cần: khách chỉ chọn VPBank hoặc hạng 1 đã là VPBank.'}</p>
             )}

@@ -28,6 +28,7 @@ import {
 import { nonCreditLevers, SME0001_URGENT_ORDER } from '@/data/cases'
 import { rankingTable, urgentCounterfactual, type CaseAnalysis } from '@/engine/analyze'
 import { RULE_IDS, RULE_TITLES } from '@/engine/rules'
+import { vpbankLeverLines } from './vpbank-lever'
 import { REGIMES } from '@/engine/scoring'
 import type { ProductEvaluation, RuleResult } from '@/engine/types'
 import { useCase } from '@/features/case/case-context'
@@ -274,6 +275,7 @@ function RegimeCard({ analysis }: { analysis: CaseAnalysis }) {
 
 function VpbankAltCard({ analysis }: { analysis: CaseAnalysis }) {
   const alt = analysis.vpbankAlt
+  const levers = vpbankLeverLines(analysis)
   if (!alt) return null
   const plan = alt.plan
   const top = analysis.ranking[0]
@@ -297,6 +299,11 @@ function VpbankAltCard({ analysis }: { analysis: CaseAnalysis }) {
                 ) : null}
                 .
               </p>
+              {levers.length > 0 ? (
+                <ul className="list-disc space-y-1 pl-5" data-testid="vpbank-lever">
+                  {levers.map((line) => <li key={line}>{line}</li>)}
+                </ul>
+              ) : null}
               {plan.stage1Notes.length > 0 ? (
                 <p className="text-fg-muted">
                   <strong className="text-fg">Để đủ điều kiện:</strong> {plan.stage1Notes.join('; ')}. Có thể thử trước ở tab Thử tình huống.
