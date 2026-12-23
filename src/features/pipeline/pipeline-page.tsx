@@ -236,14 +236,14 @@ function PipelineLoaded({ data }: { data: Portfolio }) {
               </SelectContent>
             </Select>
             <Select value={filters.priority} onValueChange={(v) => setFilters((f) => ({ ...f, priority: v }))}>
-              <SelectTrigger aria-label="Lọc theo mức ưu tiên" className="w-40">
+              <SelectTrigger aria-label="Lọc theo mức ưu tiên" className="w-56">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL}>Mọi mức ưu tiên</SelectItem>
                 <SelectItem value="P1">P1</SelectItem>
                 <SelectItem value="P2">P2</SelectItem>
-                <SelectItem value="P3">P3</SelectItem>
+                <SelectItem value="P3">P3, gồm khách chỉ tư vấn không vay</SelectItem>
                 <SelectItem value="none">Theo dõi</SelectItem>
               </SelectContent>
             </Select>

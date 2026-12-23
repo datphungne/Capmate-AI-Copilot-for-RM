@@ -7,7 +7,7 @@ import { formatDayMonth, plainMoney } from '@/features/portal/portal-data'
 import { formatVnd } from '@/lib/format'
 import { CashHistoryBody } from './cash-history-card'
 import { ForecastReliability } from './forecast-reliability'
-import { lateScenario } from './late-scenario'
+import { LATE_WEEKS, lateRisk, lateScenario } from './late-scenario'
 import { useCashHistory } from './use-cash-history'
 
 function Section({ step, title, children }: { step: number; title: string; children: ReactNode }) {
@@ -59,6 +59,7 @@ export function AdviceReport({ analysis, message }: AdviceReportProps) {
   const { state, retry } = useCashHistory(analysis.caseId)
   const late = useMemo(() => lateScenario(analysis), [analysis])
   const f = analysis.forecast
+  const lateNeed = useMemo(() => lateRisk(analysis, late), [analysis, late])
   const outlook =
     f.nCeil > 0
       ? `Theo dự báo, tiền xuống thấp nhất ở tuần ${f.minWeek}${f.minB < 0 ? `, thiếu khoảng ${plainMoney(-f.minB)}` : ''}. Nên chuẩn bị khoảng ${plainMoney(f.nCeil)}${f.criticalDate ? ` trước ngày ${formatDayMonth(f.criticalDate)}` : ''}.`
@@ -76,6 +77,11 @@ export function AdviceReport({ analysis, message }: AdviceReportProps) {
       <Section step={3} title="Gợi ý cho bạn">
         <Products analysis={analysis} />
         <p className="text-[15px] leading-relaxed text-fg-muted">{clientReason(analysis)}</p>
+        {lateNeed ? (
+          <p className="rounded-lg border border-warning-line bg-warning-soft p-4 text-[15px] leading-relaxed" data-testid="late-risk">
+            Nếu khách của bạn trả chậm {LATE_WEEKS} tuần, số vốn cần có thể tăng lên khoảng {plainMoney(late.forecast.nCeil)}. Bạn nên chốt ngày trả tiền với bên mua trước.
+          </p>
+        ) : null}
       </Section>
       {analysis.docs.missing.length > 0 ? (
         <Section step={4} title="Giấy tờ cần gửi thêm">

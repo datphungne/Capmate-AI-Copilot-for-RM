@@ -162,7 +162,7 @@ export function PipelineCard({ card, perms, roleName, onOpen, onMove }: Pipeline
         {card.subtitle}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        {card.priority ? <StatusBadge kind="priority" value={card.priority} compact /> : <Badge variant="neutral">{card.need === null ? 'Chưa chia sẻ' : 'Ổn định'}</Badge>}
+        {card.priority ? <StatusBadge kind="priority" value={card.priority} route={card.route} compact /> : <Badge variant="neutral">{card.need === null ? 'Chưa chia sẻ' : 'Ổn định'}</Badge>}
         {card.isIntake ? <Badge variant="outline">Nhập tay</Badge> : null}
       </div>
       <dl className="mt-2 space-y-1 text-xs">
@@ -269,7 +269,7 @@ function Summary({ card, intake }: { card: PipelineCardData; intake: IntakeCase 
       </div>
       <div>
         <dt className="text-2xs text-fg-muted">Ưu tiên</dt>
-        <dd>{card.priority ? <StatusBadge kind="priority" value={card.priority} /> : <Badge variant="neutral">{card.need === null ? 'Chưa chia sẻ' : 'Ổn định'}</Badge>}</dd>
+        <dd>{card.priority ? <StatusBadge kind="priority" value={card.priority} route={card.route} /> : <Badge variant="neutral">{card.need === null ? 'Chưa chia sẻ' : 'Ổn định'}</Badge>}</dd>
       </div>
       {intake ? (
         <>

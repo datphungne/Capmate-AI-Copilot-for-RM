@@ -3,7 +3,7 @@ import { isDemoCase } from '@/data/cases'
 import type { Portfolio } from '@/data/types'
 import { quickTriage } from '@/engine/analyze'
 import { isConsentActive, type ConsentRecord } from '@/store/consentStore'
-import type { Fact, PriorityCode } from '@/engine/types'
+import type { Fact, PriorityCode, Triage } from '@/engine/types'
 import { DEMO_ACCOUNTS, ROLES } from '@/data/roles'
 import type { CaseRecord, CaseState, IntakeCase } from '@/store/caseStore'
 
@@ -78,6 +78,7 @@ export interface PipelineCardData {
   token: string
   state: CaseState
   priority: PriorityCode | null
+  route: Triage['route']
   /** null when the client has no active consent: nothing is computed (H1) */
   need: number | null
   needFact: Fact | null
@@ -111,6 +112,7 @@ export function buildCards(
         token: intake.businessToken,
         state: record.state,
         priority: priorityFromDue(intake.dueDate),
+        route: 'ADVISORY',
         need: intake.needEstimateVnd,
         needFact: { id: `F-${record.caseId}-NEED`, value: intake.needEstimateVnd, unit: 'VND', label: 'Nhu cầu vốn ước tính do RM nhập', source: 'Tier C', formula: 'RM nhập khi tạo hồ sơ' },
         due: intake.dueDate,
@@ -130,6 +132,7 @@ export function buildCards(
       token: businessName(record.caseId),
       state: record.state,
       priority: scan?.triage.priority ?? null,
+      route: scan?.triage.route ?? 'ADVISORY',
       need: scan?.forecast.N ?? null,
       needFact: scan ? { id: scan.forecast.factIds.N, value: scan.forecast.N, unit: 'VND', label: 'Số vốn cần', source: 'Tier A', formula: 'N = max(0, S − min B(k))' } : null,
       due: scan?.forecast.criticalDate ?? null,

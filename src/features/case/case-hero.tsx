@@ -64,8 +64,8 @@ export function CaseHero({ analysis, state, consentActive, consentRevoked, simul
           <SmeAvatar industry={sme.ic} hkd={sme.hkd === 1} size="lg" onDark />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              {triage.priority ? <StatusBadge kind="priority" value={triage.priority} /> : null}
-              {consentActive ? <StatusBadge kind="decision" value={analysis.decision} /> : null}
+              {triage.priority ? <StatusBadge kind="priority" value={triage.priority} route={triage.route} /> : null}
+              {consentActive && triage.route !== 'NON_CREDIT_ONLY' ? <StatusBadge kind="decision" value={analysis.decision} /> : null}
               <Chip>{sme.sc === 'v' ? 'Sản phẩm VPBank' : 'So sánh nhiều ngân hàng'}</Chip>
               <Chip>{CASE_STATE_LABELS[state]}</Chip>
               {!consentActive ? <Chip tone="alert">{consentRevoked ? 'Khách đã tắt chia sẻ' : 'Chưa có đồng ý dữ liệu'}</Chip> : null}

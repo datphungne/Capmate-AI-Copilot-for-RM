@@ -22,7 +22,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { Badge, type BadgeProps } from '@/components/ui/badge'
-import type { Decision, PriorityCode } from '@/engine/types'
+import type { Decision, PriorityCode, Triage } from '@/engine/types'
 import type { CaseState } from '@/store/caseStore'
 
 type Tone = NonNullable<BadgeProps['variant']>
@@ -51,6 +51,11 @@ export const PRIORITY_META: Readonly<Record<PriorityCode, Meta>> = {
   P3: { label: 'Chưa gấp', tone: 'p3', icon: CircleDashed },
 }
 
+/** CIC 3-5 or overdue clients sit in P3 by rule, so "Chưa gấp" would contradict a near deadline. */
+export const NON_CREDIT_PRIORITY_META: Meta = { label: 'Tư vấn không vay', tone: 'info', icon: Layers }
+/** What P3 holds, for legends and filters. */
+export const P3_HINT = 'Gồm khách thiếu tiền sau tuần 13 và khách nợ nhóm 3–5 hoặc quá hạn, chỉ tư vấn không vay'
+
 export const DECISION_META: Readonly<Record<Decision, Meta>> = {
   NO_ACTION: { label: 'Dòng tiền ổn', tone: 'neutral', icon: CheckCircle2 },
   BUFFER_ONLY: { label: 'Chỉ cần thêm dự phòng', tone: 'info', icon: Layers },
@@ -72,7 +77,7 @@ export const TIER_META: Readonly<Record<EvidenceTier, Meta>> = {
 
 export type StatusSpec =
   | { kind: 'state'; value: CaseState }
-  | { kind: 'priority'; value: PriorityCode }
+  | { kind: 'priority'; value: PriorityCode; route?: Triage['route'] }
   | { kind: 'decision'; value: Decision }
   | { kind: 'tier'; value: EvidenceTier | `Tier ${EvidenceTier}` }
 
@@ -87,7 +92,7 @@ export function statusMeta(p: StatusSpec): Meta {
     case 'state':
       return CASE_STATE_META[p.value]
     case 'priority':
-      return PRIORITY_META[p.value]
+      return p.route === 'NON_CREDIT_ONLY' ? NON_CREDIT_PRIORITY_META : PRIORITY_META[p.value]
     case 'decision':
       return DECISION_META[p.value]
     case 'tier':

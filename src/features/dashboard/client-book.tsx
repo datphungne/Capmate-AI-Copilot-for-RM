@@ -41,7 +41,6 @@ function DeadlinePill({ days }: { days: number | null }) {
 
 function guardLabel(r: ScanRow): string | null {
   if (r.doNotBorrow) return 'Không nên vay'
-  if (r.route === 'NON_CREDIT_ONLY') return 'Tư vấn không vay'
   if (r.hkd) return 'Hộ kinh doanh'
   return null
 }
@@ -142,7 +141,7 @@ export function ClientBook({ rows, waiting, records }: ClientBookProps) {
                       <Link to={`/app/cases/${r.id}`} className="text-sm font-semibold text-fg hover:text-accent">
                         {businessName(r.id)}
                       </Link>
-                      {r.priority ? <StatusBadge kind="priority" value={r.priority} compact /> : null}
+                      {r.priority ? <StatusBadge kind="priority" value={r.priority} route={r.route} compact /> : null}
                     </p>
                     <p className="truncate text-xs text-fg-muted" title={r.industry}>
                       {r.industry}

@@ -59,8 +59,8 @@ jobs:
         run: npx tsx scripts/verify-engine.ts
       - name: Customer chat tests
         run: npx tsx --test scripts/test-customer-chat.ts scripts/test-rm-assistant.ts scripts/test-cash-history.ts
-      - name: Consent tests
-        run: npx tsx --tsconfig tsconfig.app.json --test scripts/test-consent-scope.ts
+      - name: Consent and advice-risk tests
+        run: npx tsx --tsconfig tsconfig.app.json --test scripts/test-consent-scope.ts scripts/test-advice-risk.ts
       - name: Build static demo
         run: npm run build:pages
         env:

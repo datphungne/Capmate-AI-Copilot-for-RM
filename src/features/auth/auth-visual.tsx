@@ -51,7 +51,7 @@ export function AuthVisual() {
                               <CalendarClock className="size-3.5" aria-hidden />
                               <span className="font-figure tabular-nums">{d ? `${fmtDate(d)} · còn ${daysFromAsof(d)} ngày` : 'Chưa có hạn trả'}</span>
                             </span>
-                            {pr ? <StatusBadge kind="priority" value={pr} compact /> : null}
+                            {pr ? <StatusBadge kind="priority" value={pr} route={c.base.triage.route} compact /> : null}
                             <span className="w-14 text-right font-figure tabular-nums text-fg">{vndShort(c.base.forecast.nCeil)}</span>
                           </li>
                         )

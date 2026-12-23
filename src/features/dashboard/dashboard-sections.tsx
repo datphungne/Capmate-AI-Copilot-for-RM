@@ -88,7 +88,7 @@ export function UrgentList({ rows, records, role }: UrgentProps) {
                     <Link to={`/app/cases/${r.id}`} className="rounded-badge text-base font-semibold text-fg hover:text-accent">
                       {businessName(r.id)}
                     </Link>
-                    {r.priority ? <StatusBadge kind="priority" value={r.priority} compact /> : null}
+                    {r.priority ? <StatusBadge kind="priority" value={r.priority} route={r.route} compact /> : null}
                   </p>
                   <p className="mt-0.5 truncate text-sm text-fg-muted">{r.industry}</p>
                 </div>

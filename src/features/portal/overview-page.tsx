@@ -338,13 +338,13 @@ export function OverviewPage({ profile }: { profile: PortalProfile }) {
               Trợ lý tài chính của doanh nghiệp bạn
             </h2>
             <p className="text-[15px] leading-relaxed text-fg-muted">
-              Khách trả chậm thì sao, có cách nào khỏi vay không? Trợ lý AI tư vấn dựa trên số liệu của chính bạn, lúc nào cũng hỏi được.
+              Khách trả chậm thì sao, có cách nào khỏi vay không? Trợ lý CapMate tư vấn dựa trên số liệu của chính bạn, lúc nào cũng hỏi được.
             </p>
           </div>
           <Button asChild variant="outline" size="lg" className="w-full shrink-0 sm:w-auto">
             <Link to={to('/chat')}>
               <MessageSquareText aria-hidden="true" />
-              Hỏi trợ lý AI
+              Hỏi trợ lý CapMate
             </Link>
           </Button>
         </div>

@@ -115,6 +115,7 @@ export interface RunwayPoint {
   id: string
   token: string
   priority: PriorityCode
+  route: ScanRow['route']
   slack: number
   need: number
   criticalDate: string
@@ -135,7 +136,7 @@ export function runwayPoints(active: readonly ScanRow[]): { points: RunwayPoint[
       beyond += 1
       continue
     }
-    points.push({ id: r.id, token: r.token, priority: r.priority, slack: Math.max(0, r.slackDays), need: r.need, criticalDate: r.criticalDate })
+    points.push({ id: r.id, token: r.token, priority: r.priority, route: r.route, slack: Math.max(0, r.slackDays), need: r.need, criticalDate: r.criticalDate })
   }
   return { points, undated, beyond }
 }

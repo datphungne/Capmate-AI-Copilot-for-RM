@@ -9,6 +9,7 @@ import { repaymentInflow } from '@/engine/repaymentInflow'
 import { ADVISORY_NOTICE_TEXT } from '@/engine/wording'
 import { useCase } from '@/features/case/case-context'
 import { viDecimal } from '@/engine/text'
+import { LATE_WEEKS, lateRisk, lateScenario } from '@/features/cash-history/late-scenario'
 import { formatDate, formatPct, formatVnd } from '@/lib/format'
 import { useAuditStore, newTraceId } from '@/store/auditStore'
 import { isConsentActive, useConsentStore } from '@/store/consentStore'
@@ -81,6 +82,8 @@ export function RecommendTab() {
     ...(mainEval?.late ? ['Tiền vay về muộn hơn hạn trả.'] : []),
     ...(a.docs.missing.length > 0 ? [`Còn thiếu ${a.docs.missing.length} giấy tờ nên điểm giấy tờ thấp.`] : []),
   ]
+
+  const lateNeed = useMemo(() => lateRisk(a, lateScenario(a)), [a])
 
   const { permissions, config } = usePermissions()
   const buildPack = () => ({
@@ -209,8 +212,8 @@ export function RecommendTab() {
           <Part n={5} title="Nguồn và ngày trả nợ">
             {repay && mainEval?.sizing ? (
               <p>
-                {repay.label}, dự kiến{' '}
-                <Figure fact={derivedFact(caseId, `${mainEval.productId}-REPAYDATE`, repay.date, 'date', `${mainEval.productId}: ngày thu dự kiến`, 'Ngày đến hạn của chứng từ nguồn trả nợ')}>{formatDate(repay.date)}</Figure>.
+                {repay.label}{' '}
+                <Chip fact={derivedFact(caseId, `${mainEval.productId}-REPAYDATE`, repay.date, 'date', `${mainEval.productId}: ngày thu dự kiến`, 'Ngày đến hạn của chứng từ nguồn trả nợ')} />
               </p>
             ) : (
               inflow ? (
@@ -234,8 +237,16 @@ export function RecommendTab() {
             )}
           </Part>
           <Part n={7} title="Rủi ro">
-            {risks.length > 0 ? (
+            {risks.length > 0 || lateNeed ? (
               <ul className="space-y-1">
+                {lateNeed ? (
+                  <li className="flex items-start gap-2" data-testid="late-risk">
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+                    <span>
+                      Nếu khách trả chậm {LATE_WEEKS} tuần, số vốn cần tăng lên <Figure fact={lateNeed}>{formatVnd(Number(lateNeed.value), { compact: true })}</Figure>. Xác nhận ngày thu với bên mua trước khi gửi tư vấn.
+                    </span>
+                  </li>
+                ) : null}
                 {risks.map((r) => (
                   <li key={r} className="flex items-start gap-2">
                     <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />

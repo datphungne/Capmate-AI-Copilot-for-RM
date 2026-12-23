@@ -90,12 +90,12 @@ export function RmAssistant({ onDraftApplied }: { onDraftApplied: () => void }) 
   if (!open)
     return (
       <Button variant="accent" size="lg" className="fixed bottom-6 right-6 z-30 rounded-full shadow-lg" onClick={() => setOpen(true)}>
-        <Bot aria-hidden="true" /> Hỏi trợ lý AI
+        <Bot aria-hidden="true" /> Hỏi trợ lý CapMate
       </Button>
     )
 
   return (
-    <aside aria-label="Trợ lý AI của chuyên viên" className="fixed bottom-0 right-0 top-16 z-30 flex w-[min(28rem,100vw)] flex-col border-l border-border-subtle bg-surface-raised shadow-xl">
+    <aside aria-label="Trợ lý CapMate của chuyên viên" className="fixed bottom-0 right-0 top-16 z-30 flex w-[min(28rem,100vw)] flex-col border-l border-border-subtle bg-surface-raised shadow-xl">
       <header className="flex items-center gap-3 border-b border-border-subtle px-5 py-3.5">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-accent-fg"><Bot className="size-5" aria-hidden="true" /></span>
         <div className="min-w-0 flex-1">

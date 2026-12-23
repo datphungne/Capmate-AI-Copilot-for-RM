@@ -41,7 +41,7 @@ async function loginAs(page, role) {
 }
 
 async function sendChat(page, message) {
-  const input = page.getByRole('textbox', { name: /Nhắn tin cho trợ lý AI/i })
+  const input = page.getByRole('textbox', { name: /Nhắn tin cho trợ lý CapMate/i })
   await input.waitFor({ timeout: 6000 })
   await input.fill(message)
   await page.getByRole('button', { name: /Gửi/i }).click()
@@ -55,7 +55,7 @@ try {
     await loginAs(page, 'sme_owner')
     await page.goto(`${base}/app/portal`, { waitUntil: 'networkidle' })
 
-    const navLink = page.getByRole('link', { name: /Hỏi AI Agent|Trợ lý AI/i }).first()
+    const navLink = page.getByRole('link', { name: /Hỏi CapMate|Trợ lý CapMate/i }).first()
     await navLink.waitFor({ timeout: 6000 })
     await navLink.click()
     await page.waitForURL(/\/app\/portal\/chat/, { timeout: 6000 })
@@ -132,7 +132,7 @@ try {
     await page.goto(`${base}/app/audit`, { waitUntil: 'networkidle' })
     await page.waitForTimeout(500)
     const auditText = await page.locator('main').innerText()
-    check(auditText.includes('Khách hỏi trợ lý AI'), 'WORM audit log must contain the CUSTOMER_CHAT action')
+    check(auditText.includes('Khách hỏi trợ lý CapMate'), 'WORM audit log must contain the CUSTOMER_CHAT action')
     check(auditText.includes('Chuỗi băm toàn vẹn'), 'WORM audit hash chain must remain intact')
     await ctx.close()
   }

@@ -198,7 +198,7 @@ export function buildWelcomeMessage(ctx: CustomerChatContext): CustomerChatReply
       guardrails: ['H1: Consent Gate'],
       suggestedAction: { label: 'Bật quyền chia sẻ', to: '/consent' },
       quickReplies: defaultQuickReplies(ctx),
-      text: `Xin chào ${profile.token}. Bạn chưa bật đủ 3 quyền chia sẻ dữ liệu (sao kê, hoá đơn điện tử, CIC) nên trợ lý AI chưa thể đọc hay hiển thị số liệu tài chính của bạn.${hkdNote}\nHãy bật quyền chia sẻ để bắt đầu hỏi về dòng tiền, thử tình huống hoặc giấy tờ.`,
+      text: `Xin chào ${profile.token}. Bạn chưa bật đủ 3 quyền chia sẻ dữ liệu (sao kê, hoá đơn điện tử, CIC) nên trợ lý CapMate chưa thể đọc hay hiển thị số liệu tài chính của bạn.${hkdNote}\nHãy bật quyền chia sẻ để bắt đầu hỏi về dòng tiền, thử tình huống hoặc giấy tờ.`,
     })
   }
 

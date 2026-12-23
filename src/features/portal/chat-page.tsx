@@ -181,7 +181,7 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
             <div className="flex items-center gap-2">
               <Sparkles className="size-5 shrink-0 text-accent" aria-hidden="true" />
               <h2 className="text-lg font-semibold leading-snug tracking-tight text-fg sm:text-xl">
-                Trợ lý AI tư vấn dòng tiền
+                Trợ lý CapMate tư vấn dòng tiền
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -233,7 +233,7 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
               <div className="min-w-0 space-y-1">
                 <p className="text-base font-semibold text-fg">Bạn chưa bật đủ quyền chia sẻ dữ liệu</p>
                 <p className="text-sm leading-relaxed text-fg-muted">
-                  Trợ lý AI không truy cập hay hiển thị số liệu tài chính khi bạn chưa bật đủ 3 quyền chia sẻ dữ liệu.
+                  Trợ lý CapMate không truy cập hay hiển thị số liệu tài chính khi bạn chưa bật đủ 3 quyền chia sẻ dữ liệu.
                 </p>
               </div>
             </div>
@@ -248,7 +248,7 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
         <div
           role="log"
           aria-live="polite"
-          aria-label="Hội thoại với trợ lý AI"
+          aria-label="Hội thoại với trợ lý CapMate"
           className="max-h-[27rem] min-h-72 space-y-4 sm:max-h-[34rem] overflow-y-auto p-4 sm:p-5"
         >
           {displayMessages.map((msg) => {
@@ -352,12 +352,12 @@ export function ChatPage({ profile }: { profile: PortalProfile }) {
 
         <form onSubmit={handleSubmit} className="space-y-2 border-t border-border-subtle bg-surface-raised p-3 sm:p-5">
           <Label htmlFor="customer-chat-input" className="block text-sm font-semibold text-fg max-sm:sr-only">
-            Nhắn tin cho trợ lý AI
+            Nhắn tin cho trợ lý CapMate
           </Label>
           <div className="flex items-end gap-2">
             <Textarea
               id="customer-chat-input"
-              aria-label="Nhắn tin cho trợ lý AI"
+              aria-label="Nhắn tin cho trợ lý CapMate"
               maxLength={500}
               value={input}
               onChange={(e) => setInput(e.target.value)}

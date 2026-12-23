@@ -22,7 +22,7 @@ const DEFAULT_BIZ = 'SME0001'
 
 const NAV = [
   { to: '', label: 'Tổng quan', Icon: Home, end: true },
-  { to: '/chat', label: 'Hỏi trợ lý AI', Icon: MessageSquareText, end: false },
+  { to: '/chat', label: 'Hỏi CapMate', Icon: MessageSquareText, end: false },
   { to: '/consent', label: 'Quyền chia sẻ', Icon: ShieldCheck, end: false },
   { to: '/upload', label: 'Giấy tờ', Icon: FileUp, end: false },
   { to: '/hkd', label: 'Hộ kinh doanh', Icon: Store, end: false },
@@ -113,7 +113,7 @@ export function PortalPage() {
       <PageHeader
         eyebrow="Cổng khách hàng"
         title="Dòng tiền của bạn"
-        description={ownId ? `Xem tiền sắp tới có đủ không, hỏi trợ lý AI và gửi giấy tờ cho chuyên viên.` : 'Xem trước cổng khách hàng. Chọn một hồ sơ bên dưới.'}
+        description={ownId ? `Xem tiền sắp tới có đủ không, hỏi trợ lý CapMate và gửi giấy tờ cho chuyên viên.` : 'Xem trước cổng khách hàng. Chọn một hồ sơ bên dưới.'}
         className="max-sm:sr-only sm:pb-5"
       />
 

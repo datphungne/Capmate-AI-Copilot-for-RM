@@ -52,9 +52,9 @@ const nfInt = new Intl.NumberFormat('vi-VN')
 export const slackText = (d: number | null): string => (d === null ? '—' : `${d} ngày`)
 export const weekText = (w: number | null): string => (w === null ? '—' : `Tuần ${w}`)
 
-export function PriorityBadge({ priority }: { priority: PriorityCode | null }) {
+export function PriorityBadge({ priority, nonCredit = false }: { priority: PriorityCode | null; nonCredit?: boolean }) {
   if (priority === null) return <Badge variant="neutral">Ổn định</Badge>
-  return <StatusBadge kind="priority" value={priority} compact />
+  return <StatusBadge kind="priority" value={priority} route={nonCredit ? 'NON_CREDIT_ONLY' : 'ADVISORY'} compact />
 }
 
 export function ScopeBadge({ scope }: { scope: 'm' | 'v' }) {
@@ -84,7 +84,7 @@ export function KpiStrip({ rows }: { rows: readonly QueueRow[] }) {
   const parts = [
     { key: 'P1', label: 'Gấp', hint: 'đến hạn trong 7 ngày hoặc đã thiếu tiền', n: stats.count.P1, color: 'var(--p1)' },
     { key: 'P2', label: 'Cần sớm', hint: 'thiếu tiền trong 13 tuần tới', n: stats.count.P2, color: 'var(--p2)' },
-    { key: 'P3', label: 'Chưa gấp', hint: 'thiếu tiền sau tuần 13', n: stats.count.P3, color: 'var(--p3)' },
+    { key: 'P3', label: 'Chưa gấp', hint: 'thiếu tiền sau tuần 13, hoặc khách chỉ tư vấn không vay', n: stats.count.P3, color: 'var(--p3)' },
     { key: 'none', label: 'Chưa cần vốn', hint: 'dòng tiền đang ổn', n: quiet, color: 'var(--success)' },
   ]
 
@@ -162,7 +162,7 @@ export function DemoRow({ data, rows }: { data: Portfolio; rows: readonly QueueR
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="min-w-0 truncate text-sm font-semibold">{businessName(d.id)}</span>
-                  <PriorityBadge priority={d.row?.priority ?? null} />
+                  <PriorityBadge priority={d.row?.priority ?? null} nonCredit={d.row?.nonCredit} />
                 </div>
                 <p className="flex items-center justify-between gap-2 font-mono text-2xs text-fg-muted">
                   {d.id}
@@ -282,13 +282,8 @@ export function CaseTable({ rows, onOpen, selection }: { rows: readonly QueueRow
                   {r.hkd ? <span className="text-2xs text-fg-muted">Hộ kinh doanh</span> : null}
                 </TableCell>
                 <TableCell>
-                  <span className="flex flex-wrap items-center gap-1">
-                    <PriorityBadge priority={r.priority} />
-                    {r.nonCredit ? (
-                      <Badge variant="warning" title="CIC nhóm 3-5 hoặc nợ quá hạn: chỉ đề xuất giải pháp không cần vay">
-                        Không vay
-                      </Badge>
-                    ) : null}
+                  <span title={r.nonCredit ? 'CIC nhóm 3-5 hoặc nợ quá hạn: chỉ đề xuất giải pháp không cần vay' : undefined}>
+                    <PriorityBadge priority={r.priority} nonCredit={r.nonCredit} />
                   </span>
                 </TableCell>
                 <TableCell>
@@ -348,7 +343,7 @@ export function CaseCards({ rows, onOpen, selection }: { rows: readonly QueueRow
                 {businessName(r.id)}
               </button>
               <span className="flex items-center gap-1.5">
-                <PriorityBadge priority={r.priority} />
+                <PriorityBadge priority={r.priority} nonCredit={r.nonCredit} />
                 <ScopeBadge scope={r.scope} />
               </span>
             </div>
@@ -372,7 +367,6 @@ export function CaseCards({ rows, onOpen, selection }: { rows: readonly QueueRow
             </dl>
             <div className="flex flex-wrap items-center gap-2">
               <TriggerChips codes={r.triggers} />
-              {r.nonCredit ? <Badge variant="warning">Không vay</Badge> : null}
               <span className="ml-auto" onClick={stopRowNav} onKeyDown={stopRowNav}>
                 <FactChip fact={r.needFact} />
               </span>
@@ -432,7 +426,7 @@ export function QuickView({ row, data, pipelineCaseId, canAdd, addReason, onClos
             <SheetHeader>
               <SheetTitle className="flex flex-wrap items-center gap-2">
                 <span>{businessName(row.id)}</span>
-                <PriorityBadge priority={row.priority} />
+                <PriorityBadge priority={row.priority} nonCredit={row.nonCredit} />
                 <ScopeBadge scope={row.scope} />
               </SheetTitle>
               <SheetDescription>

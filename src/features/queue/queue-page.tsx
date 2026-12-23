@@ -64,7 +64,7 @@ const SORT_LABEL: Record<SortKey, string> = {
   need: 'Cần vốn nhiều nhất',
   firstNeg: 'Thiếu tiền sớm nhất',
 }
-const PRIORITY_LABEL: Record<PriorityFilter, string> = { all: 'Mọi mức ưu tiên', P1: 'Gấp', P2: 'Cần sớm', P3: 'Chưa gấp', none: 'Chưa cần vốn' }
+const PRIORITY_LABEL: Record<PriorityFilter, string> = { all: 'Mọi mức ưu tiên', P1: 'Gấp', P2: 'Cần sớm', P3: 'Chưa gấp, tư vấn không vay', none: 'Chưa cần vốn' }
 const SCOPE_LABEL: Record<ScopeFilter, string> = { all: 'Mọi phạm vi', m: 'Nhiều ngân hàng', v: 'VPBank' }
 const SEGMENT_LABEL: Record<SegmentFilter, string> = { all: 'Mọi loại khách', hkd: 'Hộ kinh doanh', sme: 'Doanh nghiệp' }
 
@@ -423,7 +423,7 @@ function QueueLoaded({ data }: { data: Portfolio }) {
           filters={
             <>
               <Select value={filters.priority} onValueChange={(v) => patch({ priority: v as PriorityFilter })}>
-                <SelectTrigger aria-label="Lọc theo mức ưu tiên" className="w-40">
+                <SelectTrigger aria-label="Lọc theo mức ưu tiên" className="w-56">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

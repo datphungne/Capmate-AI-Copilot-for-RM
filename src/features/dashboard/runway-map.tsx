@@ -6,6 +6,7 @@ import { fmtDate } from '@/engine/dates'
 import type { PriorityCode } from '@/engine/types'
 import { formatVnd } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { P3_HINT, statusMeta } from '@/components/shared/status-badge'
 import { PRIORITY_COLOR, PRIORITY_NAME } from './dashboard-kpis'
 import { Panel } from './dashboard-sections'
 import { PRIORITIES, RUNWAY_MAX_DAYS, runwayPoints } from './dashboard-stats'
@@ -15,6 +16,7 @@ interface Dot {
   id: string
   token: string
   priority: PriorityCode
+  route: ScanRow['route']
   slack: number
   /** slack with a small deterministic offset so same-day cases do not stack into one dot */
   x: number
@@ -46,7 +48,7 @@ function RunwayTip({ active, payload }: TipProps) {
       </p>
       <p className="mt-1 inline-flex items-center gap-1.5 text-fg-muted">
         <span aria-hidden className="size-2 rounded-full" style={{ background: PRIORITY_COLOR[d.priority] }} />
-        {PRIORITY_NAME[d.priority]}
+        {statusMeta({ kind: 'priority', value: d.priority, route: d.route }).label}
       </p>
       <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-fg">
         <dt className="text-fg-muted">Cần vốn</dt>
@@ -114,6 +116,7 @@ export function RunwayMap({ active }: { active: readonly ScanRow[] }) {
                   key={p}
                   type="button"
                   aria-pressed={on}
+                  title={p === 'P3' ? P3_HINT : undefined}
                   onClick={() => toggle(p)}
                   className={cn(
                     'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150',
@@ -132,6 +135,7 @@ export function RunwayMap({ active }: { active: readonly ScanRow[] }) {
             <strong className="font-figure text-fg tabular-nums">{formatVnd(urgentNeed, { compact: true })}</strong>
           </p>
         </div>
+        <p className="text-xs text-fg-subtle">{PRIORITY_NAME.P3}: {P3_HINT.charAt(0).toLowerCase() + P3_HINT.slice(1)}.</p>
         <div role="img" aria-label={summary} className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ScatterChart margin={{ top: 8, right: 12, bottom: 18, left: 0 }}>
