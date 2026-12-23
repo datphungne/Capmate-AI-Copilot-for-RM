@@ -10,13 +10,16 @@ const products = raw.prods.map(parseProduct)
 hydrateCatalogue(raw.prods)
 hydrateDemoCaseMetadata(JSON.parse(readFileSync(new URL('../backend/app/demo_case_metadata.json', import.meta.url), 'utf8')))
 
-type Golden = { B0: number; minB: number; minWeek: number; S: number; N: number; crit: string | null; slack: number | null; decision?: string; top?: string }
+type Golden = { B0: number; minB: number; minWeek: number; S: number; N: number; crit: string | null; slack: number | null; decision: string; top: string | null; vpbankAlt: string | null }
 const golden: Record<string, Golden> = {
-  SME0009: { B0: 679_344_000, minB: -4_959_512_000, minWeek: 4, S: 345_848_000, N: 5_305_360_000, crit: '2026-12-25', slack: 22 },
-  SME1091: { B0: 1_722_765_000, minB: -3_157_704_000, minWeek: 4, S: 877_044_000, N: 4_034_748_000, crit: '2026-12-19', slack: 16 },
-  SME0007: { B0: 231_134_000, minB: -3_076_525_000, minWeek: 26, S: 271_922_000, N: 3_348_447_000, crit: null, slack: null, decision: 'DO_NOT_BORROW' },
-  SME0001: { B0: 1_539_342_000, minB: -3_044_578_000, minWeek: 4, S: 783_665_000, N: 3_828_243_000, crit: '2026-12-23', slack: 20 },
+  SME0009: { B0: 679_344_000, minB: -4_959_512_000, minWeek: 4, S: 345_848_000, N: 5_305_360_000, crit: '2026-12-25', slack: 22, decision: 'CONDITIONAL', top: 'P-MB-WC', vpbankAlt: 'P-VPB-REV' },
+  SME1091: { B0: 1_722_765_000, minB: -3_157_704_000, minWeek: 4, S: 877_044_000, N: 4_034_748_000, crit: '2026-12-19', slack: 16, decision: 'BORROW', top: 'P-VPB-FACT', vpbankAlt: null },
+  SME0007: { B0: 231_134_000, minB: -3_076_525_000, minWeek: 26, S: 271_922_000, N: 3_348_447_000, crit: null, slack: null, decision: 'DO_NOT_BORROW', top: null, vpbankAlt: null },
+  SME0001: { B0: 1_539_342_000, minB: -3_044_578_000, minWeek: 4, S: 783_665_000, N: 3_828_243_000, crit: '2026-12-23', slack: 20, decision: 'BORROW', top: 'P-BIDV-PO', vpbankAlt: 'P-VPB-REV' },
 }
+
+/** What the client is told to draw in total: the sum of the plan's own parts. */
+const advised = (a: ReturnType<typeof analyzeCase>): number => (a.headline?.components ?? []).reduce((s, c) => s + c.q, 0)
 
 let fail = 0
 const check = (label: string, got: unknown, want: unknown) => {
@@ -37,9 +40,19 @@ for (const [id, g] of Object.entries(golden)) {
   check(`${id} N`, f.N, g.N)
   check(`${id} critical date`, f.criticalDate, g.crit)
   check(`${id} slack`, f.slackDays, g.slack)
-  if (g.decision) check(`${id} decision`, a.decision, g.decision)
+  check(`${id} decision`, a.decision, g.decision)
+  check(`${id} rank 1`, a.ranking[0]?.productId ?? null, g.top)
+  check(`${id} VPBank alternative`, a.vpbankAlt?.plan?.productId ?? null, g.vpbankAlt)
+  check(`${id} advice <= N`, advised(a) <= f.N, true)
   console.log(`      ${id} decision=${a.decision} regime=${a.regime.id} ranking=${a.ranking.map((r) => r.productId).join(',')} compute=${a.computeMs.toFixed(1)}ms`)
 }
+const vpbank = raw.smes.filter((s) => s.sc === 'v')
+const over = vpbank.filter((s) => {
+  const a = analyzeCase(s, { products })
+  return advised(a) > a.forecast.N
+})
+check('VPBank profiles', vpbank.length, 350)
+check('VPBank advice above N', over.map((s) => s.id).join(',') || 'none', 'none')
 const s1 = raw.smes.find((s) => s.id === 'SME0001')
 if (s1) {
   const u = urgentCounterfactual(s1, 10)
