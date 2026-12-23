@@ -145,7 +145,7 @@ Use **separate virtual environments** because the backend pins a different FastA
 
 ## Third-party media in the demo video
 
-- Music: "Inspired" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Music: karaoke instrumental of a performance from the TV show "Anh Trai Vượt Ngàn Chông Gai 2". All rights belong to their owners; it is not covered by an open licence and is not part of this repository.
 - Narration: AI-generated voice from [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) (Apache 2.0).
 - The video records the static demo build of this repository. Data, bank connections, and document reading in it are simulated, as described above.
 
