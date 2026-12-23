@@ -91,26 +91,26 @@ export function ForecastTab() {
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data} margin={{ top: 20, right: 16, bottom: 4, left: 8 }}>
               <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 3" />
-              <ReferenceArea x1={13} x2={26} fill="var(--surface-sunken)" fillOpacity={0.6} ifOverflow="extendDomain" />
+              <ReferenceArea x1={13} x2={26} fill="var(--bg-sunken)" fillOpacity={0.6} ifOverflow="extendDomain" />
               <XAxis
                 dataKey="k"
                 type="number"
                 domain={[0, 26]}
                 ticks={TICKS}
                 tickFormatter={(k: number) => (k === 0 ? 'Nay' : `T${k}`)}
-                tick={{ fill: 'var(--fg-muted)', fontSize: 11 }}
+                tick={{ fill: 'var(--text-secondary)', fontSize: 11 }}
                 stroke="var(--border-strong)"
               />
               <YAxis
                 width={72}
                 tickFormatter={(v: number) => vndShort(v)}
-                tick={{ fill: 'var(--fg-muted)', fontSize: 11 }}
+                tick={{ fill: 'var(--text-secondary)', fontSize: 11 }}
                 stroke="var(--border-strong)"
               />
               <Tooltip content={<ChartTip />} cursor={{ stroke: 'var(--border-strong)' }} isAnimationActive={false} />
-              <Area dataKey="pos" baseValue={0} type="monotone" stroke="none" fill="var(--secondary)" fillOpacity={0.18} isAnimationActive={!reduce} legendType="none" />
+              <Area dataKey="pos" baseValue={0} type="monotone" stroke="none" fill="var(--accent)" fillOpacity={0.18} isAnimationActive={!reduce} legendType="none" />
               <Area dataKey="neg" baseValue={0} type="monotone" stroke="none" fill="var(--danger)" fillOpacity={0.4} isAnimationActive={!reduce} legendType="none" />
-              <ReferenceLine y={0} stroke="var(--fg-muted)" strokeWidth={1.5} label={{ value: '0', position: 'insideLeft', fill: 'var(--fg-muted)', fontSize: 11 }} />
+              <ReferenceLine y={0} stroke="var(--text-secondary)" strokeWidth={1.5} label={{ value: '0', position: 'insideLeft', fill: 'var(--text-secondary)', fontSize: 11 }} />
               <ReferenceLine
                 y={f.S}
                 stroke="var(--info)"
@@ -118,7 +118,7 @@ export function ForecastTab() {
                 ifOverflow="extendDomain"
                 label={{ value: `Mức an toàn ${vndShort(f.S)}`, position: 'insideTopRight', fill: 'var(--info)', fontSize: 11 }}
               />
-              <ReferenceLine x={13} stroke="var(--border-strong)" label={{ value: 'Quý tới | Quý sau', position: 'top', fill: 'var(--fg-muted)', fontSize: 11 }} />
+              <ReferenceLine x={13} stroke="var(--border-strong)" label={{ value: 'Quý tới | Quý sau', position: 'top', fill: 'var(--text-secondary)', fontSize: 11 }} />
               {critX !== null ? (
                 <ReferenceLine
                   x={critX}

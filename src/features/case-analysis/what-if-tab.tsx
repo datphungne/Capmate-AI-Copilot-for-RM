@@ -233,12 +233,12 @@ function OverlayChart({ base, sim }: { base: CaseAnalysis; sim: CaseAnalysis }) 
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 12, right: 16, bottom: 4, left: 8 }}>
             <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 3" />
-            <XAxis dataKey="k" type="number" domain={[0, 26]} ticks={[0, 4, 8, 13, 17, 21, 26]} tickFormatter={(k: number) => (k === 0 ? 'Nay' : `T${k}`)} tick={{ fill: 'var(--fg-muted)', fontSize: 11 }} stroke="var(--border-strong)" />
-            <YAxis width={72} tickFormatter={(v: number) => vndShort(v)} tick={{ fill: 'var(--fg-muted)', fontSize: 11 }} stroke="var(--border-strong)" />
+            <XAxis dataKey="k" type="number" domain={[0, 26]} ticks={[0, 4, 8, 13, 17, 21, 26]} tickFormatter={(k: number) => (k === 0 ? 'Nay' : `T${k}`)} tick={{ fill: 'var(--text-secondary)', fontSize: 11 }} stroke="var(--border-strong)" />
+            <YAxis width={72} tickFormatter={(v: number) => vndShort(v)} tick={{ fill: 'var(--text-secondary)', fontSize: 11 }} stroke="var(--border-strong)" />
             <Tooltip content={<OverlayTip />} isAnimationActive={false} cursor={{ stroke: 'var(--border-strong)' }} />
-            <ReferenceLine y={0} stroke="var(--fg-muted)" strokeWidth={1.5} />
+            <ReferenceLine y={0} stroke="var(--text-secondary)" strokeWidth={1.5} />
             <ReferenceLine y={sim.forecast.S} stroke="var(--info)" strokeDasharray="6 4" ifOverflow="extendDomain" label={{ value: `Mức an toàn ${vndShort(sim.forecast.S)}`, position: 'insideTopRight', fill: 'var(--info)', fontSize: 11 }} />
-            <Line dataKey="base" type="monotone" stroke="var(--fg-muted)" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
+            <Line dataKey="base" type="monotone" stroke="var(--text-secondary)" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
             <Line dataKey="sim" type="monotone" stroke="var(--accent)" strokeWidth={2.5} dot={false} isAnimationActive={false} />
           </ComposedChart>
         </ResponsiveContainer>

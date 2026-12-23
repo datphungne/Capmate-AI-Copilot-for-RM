@@ -24,6 +24,7 @@ import { hydrateCatalogue, parseProduct } from '../src/data/catalogue'
 import { businessToken, hydrateDemoCaseMetadata } from '../src/data/cases'
 import type { RawPortfolio, Sme } from '../src/data/types'
 import { analyzeCase, whatIf } from '../src/engine/analyze'
+import { clientReason, stripFactRefs } from '../src/engine/clientAdvice'
 import {
   buildWelcomeMessage,
   maskPiiText,
@@ -287,5 +288,22 @@ describe('useCustomerChatStore isolation, WORM audit logging & reset', () => {
     // resetDemoData clears customer chat store too
     resetDemoData({ keepAuth: true })
     assert.equal((useCustomerChatStore.getState().byCase.SME0007 ?? []).length, 0)
+  })
+})
+
+describe('Signed advice on the customer screen', () => {
+  it('drops fact ids and keeps every figure and line break', () => {
+    const draft = 'Chào anh/chị,\n\nCần chuẩn bị 4,03 tỷ [F-SME1091-N] trước ngày 19/12/2026 [F-SME1091-CRIT].\n1. Vay 4,03 tỷ [F-SME1091-HEAD-QNET] theo sản phẩm "Bao thanh toán".'
+    assert.equal(stripFactRefs(draft), 'Chào anh/chị,\n\nCần chuẩn bị 4,03 tỷ trước ngày 19/12/2026.\n1. Vay 4,03 tỷ theo sản phẩm "Bao thanh toán".')
+  })
+
+  it('explains the decision without scores, product codes or approval wording', () => {
+    const decisions = ['NO_ACTION', 'DO_NOT_BORROW', 'BORROW', 'BUFFER_ONLY', 'COMBINED', 'CONDITIONAL', 'NON_CREDIT', 'INSUFFICIENT_DATA', 'NO_FEASIBLE_PLAN'] as const
+    for (const decision of decisions) {
+      const text = clientReason({ decision })
+      assert.ok(text.length > 20, decision)
+      assert.doesNotMatch(text, /điểm|\bP-[A-Z]|\[F-/, decision)
+      assert.equal(containsBlockedPhrase(text), false, decision)
+    }
   })
 })

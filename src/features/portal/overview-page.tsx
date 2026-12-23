@@ -6,6 +6,7 @@ import { Badge, Button, Card, CardContent, EmptyState, Label, Slider } from '@/c
 import { findProduct } from '@/data/catalogue'
 import { analyzeCase, whatIf } from '@/engine'
 import type { CaseAnalysis } from '@/engine'
+import { clientReason, stripFactRefs } from '@/engine/clientAdvice'
 import { ASOF, weekEnd, weekStart } from '@/engine/dates'
 import { formatVnd } from '@/lib/format'
 import { useCaseStore } from '@/store/caseStore'
@@ -135,8 +136,8 @@ function AdviceCard({ profile, analysis }: { profile: PortalProfile; analysis: C
               ))}
             </ul>
           ) : null}
-          <p className="text-[15px] leading-relaxed text-fg-muted">{analysis.decisionReason}</p>
-          {draft ? <p className="whitespace-pre-line rounded-lg bg-surface-sunken p-4 text-[15px] leading-relaxed">{draft}</p> : null}
+          <p className="text-[15px] leading-relaxed text-fg-muted">{clientReason(analysis)}</p>
+          {draft ? <p className="whitespace-pre-line rounded-lg bg-surface-sunken p-4 text-[15px] leading-relaxed">{stripFactRefs(draft)}</p> : null}
         </div>
       </details>
     </Card>
