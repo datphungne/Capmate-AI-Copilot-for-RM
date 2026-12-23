@@ -79,7 +79,7 @@ export function AdviceReport({ analysis, message }: AdviceReportProps) {
         <p className="text-[15px] leading-relaxed text-fg-muted">{clientReason(analysis)}</p>
         {lateNeed ? (
           <p className="rounded-lg border border-warning-line bg-warning-soft p-4 text-[15px] leading-relaxed" data-testid="late-risk">
-            Nếu khách của bạn trả chậm {LATE_WEEKS} tuần, số vốn cần có thể tăng lên khoảng {plainMoney(late.forecast.nCeil)}. Bạn nên chốt ngày trả tiền với bên mua trước.
+            Nếu mọi khoản khách phải trả bạn đều về chậm {LATE_WEEKS} tuần, số vốn cần có thể tăng lên khoảng {plainMoney(late.forecast.nCeil)}. Bạn nên chốt ngày trả tiền với bên mua trước.
           </p>
         ) : null}
       </Section>

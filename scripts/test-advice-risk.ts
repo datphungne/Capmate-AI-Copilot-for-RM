@@ -8,9 +8,10 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { statusMeta } from '../src/components/shared/status-badge'
 import { hydrateCatalogue } from '../src/data/catalogue'
-import { hydrateDemoCaseMetadata } from '../src/data/cases'
+import { hydrateDemoCaseMetadata, registerCaseFacts } from '../src/data/cases'
 import type { RawPortfolio } from '../src/data/types'
 import { analyzeCase, type CaseAnalysis } from '../src/engine'
+import { clientRisks } from '../src/features/case-decision/client-risks'
 import { lateRisk, lateScenario } from '../src/features/cash-history/late-scenario'
 
 const raw = JSON.parse(readFileSync(new URL('../public/data/portfolio.json', import.meta.url), 'utf8')) as RawPortfolio
@@ -65,5 +66,21 @@ describe('Late-payment risk in the advice', () => {
     const rise = (x: number) => ({ ...a, forecast: { ...a.forecast, N: a.forecast.N * x } })
     assert.equal(lateRisk(a, rise(1.1)), null)
     assert.ok(lateRisk(a, rise(1.11)))
+  })
+})
+
+describe('Client-level risks in the advice', () => {
+  it('names CIC group 2 and VND 5,129,000,000 of overdue receivables for SME1091 without changing the advice', () => {
+    const a = registerCaseFacts(analysis('SME1091'))
+    const risks = clientRisks(a)
+    assert.deepEqual(risks.map((r) => r.id), ['cic', 'overdue-ar'])
+    assert.equal(risks[1]?.fact?.value, 5_129_000_000)
+    assert.equal(a.headline?.totalQ, 4_034_748_000)
+  })
+
+  it('stays silent for a CIC group 1 client with no overdue receivables on file', () => {
+    const a = registerCaseFacts(analysis('SME0001'))
+    assert.equal(a.sme.cic, 1)
+    assert.deepEqual(clientRisks(a), [])
   })
 })

@@ -15,6 +15,7 @@ import { useAuditStore, newTraceId } from '@/store/auditStore'
 import { isConsentActive, useConsentStore } from '@/store/consentStore'
 import { WhyDisabled } from '@/features/case/why-disabled'
 import { usePermissions } from '@/hooks/usePermissions'
+import { clientRisks } from './client-risks'
 import { TurnaroundPanel } from './turnaround-panel'
 import { Chip, derivedFact, Figure, planFact, renderWithChips, SectionTitle } from './decision-shared'
 
@@ -83,6 +84,7 @@ export function RecommendTab() {
     ...(a.docs.missing.length > 0 ? [`Còn thiếu ${a.docs.missing.length} giấy tờ nên điểm giấy tờ thấp.`] : []),
   ]
 
+  const clientLevel = useMemo(() => clientRisks(a), [a])
   const lateNeed = useMemo(() => lateRisk(a, lateScenario(a)), [a])
 
   const { permissions, config } = usePermissions()
@@ -237,16 +239,24 @@ export function RecommendTab() {
             )}
           </Part>
           <Part n={7} title="Rủi ro">
-            {risks.length > 0 || lateNeed ? (
+            {risks.length > 0 || clientLevel.length > 0 || lateNeed ? (
               <ul className="space-y-1">
                 {lateNeed ? (
                   <li className="flex items-start gap-2" data-testid="late-risk">
                     <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
                     <span>
-                      Nếu khách trả chậm {LATE_WEEKS} tuần, số vốn cần tăng lên <Figure fact={lateNeed}>{formatVnd(Number(lateNeed.value), { compact: true })}</Figure>. Xác nhận ngày thu với bên mua trước khi gửi tư vấn.
+                      Nếu mọi khoản thu đều về chậm {LATE_WEEKS} tuần, số vốn cần tăng lên <Figure fact={lateNeed}>{formatVnd(Number(lateNeed.value), { compact: true })}</Figure>. Xác nhận ngày thu với bên mua trước khi gửi tư vấn.
                     </span>
                   </li>
                 ) : null}
+                {clientLevel.map((r) => (
+                  <li key={r.id} className="flex items-start gap-2" data-testid={`risk-${r.id}`}>
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+                    <span>
+                      {r.text} {r.fact ? <Chip fact={r.fact} /> : null}
+                    </span>
+                  </li>
+                ))}
                 {risks.map((r) => (
                   <li key={r} className="flex items-start gap-2">
                     <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
