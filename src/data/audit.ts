@@ -145,7 +145,7 @@ const SEED: readonly AuditDraft[] = [
   d('11:02:14', 'customer:BIZ_A0D7', 'customer', 'CONSENT_REVOKED', 'SME0412', 'BIZ_A0D7', 'Thu hồi đồng ý phạm vi cic; dừng ngay công cụ đang chạy; vô hiệu hoá 1 bản nháp chưa duyệt', 'tr-0301'),
   d('11:02:15', ORCH, 'agent', 'DRAFT_INVALIDATED', 'SME0412', 'BIZ_A0D7', 'Bản nháp chưa phát hành bị vô hiệu hoá do thu hồi đồng ý (fail-closed)', 'tr-0301', null),
   d('11:02:15', ORCH, 'agent', 'STATE_CHANGE', 'SME0412', 'BIZ_A0D7', 'EVALUATING → REVOKED', 'tr-0301', null),
-  d('13:15:40', ORCH, 'agent', 'QUESTIONS_SENT', 'SME0009', 'BIZ_2C91', 'Gửi 3 câu hỏi làm rõ (hàng tồn kho 15,16 tỷ Tier C, 7,18 tỷ công nợ gắn cờ, 2 giấy tờ thiếu); mặc định CONDITIONAL nếu không trả lời', 'tr-0401'),
+  d('13:15:40', ORCH, 'agent', 'QUESTIONS_SENT', 'SME0009', 'BIZ_2C91', 'Gửi 3 câu hỏi làm rõ (hàng tồn kho 15,16 tỷ Tier C, 11,838 tỷ công nợ chưa xác nhận, 2 giấy tờ thiếu); mặc định CONDITIONAL nếu không trả lời', 'tr-0401'),
   d('13:15:41', ORCH, 'agent', 'STATE_CHANGE', 'SME0009', 'BIZ_2C91', 'INVESTIGATING → WAITING_FOR_CUSTOMER', 'tr-0401'),
   d('14:02:30', ORCH, 'agent', 'DRAFT_GENERATED', 'SME0007', 'BIZ_4E17', 'Khoá P08 DO_NOT_BORROW: 0 đề xuất tín dụng; bản nháp 3 đòn bẩy phi tín dụng', 'tr-0501'),
   d('14:02:31', ORCH, 'agent', 'STATE_CHANGE', 'SME0007', 'BIZ_4E17', 'EVALUATING → PENDING_RM_REVIEW', 'tr-0501'),

@@ -103,7 +103,7 @@ const SME0009_Q: readonly ClarifyingQuestion[] = [
   },
   {
     id: 'Q-SME0009-2',
-    text: 'Trong 11,838 tỷ công nợ đang mở, 7,18 tỷ bị gắn cờ: bên mua nào đã xác nhận và ngày thu tiền dự kiến là khi nào?',
+    text: 'Công nợ đang mở 11,838 tỷ, chưa khoản nào được bên mua xác nhận. Bên mua nào xác nhận được, và ngày thu tiền dự kiến là khi nào?',
     why: 'Cần biết chắc ngày thu tiền để xác định nguồn trả nợ. Có ngày thu thì phương án có thể đủ điều kiện.',
     impact: 'DECISION',
     answerType: 'text',
