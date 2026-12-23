@@ -60,14 +60,30 @@ From the repository root, run `npm ci` and then `npx tsx scripts/verify-engine.t
 
 | Case | Main input | Expected output | Why the output is correct |
 | --- | --- | --- | --- |
-| **SME0009 · UC-02, Market** | Opening cash `679,344,000`; critical payable due `2026-12-25` (22 days of slack); tax filing and bank statements missing; unused VCB limit `208,629,000`. | `F = 4,959,512,000`, `S = 345,848,000`, `N = 5,305,360,000`; decision `CONDITIONAL`; `P-MB-WC` ranks #1, with `P-VPB-REV` shown as the VPBank alternative. | The week-4 cash trough gives `F`, and adding `S` gives `N`. Missing documents and dated repayment evidence keep the advice conditional. Market scope includes market products and shows a VPBank alternative; the existing limit is considered before new funding. |
-| **SME1091 · UC-03, VPBank-only** | Opening cash `1,722,765,000`; deadline `2026-12-19` (16 days of slack); confirmed AR `5,519,000,000` versus open AR `25,159,000,000`, including flagged AR `24,455,000,000` and overdue AR `5,129,000,000`. | `F = 3,157,704,000`, `S = 877,044,000`, `N = 4,034,748,000`; decision `BORROW`; `P-VPB-FACT` ranks #1. | The engine uses **confirmed** AR as the conservative base instead of adding all open or flagged AR. Product rules restrict the result to VPBank products and preserve the December 19 deadline. The week-4 cash trough plus the safety buffer equals `N`. |
-| **SME0007 · UC-04, Do Not Borrow** | Opening cash `231,134,000`; gross margin `15.24%`, operating-expense ratio `25.14%`; 23 of 26 weeks have negative balances; monthly operating expenses `582,691,000`. | `F = 3,076,525,000`, `S = 271,922,000`, `N = 3,348,447,000`; decision `DO_NOT_BORROW`; **zero** credit offers and at least **three** non-credit actions. | Gross margin minus operating expenses is `−9.90` percentage points, below the P08 threshold of `−0.5` percentage points, while `N` exceeds one month of operating expenses. P08 blocks borrowing even with collateral; 23 negative weeks also trigger the P09 structural check. |
+| **SME0009 · UC-02, Market** | Opening cash `679,344,000`; critical payable due `2026-12-25` (22 days of slack); tax filing and bank statements missing; unused VCB limit `208,629,000`. | `F = 4,959,512,000`, `S = 345,848,000`, `N = 5,305,360,000`; decision `CONDITIONAL`; `P-MB-WC` ranks #1, with `P-VPB-REV` shown as the VPBank alternative. The advice also names the expected repayment source: a forecast inflow of `7.18` billion in the week of `22–28/04/2027`, not yet backed by an invoice or contract. | The week-4 cash trough gives `F`, and adding `S` gives `N`. Missing documents and dated repayment evidence keep the advice conditional. Market scope includes market products and shows a VPBank alternative; the existing limit is considered before new funding. |
+| **SME1091 · UC-03, VPBank-only** | Opening cash `1,722,765,000`; deadline `2026-12-19` (16 days of slack); confirmed AR `5,519,000,000` versus open AR `25,159,000,000`, including flagged AR `24,455,000,000` and overdue AR `5,129,000,000`. | `F = 3,157,704,000`, `S = 877,044,000`, `N = 4,034,748,000`; decision `BORROW`; `P-VPB-FACT` ranks #1. The advice draws `134,259,000` from the existing VPBank limit first, then `3,900,489,000` through `P-VPB-FACT`; the two add up to `N`. | The engine uses **confirmed** AR as the conservative base instead of adding all open or flagged AR. Product rules restrict the result to VPBank products and preserve the December 19 deadline. The week-4 cash trough plus the safety buffer equals `N`. |
+| **SME0007 · UC-04, Do Not Borrow** | Opening cash `231,134,000`; gross margin `15.24%`, operating-expense ratio `25.14%`; 23 of 26 weeks have negative balances; monthly operating expenses `582,691,000`. | `F = 3,076,525,000`, `S = 271,922,000`, `N = 3,348,447,000`; decision `DO_NOT_BORROW`; **zero** credit offers and at least **three** non-credit actions. Raising prices by 4 points and cutting overhead by 3 points still leaves a gap of `2.9` percentage points, `67,224,165` a month, and the screen says so. | Gross margin minus operating expenses is `−9.90` percentage points, below the P08 threshold of `−0.5` percentage points, while `N` exceeds one month of operating expenses. P08 blocks borrowing even with collateral; 23 negative weeks also trigger the P09 structural check. |
 | **SME0001 · UC-05, contract/OCR** | Opening cash `1,539,342,000`; payable due `2026-12-23` (20 days of slack); demo contract `DH-SME0001-01` has value `6,635,058,000`, cost `4,844,689,000`, and collection date `2027-03-08`. | `F = 3,044,578,000`, `S = 783,665,000`, `N = 3,828,243,000`; decision `BORROW`; `P-BIDV-PO` ranks #1, with `P-VPB-REV` as an alternative. The OCR fixture reconciles the contract cost with `AP-SME0001-0037`. | Confirmed contract evidence in the fixture raises document completeness to 6/6 and unlocks `P-BIDV-PO`. Its 12-day disbursement fits within the 20-day slack, and `F + S` equals `N`. The React upload screen **simulates** OCR; the extraction API handles files separately. |
 
 Actual cash history (12 months of money in, money out and month-end balance) is in `public/data/cash-history.json`. `node scripts/build-cash-history.mjs <dataset data folder>` rebuilds it from the organiser's bank statements as monthly totals only, and stops if any profile does not reconcile with its statement balance. It is shown next to the forecast as a reality check and does not change the calculated need or the ranking.
 
 `verify-engine.ts` also prints the SME0001 What-If ranking. Moving the payable deadline 10 days earlier leaves 10 days of slack and switches the regime to `URGENT`: `P-TCB-OD` moves to #1 because `P-BIDV-PO` needs 12 days to disburse. This is a **simulation** and does not overwrite the original case data.
+
+### Check against the organiser's dataset
+
+The dataset is not in this repository. Pass the folder that contains `practice_set/` and `data/`:
+
+```bash
+npx tsx scripts/verify-dataset.ts <dataset folder>
+```
+
+Expected values are read only from the organiser's CSV files. The script lists every row that differs and exits non-zero on any mismatch or missing row. Result on 2026-12-23:
+
+| Check | Match |
+| --- | --- |
+| Practice cash-flow cases (lowest balance, its week, first negative week) | 50/50 |
+| Weekly closing balances, 1,350 profiles × 26 weeks | 35,100/35,100 |
+| Product eligibility flags | 684/684 |
 
 ### Edge cases
 
@@ -76,6 +92,7 @@ Actual cash history (12 months of money in, money out and month-end balance) is 
 | One of the three consent scopes is `REVOKED`, or no consent record exists | Backend-proxied chat and drafts use database state; H1 blocks financial disclosure. Revoking consent invalidates an unreleased draft. |
 | A customer asks for another business's case/token, or asks for products before `RELEASED` | Cross-business access is refused (NFR-04), and unapproved offers are withheld (H3). |
 | SME0007 has collateral but still triggers P08 | The result remains `DO_NOT_BORROW` with zero credit products; collateral does not override the operating-loss safeguard. |
+| A client in the RM's book has not agreed to share data (e.g. SME0808) | The client has no priority, need or decision, and is left out of totals, charts, search and CSV. They appear only under "Chờ khách chia sẻ dữ liệu" with an invitation button. The analysis appears as soon as consent is granted and disappears as soon as it is withdrawn. |
 | CIC group 3–5 or overdue debt | The queue marks the case `NON_CREDIT_ONLY` and `LOW_PRIORITY`/P3 without removing it. |
 | `N = 0` | The engine returns `NO_ACTION` and continues monitoring instead of inventing a borrowing need. |
 | SME0001 payable deadline moves 10 days earlier in What-If | The regime becomes `URGENT` and the ranking flips as described above; the result is labelled `simulated`. |
@@ -89,7 +106,9 @@ Actual cash history (12 months of money in, money out and month-end balance) is 
 npm ci
 npx tsx scripts/verify-engine.ts
 npx tsx --test scripts/test-customer-chat.ts
+npx tsx --test scripts/test-rm-assistant.ts
 npx tsx --test scripts/test-cash-history.ts
+npx tsx --tsconfig tsconfig.app.json --test scripts/test-consent-scope.ts
 npm run typecheck
 npm run build
 ```
@@ -114,6 +133,7 @@ Use **separate virtual environments** because the backend pins a different FastA
 ## Assumptions and limitations
 
 - The snapshot, accounts, and four demo cases are **synthetic data fixed at 2026-12-03**. They do not represent real customers or current credit conditions. Amounts in the original SME JSON are in thousands of VND; the engine converts them to VND before calculation.
+- The simulated dataset has 1,350 profiles, but the RM's scan covers 374: 350 VPBank clients and the 24 market clients in the RM's book. The demo assumes that VPBank clients outside the book have already agreed to share data (assumption A02).
 - The frontend calculates the queue when it loads the snapshot. There is no real 06:00 batch, live bank-statement/e-invoice/CIC connector, or email delivery. Password-reset requests are recorded, but no email or reset token is sent.
 - Login verifies a password, but the backend **does not issue bearer tokens or enforce authorization on other API routes**. Frontend role guards control the UI but do not protect production data. Demo registration lets users select internal roles.
 - The browser uses Zustand and synchronizes state through `/api/state/*`. The frontend currently omits revisions on writes, so it does not resolve concurrent edits; the API returns `409` only when a client supplies an outdated revision.
@@ -129,4 +149,4 @@ Use **separate virtual environments** because the backend pins a different FastA
 
 ## Documentation
 
-[BRD](docs/brd/BRD_Prosper_X_LaTeX_Overleaf__1_-1.pdf) · [Sequence diagrams](docs/sequence_diagram/README.md) · [API specification](docs/api_spec/API_SPEC.md) · [AI service design](docs/ai_service/DESIGN.md) · [Test report](docs/test_report/TEST_REPORT.md)
+BRD: included in the submission package · [Sequence diagrams](docs/sequence_diagram/README.md) · [API specification](docs/api_spec/API_SPEC.md) · [AI service design](docs/ai_service/DESIGN.md) · [Test report](docs/test_report/TEST_REPORT.md)
