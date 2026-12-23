@@ -21,7 +21,7 @@ import { RmAssistant } from './rm-assistant'
 
 const TABS = [
   { id: 'diagnosis', label: 'Hiểu tình hình' },
-  { id: 'forecast', label: 'Dòng tiền 26 tuần' },
+  { id: 'forecast', label: 'Dòng tiền' },
   { id: 'what-if', label: 'Thử tình huống' },
   { id: 'evaluate', label: 'So sánh phương án' },
   { id: 'recommend', label: 'Tư vấn & hồ sơ' },

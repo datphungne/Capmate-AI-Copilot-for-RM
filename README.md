@@ -65,6 +65,8 @@ From the repository root, run `npm ci` and then `npx tsx scripts/verify-engine.t
 | **SME0007 · UC-04, Do Not Borrow** | Opening cash `231,134,000`; gross margin `15.24%`, operating-expense ratio `25.14%`; 23 of 26 weeks have negative balances; monthly operating expenses `582,691,000`. | `F = 3,076,525,000`, `S = 271,922,000`, `N = 3,348,447,000`; decision `DO_NOT_BORROW`; **zero** credit offers and at least **three** non-credit actions. | Gross margin minus operating expenses is `−9.90` percentage points, below the P08 threshold of `−0.5` percentage points, while `N` exceeds one month of operating expenses. P08 blocks borrowing even with collateral; 23 negative weeks also trigger the P09 structural check. |
 | **SME0001 · UC-05, contract/OCR** | Opening cash `1,539,342,000`; payable due `2026-12-23` (20 days of slack); demo contract `DH-SME0001-01` has value `6,635,058,000`, cost `4,844,689,000`, and collection date `2027-03-08`. | `F = 3,044,578,000`, `S = 783,665,000`, `N = 3,828,243,000`; decision `BORROW`; `P-BIDV-PO` ranks #1, with `P-VPB-REV` as an alternative. The OCR fixture reconciles the contract cost with `AP-SME0001-0037`. | Confirmed contract evidence in the fixture raises document completeness to 6/6 and unlocks `P-BIDV-PO`. Its 12-day disbursement fits within the 20-day slack, and `F + S` equals `N`. The React upload screen **simulates** OCR; the extraction API handles files separately. |
 
+Actual cash history (12 months of money in, money out and month-end balance) is in `public/data/cash-history.json`. `node scripts/build-cash-history.mjs <dataset data folder>` rebuilds it from the organiser's bank statements as monthly totals only, and stops if any profile does not reconcile with its statement balance. It is shown next to the forecast as a reality check and does not change the calculated need or the ranking.
+
 `verify-engine.ts` also prints the SME0001 What-If ranking. Moving the payable deadline 10 days earlier leaves 10 days of slack and switches the regime to `URGENT`: `P-TCB-OD` moves to #1 because `P-BIDV-PO` needs 12 days to disburse. This is a **simulation** and does not overwrite the original case data.
 
 ### Edge cases
@@ -87,6 +89,7 @@ From the repository root, run `npm ci` and then `npx tsx scripts/verify-engine.t
 npm ci
 npx tsx scripts/verify-engine.ts
 npx tsx --test scripts/test-customer-chat.ts
+npx tsx --test scripts/test-cash-history.ts
 npm run typecheck
 npm run build
 ```

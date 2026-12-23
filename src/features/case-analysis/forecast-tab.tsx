@@ -9,6 +9,10 @@ import { buildView } from '@/engine/analyze'
 import { fmtDate, weekLabel } from '@/engine/dates'
 import { factId } from '@/engine/facts'
 import { vndFull, vndShort } from '@/engine/text'
+import { CashHistoryCard } from '@/features/cash-history/cash-history-card'
+import { ForecastReliability } from '@/features/cash-history/forecast-reliability'
+import { lateScenario } from '@/features/cash-history/late-scenario'
+import { useCashHistory } from '@/features/cash-history/use-cash-history'
 import { cn } from '@/lib/utils'
 import { ConsentHalted, Money, SectionTitle, SignedVnd, localFact, useAnalysisView } from './shared'
 
@@ -17,6 +21,7 @@ interface Point {
   B: number
   pos: number
   neg: number
+  late: number
 }
 
 interface TipProps {
@@ -38,7 +43,14 @@ function ChartTip({ active, payload }: TipProps) {
 const TICKS = [0, 4, 8, 13, 17, 21, 26]
 
 export function ForecastTab() {
-  const { analysis, caseId, simulated, consentActive, sme } = useAnalysisView()
+  const { caseId, consentActive } = useAnalysisView()
+  return consentActive ? <ForecastView /> : <ConsentHalted caseId={caseId} />
+}
+
+function ForecastView() {
+  const { analysis, caseId, simulated, sme } = useAnalysisView()
+  const { state: history, retry } = useCashHistory(caseId)
+  const late = useMemo(() => lateScenario(analysis), [analysis])
   const reduce = useReducedMotion()
   const [showTable, setShowTable] = useState(false)
   const tableId = useId()
@@ -46,9 +58,7 @@ export function ForecastTab() {
   const facts = analysis.facts
 
   const view = useMemo(() => buildView(sme, analysis.deltas), [sme, analysis.deltas])
-  const data = useMemo<Point[]>(() => f.B.map((b, k) => ({ k, B: b, pos: Math.max(b, 0), neg: Math.min(b, 0) })), [f.B])
-
-  if (!consentActive) return <ConsentHalted caseId={caseId} />
+  const data = useMemo<Point[]>(() => f.B.map((b, k) => ({ k, B: b, pos: Math.max(b, 0), neg: Math.min(b, 0), late: late.forecast.B[k] ?? b })), [f.B, late])
 
   const critX = f.slackDays !== null && f.slackDays >= 0 && f.slackDays / 7 <= 26 ? f.slackDays / 7 : null
   const summary =
@@ -65,6 +75,8 @@ export function ForecastTab() {
 
   return (
     <div className="space-y-6 pt-4">
+      <CashHistoryCard audience="rm" state={history} onRetry={retry} />
+
       <Card aria-labelledby="fc-chart" className="space-y-4 p-5">
         <SectionTitle
           id="fc-chart"
@@ -83,7 +95,7 @@ export function ForecastTab() {
             </div>
           }
         >
-          Số dư tiền 26 tuần
+          Dự báo 26 tuần tới
         </SectionTitle>
         <p className="text-sm text-fg-muted">{summary}</p>
 
@@ -116,7 +128,7 @@ export function ForecastTab() {
                 stroke="var(--info)"
                 strokeDasharray="6 4"
                 ifOverflow="extendDomain"
-                label={{ value: `Mức an toàn ${vndShort(f.S)}`, position: 'insideTopRight', fill: 'var(--info)', fontSize: 11 }}
+                label={{ value: `Mức an toàn ${vndShort(f.S)}`, position: 'insideBottomRight', fill: 'var(--info)', fontSize: 11 }}
               />
               <ReferenceLine x={13} stroke="var(--border-strong)" label={{ value: 'Quý tới | Quý sau', position: 'top', fill: 'var(--text-secondary)', fontSize: 11 }} />
               {critX !== null ? (
@@ -127,18 +139,22 @@ export function ForecastTab() {
                   label={{ value: f.criticalDate ? `Hạn ${fmtDate(f.criticalDate).slice(0, 5)}` : '', position: 'insideTopLeft', fill: 'var(--warning)', fontSize: 11 }}
                 />
               ) : null}
+              <Line dataKey="late" type="monotone" stroke="var(--warning)" strokeWidth={2} strokeDasharray="6 4" dot={false} activeDot={false} isAnimationActive={false} />
               <Line dataKey="B" type="monotone" stroke="var(--accent)" strokeWidth={2.5} dot={false} activeDot={{ r: 4, fill: 'var(--accent)' }} isAnimationActive={!reduce} />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
 
         <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-fg-muted" aria-label="Chú giải">
-          <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 bg-accent align-middle" />Số dư</li>
+          <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 bg-accent align-middle" />Số dư dự kiến</li>
+          <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 border-t-2 border-dashed border-warning align-middle" />Nếu khách trả chậm 2 tuần</li>
           <li><span aria-hidden className="mr-1.5 inline-block size-3 rounded-xs bg-danger/40 align-middle" />Vùng âm</li>
           <li><span aria-hidden className="mr-1.5 inline-block h-0.5 w-5 border-t-2 border-dashed border-info align-middle" />Mức tiền an toàn</li>
           <li><span aria-hidden className="mr-1.5 inline-block h-3 w-0.5 bg-warning align-middle" />Hạn trả</li>
           <li><span aria-hidden className="mr-1.5 inline-block size-3 rounded-xs bg-surface-sunken align-middle ring-1 ring-border" />W14–26</li>
         </ul>
+
+        <ForecastReliability analysis={analysis} late={late} history={history.status === 'ready' ? history.history : null} />
 
         {showTable ? (
           <div id={tableId} role="region" aria-label="Bảng dữ liệu dự báo 26 tuần" tabIndex={0} className="max-h-96 overflow-auto rounded-lg border border-border-subtle">

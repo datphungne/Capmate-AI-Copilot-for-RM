@@ -3,11 +3,14 @@ import { useMemo, useState } from 'react'
 import { FileUp, Lightbulb, MessageSquareText, PiggyBank, RotateCcw, ShieldCheck } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { Badge, Button, Card, CardContent, EmptyState, Label, Slider } from '@/components/ui'
-import { findProduct } from '@/data/catalogue'
 import { analyzeCase, whatIf } from '@/engine'
 import type { CaseAnalysis } from '@/engine'
-import { clientReason, stripFactRefs } from '@/engine/clientAdvice'
 import { ASOF, weekEnd, weekStart } from '@/engine/dates'
+import { AdviceReport } from '@/features/cash-history/advice-report'
+import { CashHistoryCard } from '@/features/cash-history/cash-history-card'
+import { ForecastReliability } from '@/features/cash-history/forecast-reliability'
+import { lateScenario } from '@/features/cash-history/late-scenario'
+import { useCashHistory } from '@/features/cash-history/use-cash-history'
 import { formatVnd } from '@/lib/format'
 import { useCaseStore } from '@/store/caseStore'
 import { CONSENT_SCOPES, emptyConsent, isConsentActive, useConsentStore } from '@/store/consentStore'
@@ -81,7 +84,8 @@ function KeyNumbers({ analysis }: { analysis: CaseAnalysis }) {
   )
 }
 
-function AdviceCard({ profile, analysis }: { profile: PortalProfile; analysis: CaseAnalysis }) {
+function AdviceCard({ profile, analysis, consentOk }: { profile: PortalProfile; analysis: CaseAnalysis; consentOk: boolean }) {
+  const [open, setOpen] = useState(false)
   const state = useCaseStore((s) => s.byCase[profile.id]?.state ?? 'DETECTED')
   const draft = useCaseStore((s) => s.byCase[profile.id]?.draftText ?? null)
 
@@ -103,8 +107,8 @@ function AdviceCard({ profile, analysis }: { profile: PortalProfile; analysis: C
   return (
     <Card className="space-y-4 p-5 sm:p-6" id="loi-khuyen" tabIndex={-1}>
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-semibold tracking-tight">Lời khuyên từ chuyên viên</h2>
-        <Badge variant="success">Đã gửi cho bạn</Badge>
+        <h2 className="text-lg font-semibold tracking-tight">Bản tư vấn tài chính của bạn</h2>
+        <Badge variant="success">Chuyên viên đã ký gửi</Badge>
       </div>
       {head ? (
         <p className="text-base leading-relaxed">
@@ -114,33 +118,32 @@ function AdviceCard({ profile, analysis }: { profile: PortalProfile; analysis: C
       ) : (
         <p className="text-base leading-relaxed">Hiện chưa có cách vay nào phù hợp. Chuyên viên sẽ trao đổi các hướng khác với bạn.</p>
       )}
-      <details className="group rounded-lg border border-border-subtle">
-        <summary className="flex min-h-11 cursor-pointer items-center px-4 text-[15px] font-semibold marker:content-none focus-visible:outline-2 focus-visible:outline-ring">Xem chi tiết</summary>
-        <div className="space-y-3 border-t border-border-subtle p-4">
-          {head ? (
-            <ul className="space-y-3">
-              {head.components.map((c) => (
-                <li key={c.productId} className="rounded-lg bg-surface-sunken p-4">
-                  <p className="text-base font-semibold">{findProduct(c.productId)?.name ?? c.productId}</p>
-                  <dl className="mt-2 grid grid-cols-2 gap-3 text-base">
-                    <div>
-                      <dt className="text-sm text-fg-muted">Số tiền tham khảo</dt>
-                      <dd className="font-semibold tabular-nums">{formatVnd(c.q)}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-sm text-fg-muted">Chi phí ước tính</dt>
-                      <dd className="font-semibold tabular-nums">{formatVnd(c.cost)}</dd>
-                    </div>
-                  </dl>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <p className="text-[15px] leading-relaxed text-fg-muted">{clientReason(analysis)}</p>
-          {draft ? <p className="whitespace-pre-line rounded-lg bg-surface-sunken p-4 text-[15px] leading-relaxed">{stripFactRefs(draft)}</p> : null}
-        </div>
-      </details>
+      {consentOk ? (
+        <details className="group rounded-lg border border-border-subtle" onToggle={(e) => setOpen(e.currentTarget.open)}>
+          <summary className="flex min-h-11 cursor-pointer items-center px-4 text-[15px] font-semibold marker:content-none focus-visible:outline-2 focus-visible:outline-ring">Mở bản tư vấn đầy đủ</summary>
+          <div className="border-t border-border-subtle p-4">{open ? <AdviceReport analysis={analysis} message={draft} /> : null}</div>
+        </details>
+      ) : null}
     </Card>
+  )
+}
+
+/** Facts first, forecast second. Rendered only while consent is active. */
+function CashOutlook({ analysis, sim }: { analysis: CaseAnalysis; sim: CaseAnalysis | null }) {
+  const { state, retry } = useCashHistory(analysis.caseId)
+  const late = useMemo(() => lateScenario(analysis), [analysis])
+  return (
+    <>
+      <CashHistoryCard audience="sme" state={state} onRetry={retry} />
+      <Card className="space-y-4 p-5 sm:p-6">
+        <div>
+          <h2 className="text-lg font-semibold tracking-tight">Dự báo 26 tuần tới</h2>
+          <p className="mt-1 text-sm text-fg-muted">Tính từ ngày {formatDayMonth(ASOF)}. Chạm vào biểu đồ để xem từng ngày.</p>
+        </div>
+        <ForecastChart baseline={analysis.forecast.B} simulated={sim?.forecast.B} late={late.forecast.B} safeLevel={analysis.forecast.S} summary={chartSummary(analysis, sim)} />
+        <ForecastReliability analysis={analysis} late={late} history={state.status === 'ready' ? state.history : null} />
+      </Card>
+    </>
   )
 }
 
@@ -276,11 +279,7 @@ export function OverviewPage({ profile }: { profile: PortalProfile }) {
         <>
           <KeyNumbers analysis={analysis} />
 
-          <Card className="p-5 sm:p-6">
-            <h2 className="text-lg font-semibold tracking-tight">Tiền của bạn trong 26 tuần tới</h2>
-            <p className="mb-4 mt-1 text-sm text-fg-muted">Tính từ ngày {formatDayMonth(ASOF)}. Chạm vào biểu đồ để xem từng ngày.</p>
-            <ForecastChart baseline={analysis.forecast.B} simulated={sim?.forecast.B} safeLevel={analysis.forecast.S} summary={chartSummary(analysis, sim)} />
-          </Card>
+          <CashOutlook analysis={analysis} sim={sim} />
 
           <div className="space-y-2">
             {released ? (
@@ -336,10 +335,10 @@ export function OverviewPage({ profile }: { profile: PortalProfile }) {
           <div className="min-w-0 space-y-1">
             <h2 className="flex items-center gap-2 text-base font-semibold text-fg">
               <MessageSquareText className="size-5 shrink-0 text-accent" aria-hidden="true" />
-              Có gì chưa rõ, hỏi trợ lý AI
+              Trợ lý tài chính của doanh nghiệp bạn
             </h2>
             <p className="text-[15px] leading-relaxed text-fg-muted">
-              Khách trả chậm thì sao, cần gửi giấy tờ gì, có cách nào khỏi vay không? Hỏi lúc nào cũng được.
+              Khách trả chậm thì sao, có cách nào khỏi vay không? Trợ lý AI tư vấn dựa trên số liệu của chính bạn, lúc nào cũng hỏi được.
             </p>
           </div>
           <Button asChild variant="outline" size="lg" className="w-full shrink-0 sm:w-auto">
@@ -351,7 +350,7 @@ export function OverviewPage({ profile }: { profile: PortalProfile }) {
         </div>
       </Card>
 
-      <AdviceCard profile={profile} analysis={analysis} />
+      <AdviceCard profile={profile} analysis={analysis} consentOk={consentOk} />
 
       <AskRmCard profile={profile} released={released} />
 

@@ -29,7 +29,8 @@ import { WhyDisabled } from '@/features/case/why-disabled'
 import { usePermissions } from '@/hooks/usePermissions'
 import { useAuditStore } from '@/store/auditStore'
 import { CASE_STATE_LABELS, LIFECYCLE_ORDER, RISK_FLAGS, useCaseStore, type CaseState } from '@/store/caseStore'
-import { isConsentRevoked, SCOPE_LABELS, CONSENT_SCOPES, useConsentStore } from '@/store/consentStore'
+import { isConsentActive, isConsentRevoked, SCOPE_LABELS, CONSENT_SCOPES, useConsentStore } from '@/store/consentStore'
+import { AdviceReport } from '@/features/cash-history/advice-report'
 import { AUDIT_ACTION_LABELS } from '@/features/dashboard/labels'
 import { renderWithChips, SectionTitle } from './decision-shared'
 
@@ -62,7 +63,7 @@ function highlight(text: string, key: string): ReactNode {
 const OFF_PATH: readonly CaseState[] = ['RETURNED', 'REVOKED', 'CLOSED']
 
 export function ApprovalTab() {
-  const { analysis, caseId } = useCase()
+  const { analysis, baseline, caseId } = useCase()
   const record = useCaseStore((s) => s.byCase[caseId]) ?? useCaseStore.getState().get(caseId)
   const consent = useConsentStore((s) => s.byCase[caseId])
   const entries = useAuditStore((s) => s.entries)
@@ -259,6 +260,18 @@ export function ApprovalTab() {
           <CardContent className="whitespace-pre-line text-sm leading-relaxed">{renderWithChips(text, analysis, highlight)}</CardContent>
         </Card>
       </section>
+
+      {isConsentActive(consent) ? (
+        <Card variant="raised" aria-labelledby="report-h">
+          <CardHeader>
+            <CardTitle id="report-h">Bản tư vấn đầy đủ khách sẽ mở</CardTitle>
+            <CardDescription>AI chuẩn bị, bạn đọc lại rồi mới ký. Khách thấy đúng bản này, gồm cả biểu đồ.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AdviceReport analysis={baseline} message={text} />
+          </CardContent>
+        </Card>
+      ) : null}
 
       <section aria-labelledby="flags-h" className="space-y-3">
         <SectionTitle hint="Đánh dấu từng điểm đã đọc trước khi gửi khách">
