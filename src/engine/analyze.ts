@@ -284,9 +284,12 @@ function isRankable(e: ProductEvaluation): boolean {
   return e.inScope && e.overall !== 'FAIL' && e.stage1 !== 'BLOCKED' && e.sizing !== null && e.score !== null
 }
 
+/** Limits the client already holds. They are drawn first, and the main loan only covers what is left of N. */
+export const EXISTING_LIMIT_IDS: readonly string[] = ['P-EXIST', 'P-VPB-LIMIT']
+
 function buildHeadline(v: CaseView, ranking: readonly ProductEvaluation[], supp: readonly ProductEvaluation[], products: readonly Product[]): HeadlinePlan | null {
   const f = v.forecast
-  const exist = supp.find((s) => s.productId === 'P-EXIST' && s.sizing && s.overall !== 'FAIL')
+  const exist = supp.find((s) => EXISTING_LIMIT_IDS.includes(s.productId) && s.sizing && s.overall !== 'FAIL')
   const main = ranking.find((r) => r.stage1 === 'COMPLETE') ?? ranking.find((r) => r.stage1 === 'PARTIAL') ?? ranking[0]
   const components: HeadlinePlan['components'][number][] = []
   let drawn = 0
@@ -392,7 +395,10 @@ export function analyzeCase(sme: Sme, opts: AnalyzeOptions = {}): CaseAnalysis {
     const main = headline.components[headline.components.length - 1]
     store.put(factId(sme.id, 'HEAD', 'Q'), headline.totalQ, 'VND', 'Tổng số tiền rút của phương án đề xuất', 'Tier A', 'Σ q các thành phần (hạn mức sẵn có trước)')
     store.put(factId(sme.id, 'HEAD', 'COST'), Math.round(headline.totalCost), 'VND', 'Tổng chi phí ước tính của phương án đề xuất', 'Tier A', 'Σ q × r × d/365 + q × phí%')
-    if (main) store.put(factId(sme.id, 'HEAD', 'QNET'), main.q, 'VND', `${main.productId}: số tiền ròng sau khi trừ phần rút hạn mức sẵn có`, 'Tier A', 'q_ròng = N - q hạn mức sẵn có')
+    if (main) {
+      store.put(factId(sme.id, 'HEAD', 'QNET'), main.q, 'VND', `${main.productId}: số tiền ròng sau khi trừ phần rút hạn mức sẵn có`, 'Tier A', 'q_ròng = N - q hạn mức sẵn có')
+      store.put(factId(sme.id, 'HEAD', 'COSTNET'), Math.round(main.cost), 'VND', `${main.productId}: chi phí ước tính của số tiền ròng`, 'Tier A', 'q_ròng × r × d/365 + q_ròng × phí%')
+    }
   }
   const tri = triage(sme, f, p08, opts.events ?? [])
   const { decision, reason } = decide(f, p08, tri, ranking, all, headline)

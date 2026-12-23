@@ -26,6 +26,23 @@ function ctx(id: string, consentActive = true): RmAssistantContext {
 const cited = (t: string) => [...t.matchAll(/\[(F-[^\]\s]+)\]/g)].map((m) => m[1] ?? '')
 
 describe('RM assistant', () => {
+  it('never advises more than the client needs: the limit already held is taken off the main loan', () => {
+    const a = ctx('SME1091').analysis
+    assert.deepEqual(a.headline?.components.map((c) => [c.productId, c.q]), [['P-VPB-LIMIT', 134_259_000], ['P-VPB-FACT', 3_900_489_000]])
+    assert.equal(a.headline?.totalQ, a.forecast.N)
+    assert.equal(a.facts.get('F-SME1091-HEAD-COST')?.value, 115_110_111)
+    assert.equal(a.facts.get('F-SME1091-HEAD-COSTNET')?.value, 112_227_220)
+    assert.equal(a.decision, 'BORROW')
+    assert.equal(a.ranking[0]?.productId, 'P-VPB-FACT')
+    const draft = replyToRm(RM_QUICK_ASKS.rewrite, ctx('SME1091')).draft ?? ''
+    assert.ok(draft.includes('Dùng 134,26 triệu [F-SME1091-P-VPB-LIMIT-Q] còn trống'))
+    assert.ok(draft.includes('Vay 3,9 tỷ [F-SME1091-HEAD-QNET]'))
+    for (const s of raw.smes) {
+      const x = analyzeCase(s, { products })
+      if (x.headline) assert.ok(x.headline.totalQ <= x.forecast.N, `${s.id} advises more than N`)
+    }
+  })
+
   it('cites only facts that exist, on every quick question, for a wide sample of cases', () => {
     const ids = ['SME0001', 'SME0007', 'SME0009', 'SME1091', 'SME1301', ...raw.smes.filter((_, i) => i % 45 === 0).map((s) => s.id)]
     for (const id of ids) {

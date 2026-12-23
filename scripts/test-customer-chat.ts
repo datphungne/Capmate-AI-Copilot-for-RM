@@ -293,8 +293,8 @@ describe('useCustomerChatStore isolation, WORM audit logging & reset', () => {
 
 describe('Signed advice on the customer screen', () => {
   it('drops fact ids and keeps every figure and line break', () => {
-    const draft = 'Chào anh/chị,\n\nCần chuẩn bị 4,03 tỷ [F-SME1091-N] trước ngày 19/12/2026 [F-SME1091-CRIT].\n1. Vay 4,03 tỷ [F-SME1091-HEAD-QNET] theo sản phẩm "Bao thanh toán".'
-    assert.equal(stripFactRefs(draft), 'Chào anh/chị,\n\nCần chuẩn bị 4,03 tỷ trước ngày 19/12/2026.\n1. Vay 4,03 tỷ theo sản phẩm "Bao thanh toán".')
+    const draft = 'Chào anh/chị,\n\nCần chuẩn bị 4,03 tỷ [F-SME1091-N] trước ngày 19/12/2026 [F-SME1091-CRIT].\n1. Vay 3,9 tỷ [F-SME1091-HEAD-QNET] theo sản phẩm "Bao thanh toán".'
+    assert.equal(stripFactRefs(draft), 'Chào anh/chị,\n\nCần chuẩn bị 4,03 tỷ trước ngày 19/12/2026.\n1. Vay 3,9 tỷ theo sản phẩm "Bao thanh toán".')
   })
 
   it('explains the decision without scores, product codes or approval wording', () => {

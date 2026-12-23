@@ -34,7 +34,9 @@ export function buildDraft(a: CaseAnalysis): DraftContent {
   let text = `Cần thêm ${vndShort(f.N)} [${f.factIds.N}]. Số dư thấp nhất ${vndShort(f.minB)} [${f.factIds.minB}] ở tuần ${f.minWeek}. ${a.decisionReason}`
   if (a.headline) {
     const parts = a.headline.components.map((c) => {
-      const qId = `F-${a.caseId}-${c.productId}-Q`
+      // the main loan is net of the limit already held, so it cites the net fact, not the gross ranking one
+      const net = `F-${a.caseId}-HEAD-QNET`
+      const qId = a.facts.get(net)?.value === c.q ? net : `F-${a.caseId}-${c.productId}-Q`
       ids.push(qId)
       return `${c.productId} ${vndShort(c.q)} [${qId}]`
     })

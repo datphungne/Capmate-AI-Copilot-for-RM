@@ -692,14 +692,14 @@
       "source": "Σ q các thành phần (hạn mức sẵn có trước)"
     },
     "F-SME1091-HEAD-COST": {
-      "value": 116090201,
+      "value": 115110111,
       "unit": "VND",
       "label": "Tổng chi phí chỉ báo của phương án đề xuất",
       "tier": "Tier A",
       "source": "Σ q × r × d/365 + q × phí%"
     },
     "F-SME1091-HEAD-QNET": {
-      "value": 4034748000,
+      "value": 3900489000,
       "unit": "VND",
       "label": "P-VPB-FACT: số tiền ròng sau khi trừ phần rút hạn mức sẵn có",
       "tier": "Tier A",
@@ -1313,13 +1313,18 @@
   "headline": {
     "components": [
       {
+        "product_id": "P-VPB-LIMIT",
+        "q": 134259000,
+        "cost": 2882890
+      },
+      {
         "product_id": "P-VPB-FACT",
-        "q": 4034748000,
-        "cost": 116090201
+        "q": 3900489000,
+        "cost": 112227220
       }
     ],
     "total_q": 4034748000,
-    "total_cost": 116090201
+    "total_cost": 115110111
   },
   "vpbank_alt": null,
   "non_credit_levers": [
@@ -1430,5 +1435,5 @@
     "flagged": 24455000000,
     "overdue": 5129000000
   },
-  "draft_text": "Rút 134,26 triệu [F-SME1091-P-VPB-LIMIT-Q] hạn mức P-VPB-LIMIT trước, sau đó P-VPB-FACT 4,035 tỷ [F-SME1091-P-VPB-FACT-Q] (chi phí chỉ báo 116,09 triệu [F-SME1091-P-VPB-FACT-COST], chu kỳ 66 ngày [F-SME1091-P-VPB-FACT-DAYS] đến 11/02/2027). Giữ hạn thanh toán 19/12/2026; khoá công nợ bảo thủ 5,519 tỷ. Advisory output only - not a credit approval decision."
+  "draft_text": "Rút 134,26 triệu [F-SME1091-P-VPB-LIMIT-Q] hạn mức P-VPB-LIMIT trước, sau đó P-VPB-FACT 3,900 tỷ [F-SME1091-HEAD-QNET] (tổng chi phí chỉ báo 115,11 triệu [F-SME1091-HEAD-COST], chu kỳ 66 ngày [F-SME1091-P-VPB-FACT-DAYS] đến 11/02/2027). Giữ hạn thanh toán 19/12/2026; khoá công nợ bảo thủ 5,519 tỷ. Advisory output only - not a credit approval decision."
 }

@@ -1,5 +1,5 @@
 import { nonCreditLevers } from '../data/cases'
-import { whatIf, type CaseAnalysis } from './analyze'
+import { EXISTING_LIMIT_IDS, whatIf, type CaseAnalysis } from './analyze'
 import { weekEnd, weekStart } from './dates'
 import { viDecimal, vndShort } from './text'
 import { toVnd } from './units'
@@ -86,7 +86,7 @@ function headlineSteps(a: CaseAnalysis): string[] {
   return (a.headline?.components ?? []).map((c) => {
     const plan = a.products.find((p) => p.productId === c.productId)
     const amount = cite(a, c.q, [`F-${a.caseId}-HEAD-QNET`, `F-${a.caseId}-${c.productId}-Q`, `F-${a.caseId}-HEAD-Q`])
-    if (c.productId === 'P-EXIST') return `Dùng ${amount ?? 'phần'} còn trống trong hạn mức đang có.`
+    if (EXISTING_LIMIT_IDS.includes(c.productId)) return `Dùng ${amount ?? 'phần'} còn trống trong hạn mức đang có.`
     const repay = plan?.sizing?.datedRepayment
     return `Vay ${amount ?? 'phần còn thiếu'} theo sản phẩm "${plan?.name ?? c.productId}" của ${plan?.lender ?? 'ngân hàng'}.${repay ? ` Trả nợ khi thu tiền ngày ${dateVi(repay.date)}.` : ''}`
   })

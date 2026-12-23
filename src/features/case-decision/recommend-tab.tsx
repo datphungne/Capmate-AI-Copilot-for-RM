@@ -174,7 +174,7 @@ export function RecommendTab() {
                 {creditPlans.map((c) => (
                   <p key={c.productId}>
                     <strong>{c.productId}</strong>: vay <Figure fact={a.facts.get(`F-${caseId}-HEAD-QNET`) ?? planFact(a, c.productId, 'Q')}>{formatVnd(c.q)}</Figure>, chi phí ước tính{' '}
-                    <Figure fact={planFact(a, c.productId, 'COST')}>{formatVnd(c.cost)}</Figure> ({formatPct(c.costPctOfQ, 2)} số vay).
+                    <Figure fact={a.facts.get(`F-${caseId}-HEAD-COSTNET`) ?? planFact(a, c.productId, 'COST')}>{formatVnd(c.cost)}</Figure> ({formatPct(c.costPctOfQ, 2)} số vay).
                   </p>
                 ))}
                 {a.headline ? (
