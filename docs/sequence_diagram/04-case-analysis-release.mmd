@@ -17,6 +17,7 @@ sequenceDiagram
     else All scopes active
         UI->>Engine: Analyze 26-week cash flow, rules and products
         Engine-->>UI: Facts, ranked options and decision
+        Note over UI,Engine: Total advised never exceeds the need N. The existing limit is counted once.
         opt RM adjusts What-If
             UI->>Engine: Recompute simulated scenario
             Engine-->>UI: Simulated forecast and ranking

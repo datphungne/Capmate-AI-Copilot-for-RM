@@ -128,6 +128,8 @@ ai_service/.venv/bin/pip install -r ai_service/requirements-dev.txt
 (cd ai_service && .venv/bin/pytest -q)
 ```
 
+On Windows, use `python` instead of `python3.12`, `Scripts` instead of `bin` in the paths above, and set `PYTHONUTF8=1` before running pytest.
+
 Use **separate virtual environments** because the backend pins a different FastAPI version from the AI service. Recorded test results, along with the live and Tesseract checks that were not run, are in the [test report](docs/test_report/TEST_REPORT.md).
 
 ## Assumptions and limitations

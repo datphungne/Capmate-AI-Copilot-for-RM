@@ -5,6 +5,7 @@ sequenceDiagram
     participant Loader as Portfolio loader
     participant API as Backend /api/portfolio
     participant DB as PostgreSQL snapshot
+    participant Scope as scanScope
     participant Engine as TypeScript analysis engine
     RM->>UI: Open dashboard or queue
     UI->>Loader: loadPortfolio()
@@ -21,10 +22,16 @@ sequenceDiagram
         UI-->>RM: Error and retry
     else Snapshot ready
         Loader-->>UI: Cached portfolio
-        loop Each SME
+        UI->>Scope: Portfolio and consent store
+        Scope-->>UI: 374 in scope (350 VPBank, 24 market in the RM book), split by consent
+        loop Each SME with active consent
             UI->>Engine: quickTriage / analyzeCase
             Engine-->>UI: Priority, forecast, decision and fact IDs
         end
         UI-->>RM: P1-P3 queue, risk and non-credit labels
+        UI-->>RM: Clients without consent, name and invitation only
+        opt Consent granted or revoked
+            UI->>Scope: Recompute at once
+        end
     end
-    Note over UI,Engine: Queue is calculated on load, no 06:00 scheduler or background batch is implemented.
+    Note over UI,Engine: Analysis runs on load, VPBank clients outside the book are assumed to consent (A02), no 06:00 scheduler or background batch is implemented.

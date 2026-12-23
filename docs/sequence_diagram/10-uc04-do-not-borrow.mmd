@@ -12,8 +12,8 @@ sequenceDiagram
     P08-->>Engine: DO_NOT_BORROW lock with fact IDs
     Engine->>Rules: Evaluate credit offers
     Rules-->>Engine: Zero eligible credit offers
-    Engine-->>UI: Decision and non-credit levers
-    UI->>Draft: Prepare repricing, overhead and overdue-AR actions
+    Engine-->>UI: Decision, non-credit levers and remaining gap of 2.9 points (67,224,165 VND a month)
+    UI->>Draft: Prepare repricing, overhead and overdue-AR actions, plus urgent steps before the 24-30 Dec week
     Draft-->>RM: Non-credit advice with rationale
     opt RM changes inputs
         UI->>Engine: Re-run using verified facts

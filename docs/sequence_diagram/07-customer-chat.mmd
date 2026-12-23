@@ -16,6 +16,7 @@ sequenceDiagram
         Store-->>UI: No message
     else Current React screen
         Store->>Reply: Route intent and apply guardrails
+        Note over Store,Reply: States repayment source, loss gap<br/>and urgent steps where relevant.
         Reply-->>Store: Grounded reply and fact IDs
         Store-->>UI: Stored user and agent messages
         UI-->>Customer: Reply or consent-redacted view

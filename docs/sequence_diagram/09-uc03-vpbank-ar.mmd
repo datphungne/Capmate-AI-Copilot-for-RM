@@ -12,6 +12,8 @@ sequenceDiagram
     Engine->>Rules: Filter to VPBank products and existing limit
     Rules->>Rules: Apply secured-loan and document locks
     Rules-->>Engine: Factoring and alternatives within scope
+    Engine->>Engine: Draw 134,259,000 VND of the limit first, then 3,900,489,000 by factoring
+    Note over Engine: Total 4,034,748,000 VND equals the need N.
     Engine-->>UI: Options, source facts and at most 3 questions
     UI-->>RM: Show AR conflict and missing documents
     opt Verified documents arrive
