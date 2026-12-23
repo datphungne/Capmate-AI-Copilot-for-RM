@@ -13,6 +13,7 @@ import { useAuditStore, newTraceId } from '@/store/auditStore'
 import { isConsentActive, useConsentStore } from '@/store/consentStore'
 import { WhyDisabled } from '@/features/case/why-disabled'
 import { usePermissions } from '@/hooks/usePermissions'
+import { TurnaroundPanel } from './turnaround-panel'
 import { derivedFact, Figure, planFact, renderWithChips, SectionTitle } from './decision-shared'
 
 type ItemStatus = 'FETCHED' | 'PROVIDED' | 'PENDING' | 'UNVERIFIED'
@@ -257,8 +258,9 @@ export function RecommendTab() {
               {locked ? levers.map((l) => <li key={l.id}>{l.title}: {l.description}</li>) : null}
               {!locked && a.docs.missing.length > 0 ? <li>Yêu cầu khách hàng bổ sung giấy tờ còn thiếu để tăng điểm giấy tờ.</li> : null}
               {!locked && creditPlans.length > 0 ? <li>RM đọc lại bản nháp và chốt trước khi gửi khách.</li> : null}
-              <li>Bộ phận tín dụng của VPBank xét duyệt độc lập sau khi nhận hồ sơ.</li>
+              {a.p08.triggered ? null : <li>Bộ phận tín dụng của VPBank xét duyệt độc lập sau khi nhận hồ sơ.</li>}
             </ol>
+            <TurnaroundPanel analysis={a} />
           </Part>
         </div>
       </section>

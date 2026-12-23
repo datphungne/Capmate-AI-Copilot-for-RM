@@ -5,6 +5,7 @@ import type { CaseState } from '../store/caseStore'
 import { whatIf, type CaseAnalysis } from './analyze'
 import { ASOF, weekEnd, weekStart } from './dates'
 import { pct, vndFull } from './text'
+import { turnaroundFactIds, turnaroundPlan, turnaroundText } from './turnaround'
 import { toVnd } from './units'
 import { DOC_STATEMENT, DOC_TAX } from './view'
 import { ADVISORY_NOTICE_TEXT, containsBlockedPhrase, ensureAdvisoryNotice, sanitizeWording } from './wording'
@@ -295,6 +296,7 @@ function buildDoNotBorrowReply(ctx: CustomerChatContext): CustomerChatReply {
   const { sme } = ctx.profile
   const { forecast: f, p08 } = ctx.analysis
   const levers = nonCreditLevers(sme)
+  const plan = turnaroundPlan(ctx.analysis)
   const collateralNote =
     sme.colv > 0
       ? `Bạn có tài sản khoảng ${plainMoney(toVnd(sme.colv))}, nhưng đang lỗ mà đem thế chấp thì có thể mất luôn tài sản đó.`
@@ -322,12 +324,13 @@ function buildDoNotBorrowReply(ctx: CustomerChatContext): CustomerChatReply {
     `Cứ 100 đồng doanh thu, bạn lãi gộp ${pct(sme.gm).replace('%', '')} đồng nhưng chi phí vận hành hết ${pct(sme.oxr).replace('%', '')} đồng, tức là đang lỗ. ${collateralNote}`,
     'Vì vậy CapMate không gợi ý gói vay nào. Bạn nên làm những việc này trước:',
     ...leverLines,
+    ...(plan ? [turnaroundText(plan, false)] : []),
     'Bạn trao đổi với chuyên viên để có lãi trở lại trước, rồi hãy tính chuyện vay.',
   ]
 
   return finalizeReply(ctx, {
     intent: 'do_not_borrow',
-    factIds: [p08.factId, f.factIds.N, f.factIds.F, f.factIds.minB],
+    factIds: [p08.factId, f.factIds.N, f.factIds.F, f.factIds.minB, ...(plan ? turnaroundFactIds(plan) : [])],
     guardrails: ['P08: DO_NOT_BORROW', 'H4: Chỉ tư vấn'],
     quickReplies: [
       'Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?',

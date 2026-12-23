@@ -34,6 +34,7 @@ import { useCase } from '@/features/case/case-context'
 import { viDecimal } from '@/engine/text'
 import { formatPct, formatVnd } from '@/lib/format'
 import { Chip, CRITERIA, CRITERION_KEYS, Figure, planFact, REGIME_REASON, RULE_META, RULE_SHORT, RuleStateLabel, SectionTitle } from './decision-shared'
+import { TurnaroundPanel } from './turnaround-panel'
 import { BestPlanCard, PlanRankingTable } from './plan-ranking'
 
 export function EvaluateTab() {
@@ -434,6 +435,7 @@ function LockedPanel({ analysis }: { analysis: CaseAnalysis }) {
           </Card>
         ))}
       </div>
+      <TurnaroundPanel analysis={analysis} />
     </section>
   )
 }

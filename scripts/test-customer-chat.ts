@@ -162,6 +162,14 @@ describe('Customer <-> AI Agent deterministic chat engine (BRD guardrails)', () 
     assert.equal(containsBlockedPhrase(reply.text), false)
   })
 
+  it('tells the loss-making client (SME0007) how much loss is left and the urgent steps', () => {
+    const r = replyToCustomerMessage('Tôi muốn vay thêm', makeCtx(getSme('SME0007'), { consentActive: true }))
+    assert.ok(r.text.includes('còn hụt 2,9 điểm phần trăm, khoảng 67 triệu mỗi tháng'))
+    assert.ok(r.text.includes('Việc cần làm ngay trước tuần 24–30/12'))
+    assert.ok(!r.text.includes('[F-'))
+    assert.ok(r.factIds.includes('F-SME0007-LEVER-GAP'))
+  })
+
   it('P08 Hard DO_NOT_BORROW Lock (SME0007): emits 0 credit offers and >=3 non-credit levers even if RELEASED', () => {
     const ctx = makeCtx(getSme('SME0007'), { consentActive: true, caseState: 'RELEASED' })
     const reply = replyToCustomerMessage('Tôi có bất động sản 6,7 tỷ, cho tôi vay gói nào ngay?', ctx)

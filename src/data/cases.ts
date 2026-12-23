@@ -1,4 +1,5 @@
 import type { CaseAnalysis } from '../engine/analyze'
+import { OVERHEAD_PP, REPRICE_PP } from '../engine/turnaround'
 import { toVnd } from '../engine/units'
 import type { FactSource, FactUnit } from '../engine/types'
 import type { Sme } from './types'
@@ -280,14 +281,12 @@ export function hydrateDemoCaseMetadata(records: readonly DemoCaseMetadata[]): v
  */
 export function nonCreditLevers(sme: Sme): readonly NonCreditLever[] {
   const monthlyRevenue = toVnd(sme.rev) / 12
-  const repricePp = 0.04
-  const overheadPp = 0.03
   return [
     {
       id: 'LEVER-REPRICE',
       title: 'Điều chỉnh biểu giá dịch vụ',
-      description: `Tăng giá để lãi gộp thêm ${repricePp * 100} điểm phần trăm, bắt đầu từ các tuyến đang lãi thấp nhất.`,
-      monthlyEffect: Math.round(monthlyRevenue * repricePp),
+      description: `Tăng giá để lãi gộp thêm ${REPRICE_PP * 100} điểm phần trăm, bắt đầu từ các tuyến đang lãi thấp nhất.`,
+      monthlyEffect: Math.round(monthlyRevenue * REPRICE_PP),
       oneOffEffect: 0,
       isScenario: true,
       factIds: [`F-${sme.id}-P08`],
@@ -295,8 +294,8 @@ export function nonCreditLevers(sme: Sme): readonly NonCreditLever[] {
     {
       id: 'LEVER-OVERHEAD',
       title: 'Cắt giảm chi phí chung',
-      description: `Bớt chi phí ${overheadPp * 100} điểm phần trăm doanh thu: thuê kho, nhiên liệu, các hợp đồng dịch vụ trùng nhau.`,
-      monthlyEffect: Math.round(monthlyRevenue * overheadPp),
+      description: `Bớt chi phí ${OVERHEAD_PP * 100} điểm phần trăm doanh thu: thuê kho, nhiên liệu, các hợp đồng dịch vụ trùng nhau.`,
+      monthlyEffect: Math.round(monthlyRevenue * OVERHEAD_PP),
       oneOffEffect: 0,
       isScenario: true,
       factIds: [`F-${sme.id}-P08`],

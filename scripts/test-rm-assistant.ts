@@ -6,11 +6,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { hydrateCatalogue, parseProduct } from '../src/data/catalogue'
-import { businessToken, hydrateDemoCaseMetadata, registerCaseFacts } from '../src/data/cases'
+import { businessToken, hydrateDemoCaseMetadata, nonCreditLevers, registerCaseFacts } from '../src/data/cases'
+import { buildDraft } from '../src/data/draft'
 import type { RawPortfolio } from '../src/data/types'
 import { analyzeCase } from '../src/engine/analyze'
 import { replyToRm, rmQuickAsks, RM_QUICK_ASKS, type RmAssistantContext } from '../src/engine/rmAssistant'
 import { viDecimal, vndShort } from '../src/engine/text'
+import { turnaroundPlan } from '../src/engine/turnaround'
 import { ADVISORY_NOTICE_TEXT, containsBlockedPhrase } from '../src/engine/wording'
 
 const raw = JSON.parse(readFileSync(new URL('../public/data/portfolio.json', import.meta.url), 'utf8')) as RawPortfolio
@@ -26,6 +28,28 @@ function ctx(id: string, consentActive = true): RmAssistantContext {
 const cited = (t: string) => [...t.matchAll(/\[(F-[^\]\s]+)\]/g)].map((m) => m[1] ?? '')
 
 describe('RM assistant', () => {
+  it('tells a loss-making client what the levers leave open and what cannot wait, with no loan product', () => {
+    const { analysis: a } = ctx('SME0007')
+    const plan = turnaroundPlan(a)
+    assert.ok(plan?.gap && plan.urgent)
+    // loss 9.90 pp minus 4 + 3 pp, on 27,816,896,000 of yearly revenue
+    assert.equal(a.facts.get('F-SME0007-LEVER-GAP')?.value, 67_224_165)
+    assert.ok(plan.gap.text.includes('còn hụt 2,9 điểm phần trăm, khoảng 67 triệu mỗi tháng'))
+    assert.equal(plan.urgent.title, 'Việc cần làm ngay trước tuần 24–30/12')
+    assert.equal(a.facts.get('F-SME0007-URGENT-DEFER')?.value, 416_551_000)
+    assert.equal(a.facts.get('F-SME0007-URGENT-COLLECT')?.value, 192_864_000)
+    assert.equal(nonCreditLevers(a.sme).length, 3)
+    const draft = buildDraft(a)
+    for (const text of [draft.text, replyToRm(RM_QUICK_ASKS.rewrite, ctx('SME0007')).draft ?? '', replyToRm(RM_QUICK_ASKS.levers, ctx('SME0007')).text]) {
+      assert.ok(text.includes('còn hụt 2,9 điểm phần trăm'))
+      assert.ok(text.includes('416.551.000 ₫ [F-SME0007-URGENT-DEFER] đến hạn 24/12/2026'))
+      assert.ok(text.includes('không làm giảm lỗ'))
+      assert.doesNotMatch(text.replace(/\[F-[^\]]+\]/g, ''), /\bP-[A-Z]+/)
+    }
+    for (const f of draft.factIds) assert.ok(a.facts.has(f), `unknown ${f}`)
+    assert.equal(turnaroundPlan(ctx('SME0001').analysis), null)
+  })
+
   it('never advises more than the client needs: the limit already held is taken off the main loan', () => {
     const a = ctx('SME1091').analysis
     assert.deepEqual(a.headline?.components.map((c) => [c.productId, c.q]), [['P-VPB-LIMIT', 134_259_000], ['P-VPB-FACT', 3_900_489_000]])

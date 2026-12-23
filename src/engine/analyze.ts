@@ -7,6 +7,7 @@ import { computeForecast } from './forecast'
 import { evaluateP08 } from './p08'
 import { evaluateRules, inScope, overallState, registerRuleFacts } from './rules'
 import { REGIMES, normalizeWeights, scoreComponents, selectRegime, weightedScore } from './scoring'
+import { registerTurnaroundFacts } from './turnaround'
 import { triage } from './triage'
 import type {
   Decision,
@@ -363,6 +364,7 @@ export function analyzeCase(sme: Sme, opts: AnalyzeOptions = {}): CaseAnalysis {
   const v = buildView(sme, deltas, store)
   const f = v.forecast
   const p08 = evaluateP08(sme, v.opexMonthly, f, store)
+  registerTurnaroundFacts({ sme, forecast: f, p08 }, store)
 
   const regimeId = selectRegime({ slackDays: f.slackDays, firstNegWeek: f.firstNegWeek, missingDocs: v.missingDocs.length, hkd: sme.hkd === 1 })
   const regime = REGIMES[regimeId]

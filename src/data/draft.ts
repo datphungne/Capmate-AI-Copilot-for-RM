@@ -1,6 +1,7 @@
 import type { CaseAnalysis } from '../engine/analyze'
 import { ensureAdvisoryNotice } from '../engine/wording'
 import { vndShort } from '../engine/text'
+import { turnaroundFactIds, turnaroundPlan, turnaroundText } from '../engine/turnaround'
 import { CASES, isDemoCase, nonCreditLevers } from './cases'
 
 export interface DraftContent {
@@ -26,6 +27,11 @@ export function buildDraft(a: CaseAnalysis): DraftContent {
     if (a.caseId === 'SME0007') {
       const levers = nonCreditLevers(a.sme)
       text += `\n\nViệc nên làm trước:\n${levers.map((l, i) => `${i + 1}. ${l.title}: ${l.description}`).join('\n')}`
+      const plan = turnaroundPlan(a)
+      if (plan) {
+        text += `\n\n${turnaroundText(plan, true)}`
+        ids.push(...turnaroundFactIds(plan))
+      }
     }
     return { text: ensureAdvisoryNotice(text), factIds: ids }
   }

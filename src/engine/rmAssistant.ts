@@ -2,6 +2,7 @@ import { nonCreditLevers } from '../data/cases'
 import { EXISTING_LIMIT_IDS, whatIf, type CaseAnalysis } from './analyze'
 import { weekEnd, weekStart } from './dates'
 import { viDecimal, vndShort } from './text'
+import { turnaroundPlan, turnaroundText } from './turnaround'
 import { toVnd } from './units'
 import { containsBlockedPhrase, ensureAdvisoryNotice } from './wording'
 
@@ -100,6 +101,12 @@ function levers(a: CaseAnalysis): string[] {
   return nonCreditLevers(a.sme).map((l) => `${l.title}: ${l.description}`)
 }
 
+/** The loss the levers leave open and the steps that cannot wait; empty unless the client is loss-making. */
+function afterLevers(a: CaseAnalysis): string {
+  const plan = turnaroundPlan(a)
+  return plan ? `\n\n${turnaroundText(plan, true)}` : ''
+}
+
 function callBrief(a: CaseAnalysis): RmAssistantReply {
   const f = a.forecast
   if (f.N <= 0) return { intent: 'call_brief', draft: null, text: 'Khách này đủ tiền trong 26 tuần tới, chưa cần vay. Cuộc gọi nên xoay quanh việc giữ hạn mức dự phòng và gửi phần tiền dư.' }
@@ -165,7 +172,7 @@ function rewriteDraft(a: CaseAnalysis): RmAssistantReply {
   const f = a.forecast
   let body: string
   if (a.p08.triggered) {
-    body = `Chào anh/chị,\n\nLúc này công ty chưa nên vay thêm, vì chi phí đang cao hơn lãi gộp. Vay thêm chỉ để bù lỗ.\n\nMấy việc nên làm trước:\n${numbered(levers(a))}`
+    body = `Chào anh/chị,\n\nLúc này công ty chưa nên vay thêm, vì chi phí đang cao hơn lãi gộp. Vay thêm chỉ để bù lỗ.\n\nMấy việc nên làm trước:\n${numbered(levers(a))}${afterLevers(a)}`
   } else if (f.N <= 0) {
     body = 'Chào anh/chị,\n\n26 tuần tới công ty đủ tiền chi, chưa cần vay thêm.'
   } else {
@@ -207,7 +214,7 @@ export function replyToRm(question: string, ctx: RmAssistantContext): RmAssistan
     const lead = a.p08.triggered ? 'Khách này chưa nên vay, vì chi phí đang cao hơn lãi gộp.' : 'Trước khi vay, khách có thể thử:'
     const overdue = toVnd(a.sme.od.a) > 0 ? ['Thu sớm các khoản khách nợ quá hạn.'] : []
     const items = a.p08.triggered && list.length > 0 ? list : [...overdue, 'Xin nhà cung cấp cho trả chậm 2–3 tuần.', 'Hỏi chủ doanh nghiệp có góp thêm vốn được không.']
-    return { intent: a.p08.triggered ? 'do_not_borrow' : 'general', draft: null, text: `${lead}${a.p08.triggered ? ' Nên bàn trước:' : ''}\n${numbered(items)}` }
+    return { intent: a.p08.triggered ? 'do_not_borrow' : 'general', draft: null, text: `${lead}${a.p08.triggered ? ' Nên bàn trước:' : ''}\n${numbered(items)}${afterLevers(a)}` }
   }
   if (/vpbank/i.test(q)) return vpbankAnswer(a)
   if (/vì sao|tại sao|đứng đầu|phương án|xếp hạng|gói nào/i.test(q)) return whyPlan(a)
