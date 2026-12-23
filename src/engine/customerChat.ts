@@ -5,6 +5,7 @@ import type { CaseState } from '../store/caseStore'
 import { whatIf, type CaseAnalysis } from './analyze'
 import { ASOF, weekEnd, weekStart } from './dates'
 import { pct, vndFull } from './text'
+import { repaymentInflow } from './repaymentInflow'
 import { turnaroundFactIds, turnaroundPlan, turnaroundText } from './turnaround'
 import { toVnd } from './units'
 import { DOC_STATEMENT, DOC_TAX } from './view'
@@ -757,6 +758,8 @@ function buildRepaymentReply(ctx: CustomerChatContext): CustomerChatReply {
   if (sme.expv > 0) {
     lines.push(`- Bộ chứng từ xuất khẩu: ${plainMoney(toVnd(sme.expv))}.`)
   }
+  const inflow = repaymentInflow(ctx.analysis)
+  if (inflow) lines.push(`- ${inflow.text.replace('cần khách gửi', 'bạn cần gửi')}`)
   if (f.recoveryWeek !== null) {
     const recRange = formatRange(weekStart(f.recoveryWeek), weekEnd(f.recoveryWeek))
     lines.push(`- Trở lại mức an toàn (từ ${plainMoney(f.S)}): tuần ${f.recoveryWeek} (${recRange}).`)
@@ -767,7 +770,7 @@ function buildRepaymentReply(ctx: CustomerChatContext): CustomerChatReply {
 
   return finalizeReply(ctx, {
     intent: 'repayment',
-    factIds: [f.factIds.N, f.factIds.S, `F-${id}-REC`, `F-${id}-B26`, f.factIds.slack],
+    factIds: [f.factIds.N, f.factIds.S, inflow?.factId, `F-${id}-REC`, `F-${id}-B26`, f.factIds.slack],
     guardrails: ['NFR-01: Truy vết FactStore'],
     quickReplies: [
       'Dòng tiền 26 tuần tới của tôi thiếu bao nhiêu và khi nào?',

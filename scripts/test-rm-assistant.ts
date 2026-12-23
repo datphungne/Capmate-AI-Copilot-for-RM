@@ -12,6 +12,7 @@ import type { RawPortfolio } from '../src/data/types'
 import { analyzeCase } from '../src/engine/analyze'
 import { replyToRm, rmQuickAsks, RM_QUICK_ASKS, type RmAssistantContext } from '../src/engine/rmAssistant'
 import { viDecimal, vndShort } from '../src/engine/text'
+import { repaymentInflow } from '../src/engine/repaymentInflow'
 import { turnaroundPlan } from '../src/engine/turnaround'
 import { ADVISORY_NOTICE_TEXT, containsBlockedPhrase } from '../src/engine/wording'
 
@@ -28,6 +29,25 @@ function ctx(id: string, consentActive = true): RmAssistantContext {
 const cited = (t: string) => [...t.matchAll(/\[(F-[^\]\s]+)\]/g)].map((m) => m[1] ?? '')
 
 describe('RM assistant', () => {
+  it('names the forecast inflow behind SME0009 and keeps it conditional', () => {
+    const c = ctx('SME0009')
+    const a = c.analysis
+    assert.equal(a.decision, 'CONDITIONAL')
+    assert.equal(a.facts.get('F-SME0009-REPAY-INFLOW')?.value, 7_175_052_000)
+    const said = 'khoản thu 7,18 tỷ [F-SME0009-REPAY-INFLOW] trong tuần 22–28/04/2027 theo dự báo'
+    const draft = buildDraft(a)
+    assert.ok(draft.text.includes(said) && draft.text.includes('chưa gắn với hoá đơn hay hợp đồng nào'))
+    assert.ok((replyToRm(RM_QUICK_ASKS.rewrite, c).draft ?? '').includes(said))
+    for (const f of draft.factIds) assert.ok(a.facts.has(f), `unknown ${f}`)
+    // the amounts typed into the curated drafts are the engine's amounts
+    assert.equal(a.facts.get('F-SME0009-HEAD-QNET')?.value, 5_096_731_000)
+    assert.equal(a.facts.get('F-SME0009-P-MB-WC-DISB')?.value, 10)
+    assert.equal(a.facts.get('F-SME0009-P-VPB-REV-DISB')?.value, 8)
+    assert.equal(a.facts.get('F-SME0009-CRIT')?.value, '2026-12-25')
+    // a dated contract always wins over a forecast week
+    assert.equal(repaymentInflow(ctx('SME0001').analysis), null)
+  })
+
   it('tells a loss-making client what the levers leave open and what cannot wait, with no loan product', () => {
     const { analysis: a } = ctx('SME0007')
     const plan = turnaroundPlan(a)

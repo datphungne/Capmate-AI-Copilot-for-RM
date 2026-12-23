@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, Clock, Download, FileText, HelpCircle, Lan
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, toast } from '@/components/ui'
 import { businessToken, CIRCULAR39_PACK, CIRCULAR39_WATERMARK, nonCreditLevers, type Circular39Item } from '@/data/cases'
 import { buildDraft } from '@/data/draft'
+import { repaymentInflow } from '@/engine/repaymentInflow'
 import { ADVISORY_NOTICE_TEXT } from '@/engine/wording'
 import { useCase } from '@/features/case/case-context'
 import { viDecimal } from '@/engine/text'
@@ -14,7 +15,7 @@ import { isConsentActive, useConsentStore } from '@/store/consentStore'
 import { WhyDisabled } from '@/features/case/why-disabled'
 import { usePermissions } from '@/hooks/usePermissions'
 import { TurnaroundPanel } from './turnaround-panel'
-import { derivedFact, Figure, planFact, renderWithChips, SectionTitle } from './decision-shared'
+import { Chip, derivedFact, Figure, planFact, renderWithChips, SectionTitle } from './decision-shared'
 
 type ItemStatus = 'FETCHED' | 'PROVIDED' | 'PENDING' | 'UNVERIFIED'
 
@@ -71,6 +72,7 @@ export function RecommendTab() {
   const suppPlans = a.headline?.components.filter((c) => a.products.find((p) => p.productId === c.productId)?.role === 'SUPPLEMENTARY') ?? []
   const mainEval = creditPlans[0] ? a.products.find((p) => p.productId === creditPlans[0]?.productId) : undefined
   const repay = mainEval?.sizing?.datedRepayment ?? null
+  const inflow = repaymentInflow(a)
   const levers = locked ? nonCreditLevers(a.sme) : []
   const risks: string[] = [
     ...(a.p08.triggered ? ['Lãi gộp thấp hơn chi phí, vay thêm không giải quyết được gốc vấn đề.'] : []),
@@ -211,7 +213,13 @@ export function RecommendTab() {
                 <Figure fact={derivedFact(caseId, `${mainEval.productId}-REPAYDATE`, repay.date, 'date', `${mainEval.productId}: ngày thu dự kiến`, 'Ngày đến hạn của chứng từ nguồn trả nợ')}>{formatDate(repay.date)}</Figure>.
               </p>
             ) : (
+              inflow ? (
+                <p>
+                  {inflow.text} <Chip fact={a.facts.get(inflow.factId)} id={inflow.factId} />
+                </p>
+              ) : (
               <p>{mainEval?.sizing ? `${mainEval.sizing.sourceLabel}. Chưa có ngày thu cụ thể, RM cần xác nhận nguồn trả nợ có ngày.` : 'Chưa có, vì chưa có phương án vay.'}</p>
+              )
             )}
           </Part>
           <Part n={6} title="Lựa chọn tại VPBank">

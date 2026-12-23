@@ -7,6 +7,7 @@ import { computeForecast } from './forecast'
 import { evaluateP08 } from './p08'
 import { evaluateRules, inScope, overallState, registerRuleFacts } from './rules'
 import { REGIMES, normalizeWeights, scoreComponents, selectRegime, weightedScore } from './scoring'
+import { registerRepaymentInflow } from './repaymentInflow'
 import { registerTurnaroundFacts } from './turnaround'
 import { triage } from './triage'
 import type {
@@ -248,6 +249,7 @@ function evaluateProduct(v: CaseView, p: Product, p08: P08Result, weights: Weigh
     put('DAYS', sizing.useDays, 'days', 'Số ngày dùng vốn d', 'ngày thu dự kiến - 03/12/2026 - ngày giải ngân')
     put('COST', Math.round(sizing.cost), 'VND', 'Chi phí ước tính', 'q × r × (d / 365) + q × phí%')
     put('COVER', Math.round(sizing.cover * 10000) / 10000, 'ratio', 'Tỷ lệ phủ nhu cầu N', 'q / N')
+    put('DISB', sizing.disbursementDays, 'days', 'Số ngày giải ngân', 'theo danh mục sản phẩm')
     put('SCORE', score.score, 'score', 'Điểm Stage 2', '100 × (w_C·C + w_T·T + w_R·R + w_E·E)')
   }
   return {
@@ -365,6 +367,7 @@ export function analyzeCase(sme: Sme, opts: AnalyzeOptions = {}): CaseAnalysis {
   const f = v.forecast
   const p08 = evaluateP08(sme, v.opexMonthly, f, store)
   registerTurnaroundFacts({ sme, forecast: f, p08 }, store)
+  registerRepaymentInflow(sme.id, f, v.inflows, store)
 
   const regimeId = selectRegime({ slackDays: f.slackDays, firstNegWeek: f.firstNegWeek, missingDocs: v.missingDocs.length, hkd: sme.hkd === 1 })
   const regime = REGIMES[regimeId]

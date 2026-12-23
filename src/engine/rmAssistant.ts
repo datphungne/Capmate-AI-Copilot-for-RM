@@ -1,6 +1,7 @@
 import { nonCreditLevers } from '../data/cases'
 import { EXISTING_LIMIT_IDS, whatIf, type CaseAnalysis } from './analyze'
 import { weekEnd, weekStart } from './dates'
+import { repaymentInflow } from './repaymentInflow'
 import { viDecimal, vndShort } from './text'
 import { turnaroundPlan, turnaroundText } from './turnaround'
 import { toVnd } from './units'
@@ -129,7 +130,7 @@ function whyPlan(a: CaseAnalysis): RmAssistantReply {
   const lines = [
     top.sizing.cover >= 1 ? `Vay được ${vndShort(top.sizing.q)} [${id('Q')}], đủ toàn bộ số cần.` : `Vay được ${vndShort(top.sizing.q)} [${id('Q')}], đủ ${viDecimal(top.sizing.cover * 100, 0)}% số cần.`,
     `Tiền về sau ${top.sizing.disbursementDays} ngày${top.late ? ', trễ hạn trả.' : ', kịp hạn trả.'}`,
-    top.sizing.datedRepayment ? `Có nguồn trả nợ rõ ràng: ${top.sizing.datedRepayment.label}.` : 'Nguồn trả nợ chưa có ngày cụ thể, cần hỏi thêm khách.',
+    top.sizing.datedRepayment ? `Có nguồn trả nợ rõ ràng: ${top.sizing.datedRepayment.label}.` : (repaymentInflow(a)?.cited ?? 'Nguồn trả nợ chưa có ngày cụ thể, cần hỏi thêm khách.'),
   ]
   const gap = second?.score ? `\nPhương án thứ hai là "${second.name}" của ${second.lender}, kém ${viDecimal(top.score.score - second.score.score, 2)} điểm.` : ''
   return { intent: 'why_plan', draft: null, text: `"${top.name}" của ${top.lender} đứng đầu với ${viDecimal(top.score.score, 2)} điểm [${id('SCORE')}] vì:\n${numbered(lines)}${gap}` }
@@ -177,9 +178,10 @@ function rewriteDraft(a: CaseAnalysis): RmAssistantReply {
     body = 'Chào anh/chị,\n\n26 tuần tới công ty đủ tiền chi, chưa cần vay thêm.'
   } else {
     const steps = headlineSteps(a)
+    const repay = repaymentInflow(a)
     const filing = a.facts.get(`F-${a.caseId}-FILEBY`)
     const fileBy = filing ? `\n\nAnh/chị gửi hồ sơ giúp em trước ngày ${filing.value} [${filing.id}] để kịp hạn.` : ''
-    body = `Chào anh/chị,\n\nTuần ${rangeVi(f.firstNegWeek ?? f.minWeek)}, công ty có thể thiếu tiền trả nhà cung cấp. Cần chuẩn bị ${need(a)}${deadline(a)}.${steps.length > 0 ? `\n\nCách làm em đề xuất:\n${numbered(steps)}` : ''}${fileBy}`
+    body = `Chào anh/chị,\n\nTuần ${rangeVi(f.firstNegWeek ?? f.minWeek)}, công ty có thể thiếu tiền trả nhà cung cấp. Cần chuẩn bị ${need(a)}${deadline(a)}.${steps.length > 0 ? `\n\nCách làm em đề xuất:\n${numbered(steps)}` : ''}${repay ? `\n\n${repay.cited}` : ''}${fileBy}`
   }
   return { intent: 'rewrite_draft', text: 'Tôi viết lại ngắn hơn, số liệu giữ nguyên. Bạn xem rồi sửa thêm theo ý mình nhé.', draft: ensureAdvisoryNotice(body) }
 }

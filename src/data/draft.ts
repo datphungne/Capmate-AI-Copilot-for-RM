@@ -1,5 +1,6 @@
 import type { CaseAnalysis } from '../engine/analyze'
 import { ensureAdvisoryNotice } from '../engine/wording'
+import { repaymentInflow } from '../engine/repaymentInflow'
 import { vndShort } from '../engine/text'
 import { turnaroundFactIds, turnaroundPlan, turnaroundText } from '../engine/turnaround'
 import { CASES, isDemoCase, nonCreditLevers } from './cases'
@@ -24,6 +25,11 @@ export function buildDraft(a: CaseAnalysis): DraftContent {
         return s.factId ? `${s.text} [${s.factId}]` : s.text
       })
       .join('')
+    const repay = a.caseId === 'SME0009' ? repaymentInflow(a) : null
+    if (repay) {
+      text += `\n\n${repay.cited}`
+      ids.push(repay.factId)
+    }
     if (a.caseId === 'SME0007') {
       const levers = nonCreditLevers(a.sme)
       text += `\n\nViệc nên làm trước:\n${levers.map((l, i) => `${i + 1}. ${l.title}: ${l.description}`).join('\n')}`
